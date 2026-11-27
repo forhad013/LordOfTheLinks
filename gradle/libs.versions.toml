@@ -12,6 +12,7 @@ compose-material3 = "1.5.0-alpha27"
 # JetBrains Material 3 alpha: Expressive APIs (MotionScheme, ExperimentalMaterial3ExpressiveApi) are internal in the plugin's stable default
 jetbrains-material3 = "1.9.0-alpha04"
 androidx-activityCompose = "1.9.0"
+androidx-work = "2.10.1"
 kotlinxSerializationJson = "1.7.0"
 kotlinxDatetime = "0.7.1"
 ktorClientCore = "3.0.0"
@@ -44,6 +45,7 @@ koinsist-core = { module = "com.lemonappdev:konsist", version.ref = "koinsistCor
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotestRunnerJunit5" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }
+androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx-work" }
 compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "compose" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose" }

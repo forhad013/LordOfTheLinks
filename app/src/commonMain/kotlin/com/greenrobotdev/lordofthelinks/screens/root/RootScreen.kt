@@ -99,7 +99,10 @@ val APP_TABS = listOf(
 @Composable
 fun RootScreen(
     sharedContent: SharedContent? = null,
-    onSharedContentHandled: () -> Unit = {}
+    onSharedContentHandled: () -> Unit = {},
+    /** A link to open in Link Detail, e.g. from a tapped reminder notification. */
+    openLinkId: String? = null,
+    onOpenLinkHandled: () -> Unit = {},
 ) {
     val rootNavigationState = rememberRootNavigationState()
     val rootNavigator = remember { RootNavigator(rootNavigationState) }
@@ -141,6 +144,14 @@ fun RootScreen(
             rootNavigator.switchTab(RootScreens.FeedTab)
             openAddLinkSheet(sharedContent.url)
             onSharedContentHandled()
+        }
+    }
+    // Reminder notification tapped: open the link's details on the Feed tab
+    LaunchedEffect(openLinkId) {
+        if (openLinkId != null) {
+            rootNavigator.switchTab(RootScreens.FeedTab)
+            feedTabNavigator.navigate(FeedNavRoutes.LinkDetail(openLinkId))
+            onOpenLinkHandled()
         }
     }
     addLinkSheetUrl?.let { url ->
