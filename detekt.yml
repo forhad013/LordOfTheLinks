@@ -11,7 +11,7 @@ style:
     # UI code is full of dp/alpha/duration literals; naming each would hurt readability
     active: false
   MaxLineLength:
-    maxLineLength: 160
+    maxLineLength: 120
 
 complexity:
   LongMethod:

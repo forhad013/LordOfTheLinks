@@ -81,6 +81,10 @@ kotlin {
                 implementation(libs.ktor.client.okhttp)
                 // Molecule for Android
                 implementation(libs.molecule.runtime)
+                // Reminder notifications: scheduling, posting, and the permission request
+                implementation(libs.androidx.work.runtime)
+                implementation(project(":core:notification"))
+                implementation(libs.androidx.activity.compose)
             }
         }
 

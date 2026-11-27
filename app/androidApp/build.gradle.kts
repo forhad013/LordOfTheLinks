@@ -73,6 +73,7 @@ dependencies {
     implementation(project(":core:design"))
     implementation(project(":core:utils"))
     implementation(project(":core:model"))
+    implementation(project(":core:notification"))
     implementation(project(":database"))
     implementation(libs.koin.android)
     implementation(libs.koin.core)

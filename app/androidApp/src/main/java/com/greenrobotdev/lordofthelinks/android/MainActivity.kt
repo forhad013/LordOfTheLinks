@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import android.os.Build
 import com.greenrobotdev.lordofthelinks.model.SharedContent
+import com.greenrobotdev.lordofthelinks.notification.AndroidNotificationManager
 import com.greenrobotdev.lordofthelinks.design.theme.LinkLibraryTheme
 import com.greenrobotdev.lordofthelinks.screens.root.RootScreen
 import com.greenrobotdev.lordofthelinks.utils.settings.SettingsFactory
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private var sharedContent by mutableStateOf<SharedContent?>(null)
+    private var openLinkId by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,7 +74,9 @@ class MainActivity : ComponentActivity() {
                 LinkLibraryTheme(darkTheme = darkTheme) {
                     RootScreen(
                         sharedContent = sharedContent,
-                        onSharedContentHandled = { sharedContent = null }
+                        onSharedContentHandled = { sharedContent = null },
+                        openLinkId = openLinkId,
+                        onOpenLinkHandled = { openLinkId = null },
                     )
                 }
             }
@@ -88,6 +92,11 @@ class MainActivity : ComponentActivity() {
      * Parse incoming intent and extract shared content
      */
     private fun handleIntent(intent: Intent) {
+        // Tapped a reminder notification: open that link
+        intent.getStringExtra(AndroidNotificationManager.EXTRA_LINK_ID)?.let {
+            openLinkId = it
+            intent.removeExtra(AndroidNotificationManager.EXTRA_LINK_ID) // not again on recreate
+        }
         when (intent.action) {
             Intent.ACTION_SEND -> {
                 // Handle single item being shared

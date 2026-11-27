@@ -30,6 +30,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +74,9 @@ fun ReminderPickerSheet(
     // Both pickers open on the previously chosen date and time
     val start = remember(currentReminderAt) { reminderPickerStart(currentReminderAt, nowMs, zone) }
     val currentHour = remember { nowDt.hour }
+    // Ask once when the picker opens (Android 13+); the reminder still saves if the user says no
+    val notifications = rememberNotificationPermission()
+    LaunchedEffect(Unit) { notifications.request() }
 
     // Custom flow: pick a date first, then a time; both dialogs share the sheet's lifecycle
     var showDatePicker by remember { mutableStateOf(false) }
@@ -90,6 +94,14 @@ fun ReminderPickerSheet(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
+            if (!notifications.granted) {
+                Text(
+                    "Notifications are off, so the reminder is saved but won't alert you.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            }
 
             if (currentHour < 19) {
                 val evening = at(today, 19)
@@ -181,7 +193,11 @@ fun ReminderPickerSheet(
     }
 
     if (showTimePicker && pickedDateMs != null) {
-        val timeState = rememberTimePickerState(initialHour = start.hour, initialMinute = start.minute, is24Hour = false)
+        val timeState = rememberTimePickerState(
+            initialHour = start.hour,
+            initialMinute = start.minute,
+            is24Hour = false,
+        )
         // The date picker's value is the UTC midnight of the picked day
         val pickedDate = Instant.fromEpochMilliseconds(pickedDateMs!!).toLocalDateTime(TimeZone.UTC).date
         val epochMs = LocalDateTime(pickedDate, LocalTime(timeState.hour, timeState.minute))

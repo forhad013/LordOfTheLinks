@@ -49,7 +49,8 @@ class BackupManager(
     /** A bookmarks file for browsers and other apps (not for restoring here). */
     suspend fun browserExport(): ExportedFile {
         val lib = library()
-        return ExportedFile("lords-of-links-bookmarks.html", "text/html", bookmarksHtml(lib.links, lib.categories, lib.linkCategoryIds), lib.links.size)
+        return ExportedFile("lords-of-links-bookmarks.html", "text/html",
+            bookmarksHtml(lib.links, lib.categories, lib.linkCategoryIds), lib.links.size)
     }
 
     /**
@@ -87,12 +88,16 @@ class BackupManager(
                     type = link.type, fetchedDescription = link.fetchedDescription,
                     // 0 = date unknown (the app shows no time and files it under Earlier); null would
                     // let addLink stamp "now", moving an old undated link to the top of Today
-                    createdAt = link.createdAt ?: 0L, imageUrl = link.imageUrl,
+                    createdAt = link.createdAt ?: 0L, imageUrl = link.imageUrl, reminderAt = link.reminderAt,
                 ),
             ).first().getOrNull() ?: return@forEach
             added++
-            link.categoryId?.let(categoryIds::get)?.let { categoryRepository.assignLinkToCategory(saved.id, it).first() }
-            link.tags.mapNotNull { tagIds[it.lowercase()] }.distinct().forEach { tagRepository.assignTagToLink(saved.id, it).first() }
+            link.categoryId?.let(categoryIds::get)?.let {
+                categoryRepository.assignLinkToCategory(saved.id, it).first()
+            }
+            link.tags.mapNotNull { tagIds[it.lowercase()] }.distinct().forEach {
+                tagRepository.assignTagToLink(saved.id, it).first()
+            }
         }
         return RestoreResult(added, plan.skipped, categoriesCreated, tagsCreated)
     }

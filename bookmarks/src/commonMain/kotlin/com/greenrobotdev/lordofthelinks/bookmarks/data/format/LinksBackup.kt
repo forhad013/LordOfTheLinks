@@ -42,6 +42,8 @@ data class BackupLink(
     val createdAt: Long? = null,
     val tags: List<String> = emptyList(),
     val categoryId: String? = null,
+    /** Optional, so backups from before reminders still read. */
+    val reminderAt: Long? = null,
 )
 
 private val json = Json { ignoreUnknownKeys = true; prettyPrint = true; encodeDefaults = false }
@@ -62,6 +64,7 @@ fun buildBackup(
             fetchedDescription = link.fetchedDescription, imageUrl = link.imageUrl, type = link.type,
             isFavorite = link.isFavorite, isOpened = link.isOpened, isArchived = link.isArchived,
             createdAt = link.createdAt, tags = link.tags, categoryId = linkCategoryIds[link.id],
+            reminderAt = link.reminderAt,
         )
     },
 )
