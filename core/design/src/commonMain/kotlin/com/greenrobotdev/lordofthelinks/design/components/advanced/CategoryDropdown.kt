@@ -268,7 +268,9 @@ fun CategoryDropdown(
                                         Icon(
                                             imageVector = icon,
                                             contentDescription = null,
-                                            tint = if (category.color != androidx.compose.ui.graphics.Color.Unspecified) {
+                                            tint = if (category.color !=
+                                                androidx.compose.ui.graphics.Color.Unspecified
+                                            ) {
                                                 category.color
                                             } else {
                                                 MaterialTheme.colorScheme.primary

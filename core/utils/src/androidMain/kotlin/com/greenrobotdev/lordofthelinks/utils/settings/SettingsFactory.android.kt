@@ -22,7 +22,9 @@ actual object SettingsFactory {
 
     actual fun createSettings(): Settings {
         val context = applicationContext
-            ?: throw IllegalStateException("SettingsFactory not initialized. Call SettingsFactory.initialize(context) first.")
+            ?: throw IllegalStateException(
+                "SettingsFactory not initialized. Call SettingsFactory.initialize(context) first."
+            )
 
         val sharedPreferences: SharedPreferences = context.getSharedPreferences(
             "app_settings",

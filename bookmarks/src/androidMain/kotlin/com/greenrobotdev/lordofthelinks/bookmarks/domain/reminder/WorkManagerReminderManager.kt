@@ -38,6 +38,13 @@ class WorkManagerReminderManager(context: Context) : ReminderManager {
     private fun workName(linkId: String) = "reminder-$linkId"
 }
 
+/** Says why the notification is here; Android already shows the app name above it. */
+internal fun reminderTitle(type: String) = when (type) {
+    "video" -> "Time to watch your saved video"
+    "article" -> "Time to read your saved article"
+    else -> "Time to open your saved link"
+}
+
 private const val KEY_LINK_ID = "linkId"
 private const val KEY_REMINDER_AT = "reminderAt"
 
@@ -58,8 +65,11 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             AppNotification(
                 id = "reminder-$linkId",
                 channel = NotificationChannel.Reminders,
-                title = link.title.ifBlank { link.url },
-                text = link.url.substringAfter("://").substringBefore('/').removePrefix("www."),
+                title = reminderTitle(link.type),
+                text = listOfNotNull(
+                    link.title.takeIf { it.isNotBlank() },
+                    link.url.substringAfter("://").substringBefore('/').removePrefix("www."),
+                ).joinToString(" · "),
                 linkId = linkId,
             ),
         )

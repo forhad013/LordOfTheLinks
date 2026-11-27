@@ -58,7 +58,11 @@ internal class CollapsingHeaderState(private val rangePx: Float) {
         override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
             if (available.y < 0f) Offset(0f, consume(available.y)) else Offset.Zero
 
-        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+        override fun onPostScroll(
+            consumed: Offset,
+            available: Offset,
+            source: NestedScrollSource
+        ): Offset =
             if (available.y > 0f) Offset(0f, consume(available.y)) else Offset.Zero
     }
 
@@ -100,7 +104,13 @@ private fun Modifier.scaleAway(scale: () -> Float, origin: TransformOrigin, fade
  * [collapse] goes 0 → 1, the overline fades out and the title and ring shrink.
  */
 @Composable
-internal fun FeedHeader(opened: Int, total: Int, celebrate: Boolean, modifier: Modifier = Modifier, collapse: () -> Float = { 0f }) {
+internal fun FeedHeader(
+    opened: Int,
+    total: Int,
+    celebrate: Boolean,
+    modifier: Modifier = Modifier,
+    collapse: () -> Float = { 0f }
+) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
@@ -108,17 +118,29 @@ internal fun FeedHeader(opened: Int, total: Int, celebrate: Boolean, modifier: M
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.scaleAway({ 1f - collapse() }, TransformOrigin(0f, 0.5f), fade = true),
+                modifier = Modifier.scaleAway(
+                    { 1f - collapse() },
+                    TransformOrigin(0f, 0.5f),
+                    fade = true
+                ),
             )
             Text(
                 "Your saves",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.scaleAway({ 1f - 0.3f * collapse() }, TransformOrigin(0f, 0.5f)),
+                modifier = Modifier.scaleAway(
+                    { 1f - 0.3f * collapse() },
+                    TransformOrigin(0f, 0.5f)
+                ),
             )
         }
         if (total > 0) {
-            InboxProgress(opened, total, celebrate, Modifier.scaleAway({ 1f - 0.25f * collapse() }, TransformOrigin(1f, 0.5f)))
+            InboxProgress(
+                opened,
+                total,
+                celebrate,
+                Modifier.scaleAway({ 1f - 0.25f * collapse() }, TransformOrigin(1f, 0.5f))
+            )
         }
     }
 }
@@ -129,7 +151,12 @@ internal fun FeedHeader(opened: Int, total: Int, celebrate: Boolean, modifier: M
  * "0 new · 19 opened" (e.g. after a restore, where everything was already opened).
  */
 @Composable
-private fun InboxProgress(opened: Int, total: Int, celebrate: Boolean, modifier: Modifier = Modifier) {
+private fun InboxProgress(
+    opened: Int,
+    total: Int,
+    celebrate: Boolean,
+    modifier: Modifier = Modifier
+) {
     val done = opened >= total
     val fraction by animateFloatAsState(opened.toFloat() / total, label = "inbox progress")
     val track = MaterialTheme.colorScheme.primaryContainer
@@ -144,7 +171,8 @@ private fun InboxProgress(opened: Int, total: Int, celebrate: Boolean, modifier:
             .background(MaterialTheme.colorScheme.surface)
             .padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)
             .semantics(mergeDescendants = true) {
-                contentDescription = if (done) "Nothing new, all $total saves opened" else "${total - opened} unopened, $opened of $total opened"
+                contentDescription =
+                    if (done) "Nothing new, all $total saves opened" else "${total - opened} unopened, $opened of $total opened"
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -154,16 +182,28 @@ private fun InboxProgress(opened: Int, total: Int, celebrate: Boolean, modifier:
             val inset = stroke / 2
             val arcSize = Size(size.width - stroke, size.height - stroke)
             drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
-            drawArc(fill, -90f, 360f * fraction, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(
+                fill,
+                -90f,
+                360f * fraction,
+                false,
+                Offset(inset, inset),
+                arcSize,
+                style = Stroke(stroke, cap = StrokeCap.Round)
+            )
         }
         Column {
             Text(
-                when { done && celebrate -> "Done"; done -> "0 new"; else -> "${total - opened} left" },
+                when {
+                    done && celebrate -> "Done"; done -> "0 new"; else -> "${total - opened} left"
+                },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.ExtraBold,
             )
             Text(
-                when { done && celebrate -> "all opened"; done -> "$total opened"; else -> "$opened of $total opened" },
+                when {
+                    done && celebrate -> "all opened"; done -> "$total opened"; else -> "$opened of $total opened"
+                },
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

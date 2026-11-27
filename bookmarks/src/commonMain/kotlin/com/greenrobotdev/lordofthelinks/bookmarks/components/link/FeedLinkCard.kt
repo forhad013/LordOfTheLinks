@@ -82,12 +82,23 @@ internal fun FeedLinkCard(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TypeThumb(type = if (noPreview) "none" else link.type, muted = link.isArchived, linkId = link.id, imageUrl = link.previewImage)
+        TypeThumb(
+            type = if (noPreview) "none" else link.type,
+            muted = link.isArchived,
+            linkId = link.id,
+            imageUrl = link.previewImage
+        )
 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 if (!link.isOpened) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                    Box(
+                        Modifier.size(8.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
                 }
                 Text(
                     meta,
@@ -99,7 +110,12 @@ internal fun FeedLinkCard(
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (link.isFavorite) {
-                    AppIcon(Icons.Filled.Star, contentDescription = "Favorite", color = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(14.dp))
+                    AppIcon(
+                        Icons.Filled.Star,
+                        contentDescription = "Favorite",
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(14.dp)
+                    )
                 }
                 if (link.isArchived) {
                     ArchivedPill()
@@ -122,10 +138,18 @@ internal fun FeedLinkCard(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     categoryPath?.let {
-                        MetaChip(it, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+                        MetaChip(
+                            it,
+                            MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     }
                     link.tags.forEach {
-                        MetaChip("#$it", MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
+                        MetaChip(
+                            "#$it",
+                            MaterialTheme.colorScheme.surfaceContainerHigh,
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -138,7 +162,11 @@ internal fun FeedLinkCard(
                 .clickable(role = Role.Button, onClick = onOpen),
             contentAlignment = Alignment.Center,
         ) {
-            AppIcon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open link", color = MaterialTheme.colorScheme.primary)
+            AppIcon(
+                Icons.AutoMirrored.Filled.OpenInNew,
+                contentDescription = "Open link",
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }
@@ -148,14 +176,38 @@ internal data class TypeLook(val bg: Color, val fg: Color, val icon: ImageVector
 
 @Composable
 internal fun typeLook(type: String): TypeLook = when (type) {
-    "video" -> TypeLook(LordsExtraColors.mediaPlaceholder, MaterialTheme.colorScheme.secondary, Icons.Filled.PlayArrow)
-    "social" -> TypeLook(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Icons.Outlined.ChatBubbleOutline)
-    "article" -> TypeLook(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, Icons.AutoMirrored.Outlined.Article)
-    else -> TypeLook(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant, Icons.Filled.Link)
+    "video" -> TypeLook(
+        LordsExtraColors.mediaPlaceholder,
+        MaterialTheme.colorScheme.secondary,
+        Icons.Filled.PlayArrow
+    )
+
+    "social" -> TypeLook(
+        MaterialTheme.colorScheme.secondaryContainer,
+        MaterialTheme.colorScheme.onSecondaryContainer,
+        Icons.Outlined.ChatBubbleOutline
+    )
+
+    "article" -> TypeLook(
+        MaterialTheme.colorScheme.primaryContainer,
+        MaterialTheme.colorScheme.onPrimaryContainer,
+        Icons.AutoMirrored.Outlined.Article
+    )
+
+    else -> TypeLook(
+        MaterialTheme.colorScheme.surfaceContainerHigh,
+        MaterialTheme.colorScheme.onSurfaceVariant,
+        Icons.Filled.Link
+    )
 }
 
 @Composable
-private fun TypeThumb(type: String, muted: Boolean = false, linkId: String? = null, imageUrl: String? = null) {
+private fun TypeThumb(
+    type: String,
+    muted: Boolean = false,
+    linkId: String? = null,
+    imageUrl: String? = null
+) {
     val look = typeLook(type)
     // Archived: same shape and icon, neutral colors
     val bg = if (muted) MaterialTheme.colorScheme.surfaceContainerHigh else look.bg
@@ -170,7 +222,8 @@ private fun TypeThumb(type: String, muted: Boolean = false, linkId: String? = nu
     ) {
         LinkPreviewImage(
             imageUrl = imageUrl,
-            modifier = Modifier.matchParentSize().graphicsLayer { if (muted && imageUrl != null) alpha = 0.5f },
+            modifier = Modifier.matchParentSize()
+                .graphicsLayer { if (muted && imageUrl != null) alpha = 0.5f },
             fallback = { AppIcon(look.icon, contentDescription = null, color = fg) },
         )
     }
@@ -186,8 +239,19 @@ private fun ArchivedPill() {
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(Icons.Outlined.Archive, contentDescription = null, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
-        Text("Archived", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        AppIcon(
+            Icons.Outlined.Archive,
+            contentDescription = null,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(12.dp)
+        )
+        Text(
+            "Archived",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
     }
 }
 

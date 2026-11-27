@@ -141,7 +141,12 @@ fun SwipeConfirmBar(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                AppIcon(confirmIcon, contentDescription = trackLabel, color = Color.White, modifier = Modifier.size(22.dp))
+                AppIcon(
+                    confirmIcon,
+                    contentDescription = trackLabel,
+                    color = Color.White,
+                    modifier = Modifier.size(22.dp),
+                )
             }
 
             if (progress < 0.3f) {
@@ -156,7 +161,11 @@ fun SwipeConfirmBar(
                         color = Color.White.copy(alpha = 0.7f),
                         modifier = Modifier.padding(start = thumbSize),
                     )
-                    Text(" ›››", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.4f))
+                    Text(
+                        " ›››",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.4f),
+                    )
                 }
             }
         }

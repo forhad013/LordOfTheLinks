@@ -236,8 +236,10 @@ fun AppTextFieldEnhanced(
     enabled: Boolean = true,
     isError: Boolean = false,
     showClear: Boolean = false,
-    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
-    keyboardActions: androidx.compose.foundation.text.KeyboardActions = androidx.compose.foundation.text.KeyboardActions.Default,
+    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions =
+        androidx.compose.foundation.text.KeyboardOptions.Default,
+    keyboardActions: androidx.compose.foundation.text.KeyboardActions =
+        androidx.compose.foundation.text.KeyboardActions.Default,
     textFieldModifier: Modifier = Modifier,
     openStyle: Boolean = false
 ) {
@@ -251,7 +253,11 @@ fun AppTextFieldEnhanced(
             Text(
                 text = it,
                 style = if (openStyle) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.labelMedium,
-                color = if (openStyle) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (openStyle) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 fontWeight = if (openStyle) FontWeight.Bold else FontWeight.Medium,
                 modifier = Modifier.padding(start = 4.dp)
             )
@@ -283,14 +289,20 @@ fun AppTextFieldEnhanced(
                     Icon(
                         leadingIcon,
                         contentDescription = null,
-                        tint = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (isError) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         modifier = Modifier.size(20.dp)
                     )
                 }
 
                 Box(modifier = Modifier.weight(1f)) {
-                    val textColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                    val cursorColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
+                    val textColor =
+                        if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                    val cursorColor =
+                        if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
                     BasicTextField(
                         value = value,
                         onValueChange = onValueChange,

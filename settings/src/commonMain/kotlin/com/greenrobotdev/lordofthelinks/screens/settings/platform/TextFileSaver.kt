@@ -7,4 +7,7 @@ import androidx.compose.runtime.Composable
  * no storage permission). [onDone] gets true once written, false if cancelled or it failed.
  */
 @Composable
-expect fun rememberTextFileSaver(mimeType: String, onDone: (saved: Boolean) -> Unit): (fileName: String, content: String) -> Unit
+expect fun rememberTextFileSaver(
+    mimeType: String,
+    onDone: (saved: Boolean) -> Unit,
+): (fileName: String, content: String) -> Unit

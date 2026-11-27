@@ -40,12 +40,20 @@ fun FeedPresenter(
     // Preview images for links saved before they were kept: one page at a time, in the background.
     // A network failure (offline, timeout) stays null and is retried next time.
     LaunchedEffect(Unit) {
-        val missing = linkRepository.getLinks().first().getOrNull().orEmpty().filter { it.imageUrl == null }
+        val missing =
+            linkRepository.getLinks().first().getOrNull().orEmpty().filter { it.imageUrl == null }
         for (link in missing) {
             metadataProvider.fetchMetadata(link.url).first()
-                .onSuccess { metadata -> linkRepository.setImageUrl(link.id, metadata.imageUrl.orEmpty()).first() }
+                .onSuccess { metadata ->
+                    linkRepository.setImageUrl(
+                        link.id,
+                        metadata.imageUrl.orEmpty()
+                    ).first()
+                }
                 // The site refuses us (Facebook answers 400): record "no image" instead of asking on every launch
-                .onFailure { if (it is HttpStatusException) linkRepository.setImageUrl(link.id, "").first() }
+                .onFailure {
+                    if (it is HttpStatusException) linkRepository.setImageUrl(link.id, "").first()
+                }
         }
     }
     LaunchedEffect(Unit) {
@@ -53,7 +61,13 @@ fun FeedPresenter(
             result.onSuccess { rows ->
                 // Drop picks whose category was deleted, or the Feed would stay empty with no chip to remove
                 val categories = rows
-                state = state.copy(categories = categories, filters = state.filters.copy(categoryIds = state.filters.categoryIds.filterTo(mutableSetOf()) { id -> categories.any { it.id == id } }))
+                state = state.copy(
+                    categories = categories,
+                    filters = state.filters.copy(
+                        categoryIds = state.filters.categoryIds.filterTo(
+                            mutableSetOf()
+                        ) { id -> categories.any { it.id == id } })
+                )
             }
         }
     }
@@ -66,7 +80,10 @@ fun FeedPresenter(
         tagRepository.getTagsWithCounts().collect { result ->
             result.onSuccess { rows ->
                 val tags = rows
-                state = state.copy(tags = tags, filters = state.filters.copy(tagIds = state.filters.tagIds.filterTo(mutableSetOf()) { id -> tags.any { it.id == id } }))
+                state = state.copy(
+                    tags = tags,
+                    filters = state.filters.copy(tagIds = state.filters.tagIds.filterTo(mutableSetOf()) { id -> tags.any { it.id == id } })
+                )
             }
         }
     }
@@ -90,15 +107,18 @@ fun FeedPresenter(
                         ?.let { linkRepository.updateLink(it.copy(isArchived = true)).first() }
                     state
                 }
+
                 is FeedEvent.Delete -> {
                     // the links flow re-emits without it; tags and category rows go with it (FK cascade)
                     linkRepository.deleteLink(event.linkId).first()
                     state
                 }
+
                 is FeedEvent.Restore -> {
                     linkRepository.updateLink(event.link).first()
                     state
                 }
+
                 is FeedEvent.Opened -> {
                     // the links flow re-emits with isOpened = true; nothing to change here
                     linkRepository.markOpened(event.linkId).first()

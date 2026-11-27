@@ -68,7 +68,13 @@ fun SettingsScreen(
     // Backup / export: the presenter builds the file, the screen hands it to the system "save to" picker
     val pending = state.pendingFile
     val onSaved: (Boolean) -> Unit = { saved ->
-        viewModel.take(SettingsEvent.FileSaved(saved, pending?.linkCount ?: 0, isBackup = pending?.mimeType == "application/json"))
+        viewModel.take(
+            SettingsEvent.FileSaved(
+                saved,
+                pending?.linkCount ?: 0,
+                isBackup = pending?.mimeType == "application/json",
+            )
+        )
     }
     val saveJson = rememberTextFileSaver("application/json", onSaved)
     val saveHtml = rememberTextFileSaver("text/html", onSaved)
@@ -129,7 +135,12 @@ fun SettingsScreen(
                     enabled = !state.isWorking,
                 )
                 state.dataMessage?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
         }
@@ -176,7 +187,14 @@ private fun ThemeSelector(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
                 selected = selected == mode,
                 onClick = { onSelect(mode) },
                 shape = SegmentedButtonDefaults.itemShape(index, THEME_OPTIONS.size),
-                icon = { AppIcon(icon, contentDescription = null, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp)) },
+                icon = {
+                    AppIcon(
+                        icon,
+                        contentDescription = null,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
                 label = { Text(label) },
             )
         }
@@ -194,10 +212,15 @@ private fun AboutRow(version: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            AppIcon(Icons.Filled.Bookmarks, contentDescription = null, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            AppIcon(
+                Icons.Filled.Bookmarks,
+                contentDescription = null,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
         }
         Column(Modifier.weight(1f)) {
             Text("Lords of Links", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -227,15 +250,24 @@ private fun NavRow(icon: ImageVector, title: String, subtitle: String, onClick: 
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.tertiaryContainer),
+            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.tertiaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             AppIcon(icon, contentDescription = null, color = MaterialTheme.colorScheme.onTertiaryContainer)
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        AppIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        AppIcon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

@@ -49,11 +49,16 @@ fun SettingsPresenter(
                 SettingsEvent.Backup, SettingsEvent.ExportForBrowsers -> {
                     state = state.copy(isWorking = true, dataMessage = null)
                     state = runCatching {
-                        if (event == SettingsEvent.Backup) backupService.backup(Clock.System.now().toEpochMilliseconds())
-                        else backupService.browserExport()
+                        if (event == SettingsEvent.Backup) {
+                            backupService.backup(Clock.System.now().toEpochMilliseconds())
+                        } else {
+                            backupService.browserExport()
+                        }
                     }.fold(
                         onSuccess = { state.copy(pendingFile = it, isWorking = false) },
-                        onFailure = { state.copy(isWorking = false, dataMessage = "Couldn't read your links. Nothing was saved.") },
+                        onFailure = {
+                            state.copy(isWorking = false, dataMessage = "Couldn't read your links. Nothing was saved.")
+                        },
                     )
                 }
                 is SettingsEvent.FileSaved -> state = state.copy(
@@ -72,11 +77,16 @@ fun SettingsPresenter(
                             buildList {
                                 add("Added ${count(r.added, "link")}")
                                 if (r.skipped > 0) add("skipped ${r.skipped} already saved")
-                                if (r.categoriesCreated > 0) add("created ${count(r.categoriesCreated, "category", "categories")}")
+                                if (r.categoriesCreated > 0) {
+                                    add("created ${count(r.categoriesCreated, "category", "categories")}")
+                                }
                                 if (r.tagsCreated > 0) add("created ${count(r.tagsCreated, "tag")}")
                             }.joinToString(", ") + "."
                         },
-                        onFailure = { (it as? BackupReadException)?.message ?: "Couldn't restore this backup. Nothing was changed." },
+                        onFailure = {
+                            (it as? BackupReadException)?.message
+                                ?: "Couldn't restore this backup. Nothing was changed."
+                        },
                     )
                     state = state.copy(isWorking = false, dataMessage = message)
                 }
