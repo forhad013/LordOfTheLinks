@@ -31,5 +31,9 @@ actual fun rememberTextFileOpener(onPicked: (text: String?) -> Unit): () -> Unit
         picked(text)
     }
     // Backups are .json; some file managers report them as octet-stream or plain text
-    return remember(launcher) { { launcher.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) } }
+    return remember(launcher) {
+        {
+            launcher.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
+        }
+    }
 }

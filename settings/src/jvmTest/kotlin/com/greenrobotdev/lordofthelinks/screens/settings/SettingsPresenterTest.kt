@@ -25,7 +25,14 @@ class SettingsPresenterTest {
 
     /** A library with one link filed under a category and tagged. */
     private fun library(): Triple<FakeLinkRepository, FakeCategoryRepository, FakeTagRepository> {
-        val links = FakeLinkRepository(Link(id = "a", title = "Kotlin", url = "https://kotlinlang.org", tags = listOf("lang"), createdAt = 1))
+        val link = Link(
+            id = "a",
+            title = "Kotlin",
+            url = "https://kotlinlang.org",
+            tags = listOf("lang"),
+            createdAt = 1,
+        )
+        val links = FakeLinkRepository(link)
         val categories = FakeCategoryRepository(Category(id = "dev", name = "Dev"))
         categories.linkCategories.value = mapOf("a" to "dev")
         val tags = FakeTagRepository(Tag(id = "t", name = "lang", count = 0))
@@ -35,9 +42,15 @@ class SettingsPresenterTest {
 
     private fun empty() = Triple(FakeLinkRepository(), FakeCategoryRepository(), FakeTagRepository())
 
-    private suspend fun TestScope.open(repos: Triple<FakeLinkRepository, FakeCategoryRepository, FakeTagRepository> = library()) =
+    private suspend fun TestScope.open(
+        repos: Triple<FakeLinkRepository, FakeCategoryRepository, FakeTagRepository> = library(),
+    ) =
         present { events ->
-            SettingsPresenter(events, BackupManager(repos.first, repos.second, repos.third), ThemePreferenceManager(storage))
+            SettingsPresenter(
+                events,
+                BackupManager(repos.first, repos.second, repos.third),
+                ThemePreferenceManager(storage),
+            )
         }
 
     @Test
@@ -82,7 +95,11 @@ class SettingsPresenterTest {
     fun unreadableLibraryFailsTheBackupWithoutAFile() = runTest {
         val (links, categories, tags) = library()
         val settings = present { events ->
-            SettingsPresenter(events, BackupManager(BrokenLinks(links), categories, tags), ThemePreferenceManager(storage))
+            SettingsPresenter(
+                events,
+                BackupManager(BrokenLinks(links), categories, tags),
+                ThemePreferenceManager(storage),
+            )
         }
 
         settings.send(SettingsEvent.Backup)
@@ -140,7 +157,9 @@ class SettingsPresenterTest {
     }
 
     /** Reading links fails, like a corrupt database. */
-    private class BrokenLinks(real: FakeLinkRepository) : com.greenrobotdev.lordofthelinks.model.repository.LinkRepository by real {
-        override suspend fun getLinksWithTags() = kotlinx.coroutines.flow.flowOf(Result.failure<List<Link>>(IllegalStateException("db closed")))
+    private class BrokenLinks(real: FakeLinkRepository) :
+        com.greenrobotdev.lordofthelinks.model.repository.LinkRepository by real {
+        override suspend fun getLinksWithTags() =
+            kotlinx.coroutines.flow.flowOf(Result.failure<List<Link>>(IllegalStateException("db closed")))
     }
 }

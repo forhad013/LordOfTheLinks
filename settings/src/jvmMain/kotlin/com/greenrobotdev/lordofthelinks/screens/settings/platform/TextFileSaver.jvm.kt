@@ -7,7 +7,10 @@ import java.io.File
 
 // shortcut: desktop writes straight to ~/Downloads; add a file chooser when desktop ships
 @Composable
-actual fun rememberTextFileSaver(mimeType: String, onDone: (saved: Boolean) -> Unit): (fileName: String, content: String) -> Unit {
+actual fun rememberTextFileSaver(
+    mimeType: String,
+    onDone: (saved: Boolean) -> Unit,
+): (fileName: String, content: String) -> Unit {
     val done = rememberUpdatedState(onDone)
     return remember {
         { fileName, content ->

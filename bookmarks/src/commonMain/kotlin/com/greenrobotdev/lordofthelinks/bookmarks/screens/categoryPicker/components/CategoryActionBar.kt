@@ -30,7 +30,11 @@ import com.greenrobotdev.lordofthelinks.design.components.layout.SwipeConfirmBar
 
 /** The "Selected: …" line, depending on the current mode. */
 @Composable
-internal fun CategorySelectionFooter(state: CategoryPickerState, edit: CategoryEditState, selectOnly: Boolean) {
+internal fun CategorySelectionFooter(
+    state: CategoryPickerState,
+    edit: CategoryEditState,
+    selectOnly: Boolean
+) {
     val creatingTopLevel = edit.creatingTopLevel
     val creatingSubOf = edit.creatingSubOf
     val renamingId = edit.renamingId
@@ -59,6 +63,7 @@ internal fun CategorySelectionFooter(state: CategoryPickerState, edit: CategoryE
                 renamingId != null -> edit.renamingCategory?.path(state.categories) ?: ""
                 selectOnly -> state.categories.filter { it.id in state.checkedIds }
                     .joinToString(", ") { it.path(state.categories) }.ifEmpty { "all categories" }
+
                 else -> state.selectedPath ?: "No category"
             },
             style = MaterialTheme.typography.bodyMedium,
@@ -81,7 +86,8 @@ internal fun CategoryActionBar(
     val creatingSubOf = edit.creatingSubOf
     val renamingId = edit.renamingId
     val selected = state.selected
-    val hasChildren = state.deletingCategory?.let { dc -> state.allCategories.any { it.parentId == dc.id } } == true
+    val hasChildren =
+        state.deletingCategory?.let { dc -> state.allCategories.any { it.parentId == dc.id } } == true
 
     // Bar: mode-dependent
     when {
@@ -92,14 +98,21 @@ internal fun CategoryActionBar(
             onUndo = { onEvent(CategoryPickerEvent.UndoDelete) },
             durationMillis = DELETE_UNDO_MS.toInt(),
         )
+
         state.deletePhase == DeletePhase.CONFIRM || state.deletePhase == DeletePhase.SWIPING ->
             SwipeConfirmBar(
                 onCancel = { onEvent(CategoryPickerEvent.UndoDelete) },
                 onConfirm = { onEvent(CategoryPickerEvent.SwipeComplete) },
                 enabled = !hasChildren || state.parentDeleteChoice != null,
             )
+
         creatingTopLevel || creatingSubOf != null -> AppActionBar {
-            AppBarAction(Icons.Filled.Close, "Cancel", { onEvent(CategoryPickerEvent.CancelDialog) }, enabled = true)
+            AppBarAction(
+                Icons.Filled.Close,
+                "Cancel",
+                { onEvent(CategoryPickerEvent.CancelDialog) },
+                enabled = true
+            )
             AppBarPill(
                 "Create",
                 onClick = if (creatingTopLevel) edit::createTopLevel else edit::createSub,
@@ -107,10 +120,22 @@ internal fun CategoryActionBar(
                 modifier = Modifier.weight(1f),
             )
         }
+
         renamingId != null -> AppActionBar {
-            AppBarAction(Icons.Filled.Close, "Cancel", { onEvent(CategoryPickerEvent.CancelDialog) }, enabled = true)
-            AppBarPill("Save name", onClick = edit::doRename, enabled = edit.canRename, modifier = Modifier.weight(1f))
+            AppBarAction(
+                Icons.Filled.Close,
+                "Cancel",
+                { onEvent(CategoryPickerEvent.CancelDialog) },
+                enabled = true
+            )
+            AppBarPill(
+                "Save name",
+                onClick = edit::doRename,
+                enabled = edit.canRename,
+                modifier = Modifier.weight(1f)
+            )
         }
+
         selectOnly -> AppActionBar {
             AppBarAction(
                 Icons.Filled.Close, "Clear", { onEvent(CategoryPickerEvent.ClearChecked) },
@@ -123,6 +148,7 @@ internal fun CategoryActionBar(
                 modifier = Modifier.weight(1f),
             )
         }
+
         else -> AppActionBar {
             // Without the confirm pill (e.g. Manage's embedded tab), spread actions evenly
             val spread = if (showUseThis) Modifier else Modifier.weight(1f)
@@ -132,9 +158,26 @@ internal fun CategoryActionBar(
                 enabled = selected != null && canAddChildUnder(selected.id, state.categories),
                 modifier = spread,
             )
-            AppBarAction(Icons.Filled.Edit, "Rename", { onEvent(CategoryPickerEvent.Rename) }, enabled = selected != null, modifier = spread)
-            AppBarAction(Icons.Filled.Delete, "Remove", { onEvent(CategoryPickerEvent.Remove) }, enabled = selected != null, isError = true, modifier = spread)
-            if (showUseThis) AppBarPill(text = "Use this", onClick = { onEvent(CategoryPickerEvent.UseThis) }, modifier = Modifier.weight(1f))
+            AppBarAction(
+                Icons.Filled.Edit,
+                "Rename",
+                { onEvent(CategoryPickerEvent.Rename) },
+                enabled = selected != null,
+                modifier = spread
+            )
+            AppBarAction(
+                Icons.Filled.Delete,
+                "Remove",
+                { onEvent(CategoryPickerEvent.Remove) },
+                enabled = selected != null,
+                isError = true,
+                modifier = spread
+            )
+            if (showUseThis) AppBarPill(
+                text = "Use this",
+                onClick = { onEvent(CategoryPickerEvent.UseThis) },
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }

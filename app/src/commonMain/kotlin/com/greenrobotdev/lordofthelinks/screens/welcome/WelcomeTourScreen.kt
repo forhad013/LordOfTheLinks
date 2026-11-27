@@ -67,19 +67,23 @@ private val PAGES = listOf(
     ),
     TourPage(
         "SAVE FROM ANYWHERE", "Share it, and it's kept",
-        "In any app tap Share, then Lords of Links. The link is saved at once; title, category and tags are optional. In the Feed, + adds a link too.",
+        "In any app tap Share, then Lords of Links. The link is saved at once; title, category and " +
+            "tags are optional. In the Feed, + adds a link too.",
     ),
     TourPage(
         "YOUR FEED", "Pick up where you left off",
-        "New saves wait at the top until you open them. Swipe a card right to archive it, or left to delete it. Archive can be undone.",
+        "New saves wait at the top until you open them. Swipe a card right to archive it, or left to " +
+            "delete it. Archive can be undone.",
     ),
     TourPage(
         "ORGANIZE", "Categories, tags and lists",
-        "Put links in categories (with subcategories) and add tags. The Library opens any category, tag, or your Unopened, Favorites and Archived lists.",
+        "Put links in categories (with subcategories) and add tags. The Library opens any category, " +
+            "tag, or your Unopened, Favorites and Archived lists.",
     ),
     TourPage(
         "FIND & KEEP", "Find it again in seconds",
-        "Search everything you saved, narrow it down with Filters, and export a backup whenever you like from Settings.",
+        "Search everything you saved, narrow it down with Filters, and export a backup whenever you " +
+            "like from Settings.",
     ),
 )
 
@@ -110,10 +114,17 @@ fun WelcomeTourScreen(onDone: () -> Unit) {
             Box(Modifier.size(48.dp)) {
                 if (page > 0) {
                     Box(
-                        Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = "Previous page") { goTo(page - 1) },
+                        Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable(onClickLabel = "Previous page") { goTo(page - 1) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        AppIcon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", color = MaterialTheme.colorScheme.onSurface)
+                        AppIcon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
             }
@@ -155,7 +166,10 @@ fun WelcomeTourScreen(onDone: () -> Unit) {
                         else -> FindArt()
                     }
                 }
-                Column(Modifier.padding(horizontal = 28.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     Text(
                         PAGES[index].eyebrow,
                         style = MaterialTheme.typography.labelLarge,
@@ -169,7 +183,11 @@ fun WelcomeTourScreen(onDone: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.semantics { heading() },
                     )
-                    Text(PAGES[index].body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        PAGES[index].body,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -184,10 +202,23 @@ fun WelcomeTourScreen(onDone: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PAGES.indices.forEach { i ->
-                    val width by animateDpAsState(if (i == page) 24.dp else 8.dp, AppMotion.spatialFast(), label = "tour dot")
+                    val width by animateDpAsState(
+                        if (i == page) 24.dp else 8.dp,
+                        AppMotion.spatialFast(),
+                        label = "tour dot",
+                    )
                     Box(
-                        Modifier.height(8.dp).width(width).clip(CircleShape)
-                            .background(if (i == page) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                        Modifier
+                            .height(8.dp)
+                            .width(width)
+                            .clip(CircleShape)
+                            .background(
+                                if (i == page) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant
+                                }
+                            ),
                     )
                 }
             }
@@ -211,20 +242,47 @@ private fun heroColor(page: Int): Color = when (page) {
 // --- Page pictures: small mock-ups of the real screens, decorative only ---
 
 @Composable
-private fun Tile(width: Dp, height: Dp, color: Color, radius: Dp = 24.dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit = {}) =
-    Box(modifier.width(width).height(height).clip(RoundedCornerShape(radius)).background(color), contentAlignment = Alignment.Center, content = content)
+private fun Tile(
+    width: Dp,
+    height: Dp,
+    color: Color,
+    radius: Dp = 24.dp,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit = {},
+) = Box(
+    modifier
+        .width(width)
+        .height(height)
+        .clip(RoundedCornerShape(radius))
+        .background(color),
+    contentAlignment = Alignment.Center,
+    content = content,
+)
 
 @Composable
-private fun Bar(width: Dp, color: Color, height: Dp = 10.dp) = Box(Modifier.width(width).height(height).clip(CircleShape).background(color))
+private fun Bar(width: Dp, color: Color, height: Dp = 10.dp) =
+    Box(
+        Modifier
+            .width(width)
+            .height(height)
+            .clip(CircleShape)
+            .background(color)
+    )
 
 @Composable
 private fun MiniCard(thumb: Color, icon: ImageVector? = null, iconColor: Color = Color.Unspecified) {
     Row(
-        Modifier.width(280.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).padding(12.dp),
+        Modifier
+            .width(280.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Tile(56.dp, 56.dp, thumb, radius = 16.dp) { icon?.let { AppIcon(it, contentDescription = null, color = iconColor) } }
+        Tile(56.dp, 56.dp, thumb, radius = 16.dp) {
+            icon?.let { AppIcon(it, contentDescription = null, color = iconColor) }
+        }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Bar(80.dp, MaterialTheme.colorScheme.outlineVariant, 8.dp)
             Bar(140.dp, MaterialTheme.colorScheme.onSurface)
@@ -235,21 +293,55 @@ private fun MiniCard(thumb: Color, icon: ImageVector? = null, iconColor: Color =
 @Composable
 private fun WelcomeArt() {
     Box(Modifier.size(260.dp, 230.dp)) {
-        Tile(190.dp, 120.dp, MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.offset(20.dp, 50.dp).rotate(-9f))
-        Tile(190.dp, 120.dp, MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.offset(50.dp, 40.dp).rotate(7f))
-        Column(Modifier.offset(34.dp, 52.dp).width(196.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface)) {
-            Box(Modifier.fillMaxWidth().height(64.dp).background(LordsExtraColors.mediaPlaceholder), contentAlignment = Alignment.Center) {
+        Tile(
+            190.dp, 120.dp, MaterialTheme.colorScheme.secondaryContainer,
+            modifier = Modifier.offset(20.dp, 50.dp).rotate(-9f),
+        )
+        Tile(
+            190.dp, 120.dp, MaterialTheme.colorScheme.tertiaryContainer,
+            modifier = Modifier.offset(50.dp, 40.dp).rotate(7f),
+        )
+        Column(
+            Modifier
+                .offset(34.dp, 52.dp)
+                .width(196.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(MaterialTheme.colorScheme.surface)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .background(LordsExtraColors.mediaPlaceholder),
+                contentAlignment = Alignment.Center,
+            ) {
                 Tile(36.dp, 36.dp, MaterialTheme.colorScheme.tertiary, radius = 12.dp) {
-                    AppIcon(Icons.Filled.PlayArrow, contentDescription = null, color = MaterialTheme.colorScheme.onTertiary, modifier = Modifier.size(20.dp))
+                    AppIcon(
+                        Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        color = MaterialTheme.colorScheme.onTertiary,
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
             }
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(
+                Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Bar(110.dp, MaterialTheme.colorScheme.primaryContainer, 8.dp)
                 Bar(160.dp, MaterialTheme.colorScheme.onSurface)
             }
         }
-        Tile(64.dp, 64.dp, MaterialTheme.colorScheme.primary, radius = 22.dp, modifier = Modifier.align(Alignment.TopEnd).offset((-6).dp, 6.dp)) {
-            AppIcon(Icons.Filled.Bookmark, contentDescription = null, color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(30.dp))
+        Tile(
+            64.dp, 64.dp, MaterialTheme.colorScheme.primary, radius = 22.dp,
+            modifier = Modifier.align(Alignment.TopEnd).offset((-6).dp, 6.dp),
+        ) {
+            AppIcon(
+                Icons.Filled.Bookmark,
+                contentDescription = null,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(30.dp),
+            )
         }
     }
 }
@@ -257,34 +349,77 @@ private fun WelcomeArt() {
 @Composable
 private fun SaveArt() {
     Column(
-        Modifier.width(290.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
+        Modifier
+            .width(290.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(Modifier.align(Alignment.CenterHorizontally).width(36.dp).height(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant))
-        Text("Share", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(
+            Modifier
+                .align(Alignment.CenterHorizontally)
+                .width(36.dp)
+                .height(4.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.outlineVariant)
+        )
+        Text(
+            "Share",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             listOf("Messages", "Lords of Links", "Mail", "Copy").forEach { name ->
                 val ours = name == "Lords of Links"
-                Column(Modifier.width(62.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Tile(48.dp, 48.dp, if (ours) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh, radius = 16.dp) {
-                        if (ours) AppIcon(Icons.Filled.Bookmark, contentDescription = null, color = MaterialTheme.colorScheme.onPrimary)
+                Column(
+                    Modifier.width(62.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Tile(
+                        48.dp, 48.dp,
+                        if (ours) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        radius = 16.dp,
+                    ) {
+                        if (ours) {
+                            AppIcon(
+                                Icons.Filled.Bookmark,
+                                contentDescription = null,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                            )
+                        }
                     }
                     Text(
                         name,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (ours) FontWeight.ExtraBold else FontWeight.Normal,
-                        color = if (ours) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (ours) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         maxLines = 1,
                     )
                 }
             }
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(LordsExtraColors.successContainer).padding(horizontal = 12.dp, vertical = 10.dp),
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(LordsExtraColors.successContainer)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppIcon(Icons.Filled.Check, contentDescription = null, color = LordsExtraColors.onSuccessContainer, modifier = Modifier.size(16.dp))
+            AppIcon(
+                Icons.Filled.Check,
+                contentDescription = null,
+                color = LordsExtraColors.onSuccessContainer,
+                modifier = Modifier.size(16.dp),
+            )
             Text("Link kept. Details are optional.", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = LordsExtraColors.onSuccessContainer)
         }
     }
@@ -324,26 +459,65 @@ private fun OrganizeArt() {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
                 Triple("Unopened", MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary),
-                Triple("Favorites", MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer),
+                Triple(
+                    "Favorites",
+                    MaterialTheme.colorScheme.tertiaryContainer,
+                    MaterialTheme.colorScheme.onTertiaryContainer,
+                ),
             ).forEach { (name, bg, fg) ->
                 Column(
-                    Modifier.weight(1f).height(60.dp).clip(RoundedCornerShape(18.dp)).background(bg).padding(12.dp),
+                    Modifier
+                        .weight(1f)
+                        .height(60.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(bg)
+                        .padding(12.dp),
                     verticalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = fg)
-                    Text(if (name == "Unopened") "5 links" else "3 links", style = MaterialTheme.typography.labelSmall, color = fg)
+                    Text(
+                        name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = fg,
+                    )
+                    Text(
+                        if (name == "Unopened") "5 links" else "3 links",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = fg,
+                    )
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surface).padding(vertical = 6.dp)) {
-            listOf(Triple("Dev", 0, false), Triple("Android", 1, true), Triple("Kotlin", 1, false)).forEach { (name, depth, picked) ->
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(vertical = 6.dp)
+        ) {
+            listOf(
+                Triple("Dev", 0, false),
+                Triple("Android", 1, true),
+                Triple("Kotlin", 1, false),
+            ).forEach { (name, depth, picked) ->
                 Text(
                     name,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (picked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.fillMaxWidth()
-                        .background(if (picked) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                    color = if (picked) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            if (picked) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                Color.Transparent
+                            }
+                        )
                         .padding(start = (14 + depth * 22).dp, top = 8.dp, bottom = 8.dp),
                 )
             }
@@ -367,25 +541,61 @@ private fun FindArt() {
     Column(Modifier.width(290.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.weight(1f).height(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 16.dp),
+                Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AppIcon(Icons.Filled.Search, contentDescription = null, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                Text("kotlin offline", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                AppIcon(
+                    Icons.Filled.Search,
+                    contentDescription = null,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    "kotlin offline",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Row(
-                Modifier.height(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).padding(horizontal = 14.dp),
+                Modifier
+                    .height(48.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary)
+                    .padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AppIcon(Icons.Filled.Tune, contentDescription = null, color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
-                Text("2", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimary)
+                AppIcon(
+                    Icons.Filled.Tune,
+                    contentDescription = null,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    "2",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
             }
         }
-        MiniCard(MaterialTheme.colorScheme.primaryContainer, Icons.AutoMirrored.Outlined.Article, MaterialTheme.colorScheme.onPrimaryContainer)
+        MiniCard(
+            MaterialTheme.colorScheme.primaryContainer,
+            Icons.AutoMirrored.Outlined.Article,
+            MaterialTheme.colorScheme.onPrimaryContainer,
+        )
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(LordsExtraColors.successContainer).padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(LordsExtraColors.successContainer)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

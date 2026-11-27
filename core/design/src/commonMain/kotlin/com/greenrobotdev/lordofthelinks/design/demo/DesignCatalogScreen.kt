@@ -106,10 +106,15 @@ fun DesignCatalogScreen(onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    modifier = Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = "Back", onClick = onBack),
+                    modifier = Modifier.size(48.dp).clip(CircleShape)
+                        .clickable(onClickLabel = "Back", onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", color = MaterialTheme.colorScheme.onSurface)
+                    AppIcon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
                 Text(
                     "Design catalog",
@@ -159,8 +164,15 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun Specimen(name: String, note: String? = null, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(name, style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary)
-        note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Text(
+            name,
+            style = MaterialTheme.typography.labelLarge,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        note?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         content()
     }
 }
@@ -177,8 +189,10 @@ private fun FoundationsSection() = Section("Foundations") {
                 "primary" to c.primary, "onPrimary" to c.onPrimary, "primaryContainer" to c.primaryContainer,
                 "secondary" to c.secondary, "secondaryContainer" to c.secondaryContainer,
                 "tertiary" to c.tertiary, "tertiaryContainer" to c.tertiaryContainer,
-                "surface" to c.surface, "surfaceContainer" to c.surfaceContainer, "surfaceContainerHigh" to c.surfaceContainerHigh,
-                "onSurface" to c.onSurface, "onSurfaceVariant" to c.onSurfaceVariant, "outlineVariant" to c.outlineVariant,
+                "surface" to c.surface, "surfaceContainer" to c.surfaceContainer,
+                "surfaceContainerHigh" to c.surfaceContainerHigh,
+                "onSurface" to c.onSurface, "onSurfaceVariant" to c.onSurfaceVariant,
+                "outlineVariant" to c.outlineVariant,
                 "error" to c.error, "errorContainer" to c.errorContainer, "scrim" to c.scrim,
             ).forEach { (name, color) -> Swatch(name, color) }
         }
@@ -187,7 +201,8 @@ private fun FoundationsSection() = Section("Foundations") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 "noteContainer" to LordsExtraColors.noteContainer, "success" to LordsExtraColors.success,
-                "successContainer" to LordsExtraColors.successContainer, "mediaPlaceholder" to LordsExtraColors.mediaPlaceholder,
+                "successContainer" to LordsExtraColors.successContainer,
+                "mediaPlaceholder" to LordsExtraColors.mediaPlaceholder,
                 "archivedSurface" to LordsExtraColors.archivedSurface, "textStrong" to LordsExtraColors.textStrong,
             ).forEach { (name, color) -> Swatch(name, color) }
         }
@@ -198,7 +213,8 @@ private fun FoundationsSection() = Section("Foundations") {
             listOf(
                 "headlineLarge" to t.headlineLarge, "headlineSmall" to t.headlineSmall, "titleLarge" to t.titleLarge,
                 "titleMedium" to t.titleMedium, "titleSmall" to t.titleSmall, "bodyLarge" to t.bodyLarge,
-                "bodyMedium" to t.bodyMedium, "bodySmall" to t.bodySmall, "labelLarge" to t.labelLarge, "labelSmall" to t.labelSmall,
+                "bodyMedium" to t.bodyMedium, "bodySmall" to t.bodySmall,
+                "labelLarge" to t.labelLarge, "labelSmall" to t.labelSmall,
             ).forEach { (name, style) -> TypeSample(name, style) }
         }
     }
@@ -221,7 +237,12 @@ private fun Swatch(name: String, color: Color) {
             Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp)).background(color)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)),
         )
-        Text(name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+        Text(
+            name,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
         Text(
             "#" + color.toArgb().toUInt().toString(16).uppercase().padStart(8, '0').takeLast(6),
             style = MaterialTheme.typography.labelSmall,
@@ -234,7 +255,13 @@ private fun Swatch(name: String, color: Color) {
 @Composable
 private fun TypeSample(name: String, style: TextStyle) {
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(name, style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(104.dp))
+        Text(
+            name,
+            style = MaterialTheme.typography.labelSmall,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(104.dp),
+        )
         Text("Save & Find", style = style, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
     }
 }
@@ -244,7 +271,12 @@ private fun IconsSection() = Section("Icons") {
     Specimen("AppIcon", "The only icon to use. size = IconSize, or a Modifier.size") {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             listOf(IconSize.Small, IconSize.Medium, IconSize.Large, IconSize.ExtraLarge).forEach {
-                AppIcon(Icons.Filled.Bookmark, contentDescription = null, color = MaterialTheme.colorScheme.primary, size = it)
+                AppIcon(
+                    Icons.Filled.Bookmark,
+                    contentDescription = null,
+                    color = MaterialTheme.colorScheme.primary,
+                    size = it,
+                )
             }
         }
     }
@@ -260,8 +292,18 @@ private fun IconsSection() = Section("Icons") {
 private fun ButtonsSection() = Section("Buttons") {
     Specimen("StandardButton", "style = Filled / Outlined, size = Small / Medium") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StandardButton(onClick = {}, text = "Save link", icon = Icons.Filled.Save, modifier = Modifier.fillMaxWidth())
-            StandardButton(onClick = {}, text = "Outlined", style = ComponentStyle.Outlined, modifier = Modifier.fillMaxWidth())
+            StandardButton(
+                onClick = {},
+                text = "Save link",
+                icon = Icons.Filled.Save,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            StandardButton(
+                onClick = {},
+                text = "Outlined",
+                style = ComponentStyle.Outlined,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StandardButton(onClick = {}, text = "Small", size = ComponentSize.Small)
                 StandardButton(onClick = {}, text = "Disabled", enabled = false)
@@ -277,12 +319,21 @@ private fun ButtonsSection() = Section("Buttons") {
     Specimen("IconButton") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IconButton(onClick = {}, icon = Icons.Filled.Search, contentDescription = "Search")
-            IconButton(onClick = {}, icon = Icons.Filled.Star, contentDescription = "Favorite", style = ComponentStyle.Filled)
+            IconButton(
+                onClick = {},
+                icon = Icons.Filled.Star,
+                contentDescription = "Favorite",
+                style = ComponentStyle.Filled,
+            )
         }
     }
     Specimen("ActionButton", "Shows a spinner while isLoading") {
         var loading by remember { mutableStateOf(false) }
-        ActionButton(text = if (loading) "Fetching…" else "Tap to load", onClick = { loading = !loading }, isLoading = loading)
+        ActionButton(
+            text = if (loading) "Fetching…" else "Tap to load",
+            onClick = { loading = !loading },
+            isLoading = loading,
+        )
     }
     Specimen("DashedPillButton", "For \"add\" actions (+ Tag, + Category)") {
         DashedPillButton(text = "Tag", onClick = {})
@@ -293,7 +344,13 @@ private fun ButtonsSection() = Section("Buttons") {
 private fun InputsSection() = Section("Inputs") {
     Specimen("AppTextFieldEnhanced", "The default text field (showClear, leadingIcon, isError)") {
         var text by remember { mutableStateOf("Kotlin Multiplatform") }
-        AppTextFieldEnhanced(value = text, onValueChange = { text = it }, label = "Title", leadingIcon = Icons.Filled.Link, showClear = true)
+        AppTextFieldEnhanced(
+            value = text,
+            onValueChange = { text = it },
+            label = "Title",
+            leadingIcon = Icons.Filled.Link,
+            showClear = true,
+        )
     }
     Specimen("AppTextFieldEnhanced (isError)") {
         var text by remember { mutableStateOf("not a link") }
@@ -305,28 +362,50 @@ private fun InputsSection() = Section("Inputs") {
     }
     Specimen("SearchField") {
         var q by remember { mutableStateOf("") }
-        SearchField(query = q, onQueryChange = { q = it }, placeholder = "Search everything you saved", shape = CircleShape)
+        SearchField(
+            query = q,
+            onQueryChange = { q = it },
+            placeholder = "Search everything you saved",
+            shape = CircleShape,
+        )
     }
     Specimen("OutlinedTextField", "With an error message") {
         var text by remember { mutableStateOf("") }
-        OutlinedTextField(value = text, onValueChange = { text = it }, label = "Category name", isError = true, errorMessage = "A name is required")
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = "Category name",
+            isError = true,
+            errorMessage = "A name is required",
+        )
     }
 }
 
 @Composable
 private fun CardsSection() = Section("Cards (mandatory templates)") {
     Specimen("SectionContentCard", "Settings-style group with a title") {
-        SectionContentCard(title = "Appearance") { Text("Content goes here", color = MaterialTheme.colorScheme.onSurface) }
+        SectionContentCard(title = "Appearance") {
+            Text("Content goes here", color = MaterialTheme.colorScheme.onSurface)
+        }
     }
     Specimen("FormCard") {
-        FormCard(headerIcon = Icons.Filled.Bookmark, headerTitle = "Link details") { Text("Form fields go here", color = MaterialTheme.colorScheme.onSurface) }
+        FormCard(headerIcon = Icons.Filled.Bookmark, headerTitle = "Link details") {
+            Text("Form fields go here", color = MaterialTheme.colorScheme.onSurface)
+        }
     }
     Specimen("ContentCard") {
-        ContentCard(headerIcon = Icons.Filled.Notifications, headerTitle = "Reminder") { Text("Read this tonight", color = MaterialTheme.colorScheme.onSurface) }
+        ContentCard(headerIcon = Icons.Filled.Notifications, headerTitle = "Reminder") {
+            Text("Read this tonight", color = MaterialTheme.colorScheme.onSurface)
+        }
     }
     Specimen("ToggleCard") {
         var on by remember { mutableStateOf(true) }
-        ToggleCard(isEnabled = on, onEnabledChange = { on = it }, title = "Fetch previews", description = "Load page images on Wi-Fi")
+        ToggleCard(
+            isEnabled = on,
+            onEnabledChange = { on = it },
+            title = "Fetch previews",
+            description = "Load page images on Wi-Fi",
+        )
     }
     Specimen("InputCard") {
         InputCard(title = "Note") { Text("An input lives here", color = MaterialTheme.colorScheme.onSurface) }
@@ -348,7 +427,11 @@ private fun SelectionSection() = Section("Selection") {
     }
     Specimen("AppRadioGroup") {
         var picked by remember { mutableStateOf<String?>("Newest first") }
-        AppRadioGroup(options = listOf("Newest first", "Oldest first"), selectedOption = picked, onOptionSelected = { picked = it })
+        AppRadioGroup(
+            options = listOf("Newest first", "Oldest first"),
+            selectedOption = picked,
+            onOptionSelected = { picked = it },
+        )
     }
     Specimen("AppSlider") {
         var value by remember { mutableFloatStateOf(0.4f) }
@@ -366,7 +449,13 @@ private fun SelectionSection() = Section("Selection") {
 @Composable
 private fun FeedbackSection() = Section("Feedback") {
     Specimen("EmptyState") {
-        EmptyState(icon = Icons.Filled.Bookmark, title = "Nothing here", description = "No saved link matches these filters.", actionLabel = "Clear filters", onActionClick = {})
+        EmptyState(
+            icon = Icons.Filled.Bookmark,
+            title = "Nothing here",
+            description = "No saved link matches these filters.",
+            actionLabel = "Clear filters",
+            onActionClick = {},
+        )
     }
     Specimen("CircularProgress", "Indeterminate, and with progress") {
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -398,16 +487,26 @@ private fun LayoutSection() = Section("Layout") {
         SwipeConfirmBar(onCancel = {}, onConfirm = {}, enabled = true)
     }
     Specimen("AppUndoBar") {
-        AppUndoBar(title = "Category deleted", subtitle = "3 links are now uncategorized", onUndo = {}, durationMillis = 60_000)
+        AppUndoBar(
+            title = "Category deleted",
+            subtitle = "3 links are now uncategorized",
+            onUndo = {},
+            durationMillis = 60_000,
+        )
     }
-    Specimen("AppLazyRow / AppLazyColumn / Modifier.appVerticalScroll", "Use these, never the raw ones: no stretch overscroll, so taps work right after a fling") {
+    Specimen(
+        "AppLazyRow / AppLazyColumn / Modifier.appVerticalScroll",
+        "Use these, never the raw ones: no stretch overscroll, so taps work right after a fling",
+    ) {
         AppLazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(listOf("Dev", "Health", "Job › Germany", "Recipes", "Travel", "Reading")) { name ->
                 Text(
                     name,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier.clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                 )
             }
         }
@@ -424,17 +523,34 @@ private fun MotionSection() = Section("Motion") {
                 .clickable(onClickLabel = "Animate") { big = !big },
         )
     }
-    Specimen("Image states (PlatformAsyncImage + LinkPreviewImage)", "Loading = shimmer, failed or none = type icon, loaded = image") {
+    Specimen(
+        "Image states (PlatformAsyncImage + LinkPreviewImage)",
+        "Loading = shimmer, failed or none = type icon, loaded = image",
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).shimmer())
             Box(
-                Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.secondaryContainer),
+                Modifier.size(72.dp).clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
-            ) { AppIcon(Icons.Filled.Link, contentDescription = null, color = MaterialTheme.colorScheme.onSecondaryContainer) }
+            ) {
+                AppIcon(
+                    Icons.Filled.Link,
+                    contentDescription = null,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
             Box(
-                Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.errorContainer),
+                Modifier.size(72.dp).clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.errorContainer),
                 contentAlignment = Alignment.Center,
-            ) { AppIcon(Icons.Filled.Delete, contentDescription = null, color = MaterialTheme.colorScheme.onErrorContainer) }
+            ) {
+                AppIcon(
+                    Icons.Filled.Delete,
+                    contentDescription = null,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
         }
     }
 }

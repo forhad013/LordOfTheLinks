@@ -34,18 +34,34 @@ import com.greenrobotdev.lordofthelinks.design.components.button.DashedPillButto
 /** One visible entry in the browse list: a category row, or an inline editing field. */
 internal sealed interface PickerItem {
     val key: String
-    data class Row(val row: TreeRow) : PickerItem { override val key = row.category.id }
-    data class SubField(val depth: Int) : PickerItem { override val key = "add-sub-field" }
-    data class RenameField(val depth: Int, val categoryId: String) : PickerItem { override val key = "rename-$categoryId" }
+
+    data class Row(val row: TreeRow) : PickerItem {
+        override val key = row.category.id
+    }
+
+    data class SubField(val depth: Int) : PickerItem {
+        override val key = "add-sub-field"
+    }
+
+    data class RenameField(val depth: Int, val categoryId: String) : PickerItem {
+        override val key = "rename-$categoryId"
+    }
 }
 
 /** Interleave inline edit fields at the right tree position. */
-internal fun buildPickerItems(rows: List<TreeRow>, creatingSubOf: String?, renamingId: String?): List<PickerItem> = buildList {
-    val parentIdx = if (creatingSubOf != null) rows.indexOfFirst { it.category.id == creatingSubOf } else -1
+internal fun buildPickerItems(
+    rows: List<TreeRow>,
+    creatingSubOf: String?,
+    renamingId: String?
+): List<PickerItem> = buildList {
+    val parentIdx =
+        if (creatingSubOf != null) rows.indexOfFirst { it.category.id == creatingSubOf } else -1
     val parentDepth = if (parentIdx >= 0) rows[parentIdx].depth else -1
     val insertAfter = if (parentIdx >= 0) {
         var last = parentIdx
-        for (i in parentIdx + 1 until rows.size) { if (rows[i].depth > parentDepth) last = i else break }
+        for (i in parentIdx + 1 until rows.size) {
+            if (rows[i].depth > parentDepth) last = i else break
+        }
         last
     } else -1
 
@@ -75,10 +91,15 @@ internal fun CategoryList(
         val dc = state.deletingCategory ?: return@remember emptySet()
         subtreeIds(dc.id, state.allCategories)
     }
-    val pickerItems = if (state.browsing) buildPickerItems(rows, creatingSubOf, renamingId) else emptyList()
+    val pickerItems =
+        if (state.browsing) buildPickerItems(rows, creatingSubOf, renamingId) else emptyList()
     val listState = rememberLazyListState()
     LaunchedEffect(creatingTopLevel) {
-        if (creatingTopLevel) listState.animateScrollToItem(listState.layoutInfo.totalItemsCount.coerceAtLeast(1) - 1)
+        if (creatingTopLevel) listState.animateScrollToItem(
+            listState.layoutInfo.totalItemsCount.coerceAtLeast(
+                1
+            ) - 1
+        )
     }
     LaunchedEffect(creatingSubOf) {
         if (creatingSubOf != null) {
@@ -97,7 +118,8 @@ internal fun CategoryList(
                 when (item) {
                     is PickerItem.Row -> {
                         val catId = item.row.category.id
-                        val isDeleteTarget = state.deletePhase != DeletePhase.NONE && catId in deletingIds
+                        val isDeleteTarget =
+                            state.deletePhase != DeletePhase.NONE && catId in deletingIds
                         SelectableRow(
                             text = item.row.category.name,
                             count = item.row.category.count,
@@ -116,6 +138,7 @@ internal fun CategoryList(
                             disabled = edit.isEditing,
                         )
                     }
+
                     is PickerItem.SubField -> InlineTreeField(
                         name = edit.subName,
                         onNameChange = { edit.subName = it },
@@ -125,6 +148,7 @@ internal fun CategoryList(
                         onDone = edit::createSub,
                         depth = item.depth,
                     )
+
                     is PickerItem.RenameField -> InlineTreeField(
                         name = edit.renameName,
                         onNameChange = { edit.renameName = it },
