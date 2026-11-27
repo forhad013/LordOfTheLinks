@@ -1,5 +1,6 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.add
 
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.WebLinkHandler
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.library.savedAtLabel
@@ -42,8 +43,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import com.greenrobotdev.lordofthelinks.bookmarks.domain.hostOf
-import com.greenrobotdev.lordofthelinks.bookmarks.domain.linkTypeOf
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components.CategoryField
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components.ChipRow
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components.ChoiceChip
@@ -60,8 +59,13 @@ import com.greenrobotdev.lordofthelinks.bookmarks.screens.tagPicker.TagPickerShe
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components.BrowseAllButton
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components.ReminderField
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.details.ReminderPickerSheet
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.reminderLabel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.Notifications
 import com.greenrobotdev.lordofthelinks.design.components.feedback.ErrorMessageCard
 import com.greenrobotdev.lordofthelinks.design.components.textfield.AppTextFieldEnhanced
 
@@ -183,8 +187,8 @@ fun AddLinkView(
                 )
             } else {
                 LinkPreviewCard(
-                    type = linkTypeOf(state.url),
-                    host = hostOf(state.url),
+                    type = WebLinkHandler.typeOf(state.url),
+                    host = WebLinkHandler.hostOf(state.url),
                     title = state.title,
                     description = state.fetchedMetadata?.description,
                     isFetching = state.isFetching,
@@ -235,6 +239,30 @@ fun AddLinkView(
 
             SectionTitle("Note (optional)", Modifier.padding(top = 4.dp))
             NoteField(value = state.notes.orEmpty(), onValueChange = { onEvent(AddLinkEvent.NotesChanged(it)) })
+
+            // Reminder
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .clickable(onClick = onPickReminder)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AppIcon(
+                    if (state.reminderAt != null) Icons.Filled.Notifications else Icons.Outlined.Notifications,
+                    contentDescription = "Set reminder",
+                    color = if (state.reminderAt != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.width(12.dp))
+                val label = state.reminderAt?.let { reminderLabel(it) }
+                Text(
+                    text = label ?: "Add reminder",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (label != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             state.error?.let { ErrorMessageCard(error = it, onDismiss = { onEvent(AddLinkEvent.ClearError) }) }
         }
