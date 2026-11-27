@@ -11,7 +11,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-actual fun rememberTextFileSaver(mimeType: String, onDone: (saved: Boolean) -> Unit): (fileName: String, content: String) -> Unit {
+actual fun rememberTextFileSaver(
+    mimeType: String,
+    onDone: (saved: Boolean) -> Unit,
+): (fileName: String, content: String) -> Unit {
     val context = LocalContext.current
     val done by rememberUpdatedState(onDone)
     var pending by remember { mutableStateOf<String?>(null) }

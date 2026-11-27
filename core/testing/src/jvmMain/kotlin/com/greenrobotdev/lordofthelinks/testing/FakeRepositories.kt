@@ -38,17 +38,21 @@ class FakeLinkRepository(vararg links: Link) : FakeRepository(), LinkRepository 
 
     override suspend fun getLinks() = links.map { Result.success(it) }
     override suspend fun getLinksWithTags() = getLinks()
-    override suspend fun toggleFavorite(linkId: String) = write { change(linkId) { it.copy(isFavorite = !it.isFavorite) }; link(linkId) }
+    override suspend fun toggleFavorite(linkId: String) =
+        write { change(linkId) { it.copy(isFavorite = !it.isFavorite) }; link(linkId) }
     override suspend fun addLink(link: Link) = write {
         val saved = link.copy(id = link.id.ifEmpty { newId("link") })
         links.update { it + saved }
         saved
     }
-    override suspend fun deleteLink(linkId: String) = write { links.update { all -> all.filterNot { it.id == linkId } } }
+    override suspend fun deleteLink(linkId: String) =
+        write { links.update { all -> all.filterNot { it.id == linkId } } }
     override suspend fun updateLink(link: Link) = write { change(link.id) { link }; link }
     override suspend fun markOpened(linkId: String) = write { change(linkId) { it.copy(isOpened = true) } }
-    override suspend fun setImageUrl(linkId: String, imageUrl: String) = write { change(linkId) { it.copy(imageUrl = imageUrl) } }
-    override suspend fun setReminder(linkId: String, reminderAt: Long) = write { change(linkId) { it.copy(reminderAt = reminderAt) } }
+    override suspend fun setImageUrl(linkId: String, imageUrl: String) =
+        write { change(linkId) { it.copy(imageUrl = imageUrl) } }
+    override suspend fun setReminder(linkId: String, reminderAt: Long) =
+        write { change(linkId) { it.copy(reminderAt = reminderAt) } }
     override suspend fun clearReminder(linkId: String) = write { change(linkId) { it.copy(reminderAt = null) } }
 }
 
@@ -69,7 +73,8 @@ class FakeTagRepository(vararg tags: Tag) : FakeRepository(), TagRepository {
         tags.update { it + saved }
         saved
     }
-    override suspend fun updateTag(tag: Tag) = write { tags.update { all -> all.map { if (it.id == tag.id) tag else it } }; tag }
+    override suspend fun updateTag(tag: Tag) =
+        write { tags.update { all -> all.map { if (it.id == tag.id) tag else it } }; tag }
     override suspend fun deleteTag(tagId: String) = write {
         tags.update { all -> all.filterNot { it.id == tagId } }
         linkTags.update { all -> all.mapValues { it.value - tagId } }
@@ -88,10 +93,16 @@ class FakeTagRepository(vararg tags: Tag) : FakeRepository(), TagRepository {
     override suspend fun removeTagFromCategory(categoryId: String, tagId: String) =
         write { categoryTags.update { it + (categoryId to (it[categoryId].orEmpty() - tagId)) } }
     override suspend fun getTagsForCategory(categoryId: String) =
-        combine(tags, categoryTags) { all, assigned -> Result.success(all.filter { it.id in assigned[categoryId].orEmpty() }) }
+        combine(tags, categoryTags) { all, assigned ->
+            Result.success(all.filter { it.id in assigned[categoryId].orEmpty() })
+        }
     override fun getCategoryTagNames() =
         combine(tags, categoryTags) { all, assigned ->
-            Result.success(assigned.mapValues { (_, tagIds) -> tagIds.mapNotNull { id -> all.firstOrNull { it.id == id }?.name }.toSet() })
+            Result.success(
+                assigned.mapValues { (_, tagIds) ->
+                    tagIds.mapNotNull { id -> all.firstOrNull { it.id == id }?.name }.toSet()
+                }
+            )
         }
 }
 
@@ -111,7 +122,8 @@ class FakeCategoryRepository(vararg categories: Category) : FakeRepository(), Ca
     }
 
     override suspend fun getCategories() = categories.map { Result.success(it) }
-    override suspend fun getCategoryById(id: String) = categories.map { all -> Result.success(all.firstOrNull { it.id == id }) }
+    override suspend fun getCategoryById(id: String) =
+        categories.map { all -> Result.success(all.firstOrNull { it.id == id }) }
     override suspend fun addCategory(category: Category) = write {
         val saved = category.copy(id = category.id.ifEmpty { newId("category") })
         categories.update { it + saved }
@@ -120,7 +132,11 @@ class FakeCategoryRepository(vararg categories: Category) : FakeRepository(), Ca
     override suspend fun renameCategory(categoryId: String, newName: String) =
         write { categories.update { all -> all.map { if (it.id == categoryId) it.copy(name = newName) else it } } }
     override suspend fun moveCategory(categoryId: String, newParentId: String?) =
-        write { categories.update { all -> all.map { if (it.id == categoryId) it.copy(parentId = newParentId) else it } } }
+        write {
+            categories.update { all ->
+                all.map { if (it.id == categoryId) it.copy(parentId = newParentId) else it }
+            }
+        }
     override suspend fun deleteCategory(categoryId: String) = write {
         check(descendantsOf(categoryId).isEmpty()) { "Category has subcategories" }
         remove(setOf(categoryId))
@@ -130,7 +146,8 @@ class FakeCategoryRepository(vararg categories: Category) : FakeRepository(), Ca
         categories.update { all -> all.map { if (it.parentId == categoryId) it.copy(parentId = parentId) else it } }
         remove(setOf(categoryId))
     }
-    override suspend fun deleteCategoryTree(categoryId: String) = write { remove(descendantsOf(categoryId) + categoryId) }
+    override suspend fun deleteCategoryTree(categoryId: String) =
+        write { remove(descendantsOf(categoryId) + categoryId) }
     override suspend fun getCategoryForLink(linkId: String) =
         flowOf(Result.success(categories.value.firstOrNull { it.id == linkCategories.value[linkId] }))
     override suspend fun assignLinkToCategory(linkId: String, categoryId: String) =

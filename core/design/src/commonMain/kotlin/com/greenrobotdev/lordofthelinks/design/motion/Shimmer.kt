@@ -37,6 +37,12 @@ fun Modifier.shimmer(): Modifier {
         val band = size.width
         val x = -band + progress * (size.width + band * 2)
         drawRect(base)
-        drawRect(Brush.linearGradient(listOf(base, highlight, base), start = Offset(x, 0f), end = Offset(x + band, size.height)))
+        drawRect(
+            Brush.linearGradient(
+                listOf(base, highlight, base),
+                start = Offset(x, 0f),
+                end = Offset(x + band, size.height),
+            )
+        )
     }
 }

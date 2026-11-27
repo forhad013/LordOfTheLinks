@@ -45,9 +45,15 @@ class HtmlLinkMetadataProvider(private val httpClient: HttpClient) : LinkMetadat
             DebugLog.d("Metadata") { "🌐 HtmlLinkMetadataProvider: Making HTTP request to $url" }
             val response: HttpResponse = httpClient.get(url) {
                 // Set user agent to avoid being blocked
-                header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36")
+                header(
+                    "User-Agent",
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+                )
                 // Follow redirects
-                header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
+                header(
+                    "Accept",
+                    "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"
+                )
                 // Add more headers to look like a real browser
                 header("Accept-Language", "en-US,en;q=0.9")
                 // No Accept-Encoding here: OkHttp only un-gzips responses when it adds that header
@@ -55,7 +61,8 @@ class HtmlLinkMetadataProvider(private val httpClient: HttpClient) : LinkMetadat
             }
 
             when (response.status) {
-                HttpStatusCode.OK, HttpStatusCode.MovedPermanently, HttpStatusCode.Found, HttpStatusCode.TemporaryRedirect, HttpStatusCode.PermanentRedirect -> {
+                HttpStatusCode.OK, HttpStatusCode.MovedPermanently, HttpStatusCode.Found,
+                HttpStatusCode.TemporaryRedirect, HttpStatusCode.PermanentRedirect -> {
                     DebugLog.d("Metadata") { "✅ HtmlLinkMetadataProvider: Got response ${response.status}" }
                     val htmlContent = response.body<String>()
                     DebugLog.d("Metadata") { "📄 HtmlLinkMetadataProvider: Received ${htmlContent.length} characters" }
@@ -69,9 +76,16 @@ class HtmlLinkMetadataProvider(private val httpClient: HttpClient) : LinkMetadat
                         emit(Result.failure(Exception("Empty response from server")))
                     }
                 }
+
                 else -> {
                     DebugLog.d("Metadata") { "❌ HtmlLinkMetadataProvider: HTTP error ${response.status.value}: ${response.status.description}" }
-                    emit(Result.failure(HttpStatusException(response.status.value, response.status.description)))
+                    emit(
+                        Result.failure(
+                            HttpStatusException(
+                                response.status.value, response.status.description
+                            )
+                        )
+                    )
                 }
             }
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
@@ -82,14 +96,26 @@ class HtmlLinkMetadataProvider(private val httpClient: HttpClient) : LinkMetadat
             e.printStackTrace()
 
             val errorMessage = when {
-                e.message?.contains("ConnectException", ignoreCase = true) == true ->
-                    "Network connection failed. Check your internet connection."
-                e.message?.contains("SocketTimeoutException", ignoreCase = true) == true ->
-                    "Request timed out. The server took too long to respond."
-                e.message?.contains("UnknownHostException", ignoreCase = true) == true ->
-                    "Unable to reach the server. Please check the URL."
-                e.message?.contains("SSL", ignoreCase = true) == true ->
-                    "Security certificate error. The site may not be secure."
+                e.message?.contains(
+                    "ConnectException",
+                    ignoreCase = true
+                ) == true -> "Network connection failed. Check your internet connection."
+
+                e.message?.contains(
+                    "SocketTimeoutException",
+                    ignoreCase = true
+                ) == true -> "Request timed out. The server took too long to respond."
+
+                e.message?.contains(
+                    "UnknownHostException",
+                    ignoreCase = true
+                ) == true -> "Unable to reach the server. Please check the URL."
+
+                e.message?.contains(
+                    "SSL",
+                    ignoreCase = true
+                ) == true -> "Security certificate error. The site may not be secure."
+
                 else -> "Network error: ${e.message}"
             }
             emit(Result.failure(Exception(errorMessage)))
@@ -130,8 +156,10 @@ class HtmlLinkMetadataProvider(private val httpClient: HttpClient) : LinkMetadat
         if (twitterTitle.isNotBlank()) return twitterTitle
 
         // Fallback to HTML title tag
-        val titleTag = Regex("<title[^>]*>(.*?)</title>", RegexOption.IGNORE_CASE)
-            .find(html)?.groupValues?.get(1)?.trim()
+        val titleTag = Regex(
+            "<title[^>]*>(.*?)</title>",
+            RegexOption.IGNORE_CASE
+        ).find(html)?.groupValues?.get(1)?.trim()
 
         return titleTag?.substring(0, minOf(200, titleTag.length)) ?: ""
     }
@@ -153,8 +181,9 @@ class HtmlLinkMetadataProvider(private val httpClient: HttpClient) : LinkMetadat
         if (metaDescription.isNotBlank()) return metaDescription
 
         // Last resort: extract first paragraph
-        val firstParagraph = Regex("<p[^>]*>(.*?)</p>", RegexOption.IGNORE_CASE)
-            .find(html)?.groupValues?.get(1)?.stripHtml()?.trim()
+        val firstParagraph =
+            Regex("<p[^>]*>(.*?)</p>", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)
+                ?.stripHtml()?.trim()
 
         return firstParagraph?.substring(0, minOf(300, firstParagraph.length)) ?: ""
     }

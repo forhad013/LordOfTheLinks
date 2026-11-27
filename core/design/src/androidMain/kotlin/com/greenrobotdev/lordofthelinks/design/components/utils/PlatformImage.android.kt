@@ -84,15 +84,23 @@ actual fun PlatformAsyncImage(
             // Neutral backing once a cropped image loads: transparent logos otherwise show the tile's
             // color through. Fitted images keep the caller's background around them instead.
             modifier = Modifier.matchParentSize()
-                .then(if (state is AsyncImagePainter.State.Success && contentScale == ContentScale.Crop) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier),
+                .then(
+                    if (state is AsyncImagePainter.State.Success && contentScale == ContentScale.Crop) {
+                        Modifier.background(MaterialTheme.colorScheme.surface)
+                    } else {
+                        Modifier
+                    }
+                ),
             contentScale = contentScale,
             onState = {
                 state = it
                 // Debug builds: filter logcat for "LoL/Image" to see why an image is missing
                 when (it) {
                     // from MEMORY_CACHE / DISK / NETWORK: shows whether the cache is doing its job
-                    is AsyncImagePainter.State.Success -> DebugLog.d("Image") { "loaded from ${it.result.dataSource} (try ${attempt + 1}) $model" }
-                    is AsyncImagePainter.State.Error -> DebugLog.d("Image") { "failed (try ${attempt + 1}) $model: ${it.result.throwable}" }
+                    is AsyncImagePainter.State.Success ->
+                        DebugLog.d("Image") { "loaded from ${it.result.dataSource} (try ${attempt + 1}) $model" }
+                    is AsyncImagePainter.State.Error ->
+                        DebugLog.d("Image") { "failed (try ${attempt + 1}) $model: ${it.result.throwable}" }
                     else -> Unit
                 }
             },

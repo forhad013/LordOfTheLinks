@@ -119,11 +119,15 @@ fun FeedScreen(
 
     val firstLaunch = !state.isLoading && state.links.isEmpty()
     if (firstLaunch) {
-        FirstLaunchEmptyState(onAddLink = onAddLink, modifier = Modifier.background(MaterialTheme.colorScheme.background))
+        FirstLaunchEmptyState(
+            onAddLink = onAddLink,
+            modifier = Modifier.background(MaterialTheme.colorScheme.background)
+        )
         return
     }
 
     val links = state.filteredLinks
+
     @OptIn(ExperimentalTime::class)
     val nowMs = remember { Clock.System.now().toEpochMilliseconds() }
     // Starts on a different old save each day; "Show another" steps through the rest
@@ -133,12 +137,17 @@ fun FeedScreen(
 
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
     // Runs a quick action on [link] and offers Undo, which writes the link back as it was
     fun undoable(message: String, link: Link, event: FeedEvent) {
         viewModel.take(event)
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            val result = snackbar.showSnackbar(message, actionLabel = "Undo", duration = SnackbarDuration.Short)
+            val result = snackbar.showSnackbar(
+                message,
+                actionLabel = "Undo",
+                duration = SnackbarDuration.Short
+            )
             if (result == SnackbarResult.ActionPerformed) viewModel.take(FeedEvent.Restore(link))
         }
     }
@@ -151,7 +160,9 @@ fun FeedScreen(
             title = { Text("Delete this link?") },
             text = { Text("It is removed with its note, tags and category. This can't be undone.") },
             confirmButton = {
-                TextButton(onClick = { pendingDelete = null; viewModel.take(FeedEvent.Delete(link.id)) }) {
+                TextButton(onClick = {
+                    pendingDelete = null; viewModel.take(FeedEvent.Delete(link.id))
+                }) {
                     Text("Delete", color = MaterialTheme.colorScheme.error)
                 }
             },
@@ -170,14 +181,27 @@ fun FeedScreen(
     val unopenedCount = state.unopenedLinks.size
     LaunchedEffect(state.isLoading, unopenedCount, state.links.size) {
         if (state.isLoading) return@LaunchedEffect
-        celebrate = celebrateCaughtUp(celebrate, lastUnopened, lastLinkCount, unopenedCount, state.links.size)
-        if (unopenedCount > 0) caughtUpDismissed = false // a new unopened save resets the celebration
+        celebrate = celebrateCaughtUp(
+            celebrate,
+            lastUnopened,
+            lastLinkCount,
+            unopenedCount,
+            state.links.size
+        )
+        if (unopenedCount > 0) caughtUpDismissed =
+            false // a new unopened save resets the celebration
         lastUnopened = unopenedCount
         lastLinkCount = state.links.size
     }
     // Decided in this frame too, so the calm card never flashes before the celebration
     val celebrateNow = !state.isLoading &&
-        celebrateCaughtUp(celebrate, lastUnopened, lastLinkCount, unopenedCount, state.links.size)
+            celebrateCaughtUp(
+                celebrate,
+                lastUnopened,
+                lastLinkCount,
+                unopenedCount,
+                state.links.size
+            )
     val showCelebration = celebrateNow && !caughtUpDismissed
     // Height of the pick-up row, so the celebration replacing it keeps the same height (no jump)
     var pickUpHeightPx by rememberSaveable { mutableIntStateOf(0) }
@@ -197,7 +221,11 @@ fun FeedScreen(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                FeedHeader(opened = state.inboxOpened, total = state.inboxTotal, celebrate = showCelebration, collapse = { header.fraction })
+                FeedHeader(
+                    opened = state.inboxOpened,
+                    total = state.inboxTotal,
+                    celebrate = showCelebration,
+                    collapse = { header.fraction })
                 SearchField(
                     query = state.searchQuery,
                     onQueryChange = { viewModel.take(FeedEvent.SearchChanged(it)) },
@@ -207,7 +235,10 @@ fun FeedScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            HorizontalDivider(Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            HorizontalDivider(
+                Modifier.padding(top = 12.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+            )
 
             // Filters sits right above the list it changes, with the picked chips under them
             val allSavesHeader: @Composable (Modifier) -> Unit = { modifier ->
@@ -229,7 +260,13 @@ fun FeedScreen(
                                     SelectedFilterChip(
                                         text = category.path(state.categories),
                                         isTag = false,
-                                        onRemove = { viewModel.take(FeedEvent.RemoveCategory(category.id)) },
+                                        onRemove = {
+                                            viewModel.take(
+                                                FeedEvent.RemoveCategory(
+                                                    category.id
+                                                )
+                                            )
+                                        },
                                     )
                                 }
                             }
@@ -260,7 +297,12 @@ fun FeedScreen(
             } else {
                 AppLazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp), // room for the FAB
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 12.dp,
+                        bottom = 96.dp
+                    ), // room for the FAB
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     // Discovery steps aside while searching or filtering, so it never mixes with narrowed results
@@ -285,9 +327,15 @@ fun FeedScreen(
                             AnimatedContent(
                                 targetState = slot,
                                 transitionSpec = {
-                                    (fadeIn(fadeInSpec) + scaleIn(scaleInSpec, initialScale = 0.92f)) togetherWith
-                                        (fadeOut(fadeOutSpec) + scaleOut(scaleOutSpec, targetScale = 0.96f)) using
-                                        SizeTransform(clip = false) { _, _ -> sizeSpec }
+                                    (fadeIn(fadeInSpec) + scaleIn(
+                                        scaleInSpec,
+                                        initialScale = 0.92f
+                                    )) togetherWith
+                                            (fadeOut(fadeOutSpec) + scaleOut(
+                                                scaleOutSpec,
+                                                targetScale = 0.96f
+                                            )) using
+                                            SizeTransform(clip = false) { _, _ -> sizeSpec }
                                 },
                                 modifier = Modifier.animateItem(),
                                 label = "feed top slot",
@@ -300,9 +348,18 @@ fun FeedScreen(
                                             runCatching { uriHandler.openUri(link.url) }
                                             viewModel.take(FeedEvent.Opened(link.id))
                                         },
-                                        onMarkOpened = { link -> undoable("Marked as opened", link, FeedEvent.Opened(link.id)) },
-                                        modifier = Modifier.onSizeChanged { pickUpHeightPx = it.height },
+                                        onMarkOpened = { link ->
+                                            undoable(
+                                                "Marked as opened",
+                                                link,
+                                                FeedEvent.Opened(link.id)
+                                            )
+                                        },
+                                        modifier = Modifier.onSizeChanged {
+                                            pickUpHeightPx = it.height
+                                        },
                                     )
+
                                     TopSlot.CaughtUp -> {
                                         LaunchedEffect(Unit) {
                                             delay(CAUGHT_UP_SHOWN_MS)
@@ -310,6 +367,7 @@ fun FeedScreen(
                                         }
                                         AllCaughtUpCard(Modifier.heightIn(min = with(density) { pickUpHeightPx.toDp() }))
                                     }
+
                                     TopSlot.NothingNew -> NothingNewCard()
                                     // Collapses to nothing; the height change is animated by SizeTransform
                                     TopSlot.Hidden -> Spacer(Modifier.fillMaxWidth())
@@ -329,7 +387,13 @@ fun FeedScreen(
                                     runCatching { uriHandler.openUri(link.url) }
                                     viewModel.take(FeedEvent.Opened(link.id))
                                 },
-                                onArchive = { undoable("Link archived", link, FeedEvent.Archive(link.id)) },
+                                onArchive = {
+                                    undoable(
+                                        "Link archived",
+                                        link,
+                                        FeedEvent.Archive(link.id)
+                                    )
+                                },
                                 onShowAnother = if (candidates.size > 1) ({ resurfaceIndex++ }) else null,
                                 modifier = Modifier.animateItem(),
                             )
@@ -337,15 +401,29 @@ fun FeedScreen(
                     }
                     // Sticky, so Filters stays reachable however far the list is scrolled
                     stickyHeader(key = "all-saves") {
-                        allSavesHeader(Modifier.background(MaterialTheme.colorScheme.background).padding(vertical = 8.dp))
+                        allSavesHeader(
+                            Modifier.background(MaterialTheme.colorScheme.background)
+                                .padding(vertical = 8.dp)
+                        )
                     }
                     // Sorted by date either way, so each section is one consecutive run
                     links.groupBy { feedSection(it.createdAt) }.forEach { (section, sectionLinks) ->
-                        item(key = "section-$section") { FeedSectionHeader(section, Modifier.animateItem()) }
+                        item(key = "section-$section") {
+                            FeedSectionHeader(
+                                section,
+                                Modifier.animateItem()
+                            )
+                        }
                         items(sectionLinks, key = { it.id }) { link ->
                             SwipeableFeedCard(
                                 link = link,
-                                onArchive = { undoable("Link archived", link, FeedEvent.Archive(link.id)) },
+                                onArchive = {
+                                    undoable(
+                                        "Link archived",
+                                        link,
+                                        FeedEvent.Archive(link.id)
+                                    )
+                                },
                                 onRequestDelete = { pendingDelete = link },
                                 modifier = Modifier.animateItem(),
                             ) {
@@ -365,7 +443,11 @@ fun FeedScreen(
             }
         }
         // Above the Add link button
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 88.dp))
+        SnackbarHost(
+            snackbar,
+            Modifier.align(Alignment.BottomCenter)
+                .padding(start = 16.dp, end = 16.dp, bottom = 88.dp)
+        )
     }
 }
 

@@ -11,11 +11,23 @@ object WebLinkHandler {
 
     /** Host without scheme, "www." or path, e.g. "youtube.com". Empty if the URL has none. */
     fun hostOf(url: String): String =
-        url.trim().substringAfter("://").substringBefore('/').substringBefore('?').removePrefix("www.").lowercase()
+        url.trim().substringAfter("://").substringBefore('/').substringBefore('?')
+            .removePrefix("www.").lowercase()
 
-    private val videoHosts = listOf("youtube.com", "youtu.be", "vimeo.com", "twitch.tv", "tiktok.com", "dailymotion.com")
+    private val videoHosts =
+        listOf("youtube.com", "youtu.be", "vimeo.com", "twitch.tv", "tiktok.com", "dailymotion.com")
 
-    private val socialHosts = listOf("twitter.com", "x.com", "instagram.com", "facebook.com", "threads.net", "reddit.com", "linkedin.com", "mastodon.social", "bsky.app")
+    private val socialHosts = listOf(
+        "twitter.com",
+        "x.com",
+        "instagram.com",
+        "facebook.com",
+        "threads.net",
+        "reddit.com",
+        "linkedin.com",
+        "mastodon.social",
+        "bsky.app"
+    )
 
     /** Link type stored on LinkEntity.type: video | social | article. Guessed from the host only. */
     fun typeOf(url: String): String {

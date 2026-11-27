@@ -338,7 +338,12 @@ fun AdvancedComponentsPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 400, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 400,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 fun DarkModePreview() {
     val sampleLinks = listOf(
