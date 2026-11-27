@@ -12,10 +12,16 @@ class LinksBackupTest {
     private val links = listOf(
         Link(id = "1", title = "Kotlin", url = "https://kotlinlang.org", description = "note <b>&",
             isFavorite = true, isOpened = true, createdAt = 42, imageUrl = "https://k/i.png",
-            fetchedDescription = "desc", type = "article", tags = listOf("kotlin", "kmp")),
+            fetchedDescription = "desc", type = "article", tags = listOf("kotlin", "kmp"), reminderAt = 99),
         Link(id = "2", title = "Loose", url = "https://a.com", isArchived = true),
     )
-    private val backup = buildBackup(links, categories, mapOf("1" to "android"), listOf("kotlin", "kmp", "unused"), nowMs = 7)
+    private val backup = buildBackup(
+        links,
+        categories,
+        mapOf("1" to "android"),
+        listOf("kotlin", "kmp", "unused"),
+        nowMs = 7,
+    )
 
     @Test
     fun jsonRoundTripKeepsEverything() {
@@ -25,6 +31,13 @@ class LinksBackupTest {
         assertEquals(listOf("kotlin", "kmp"), kotlin.tags)
         assertEquals("https://k/i.png", kotlin.imageUrl)
         assertEquals(true, kotlin.isFavorite)
+        assertEquals(99L, kotlin.reminderAt)
+    }
+
+    @Test
+    fun backupFromBeforeRemindersStillReads() {
+        val old = readBackup("""{"version": 1, "exportedAt": 1, "links": [{"url": "https://a.com"}]}""")
+        assertEquals(null, old.links.single().reminderAt)
     }
 
     @Test
