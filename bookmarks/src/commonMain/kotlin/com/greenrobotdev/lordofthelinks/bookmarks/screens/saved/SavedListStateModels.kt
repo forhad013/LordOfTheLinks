@@ -45,7 +45,9 @@ fun savedInScope(
             ({ link -> linkCategoryIds[link.id] in ids })
         }
         is SavedScope.WithTag -> { link ->
-            val catTags = linkCategoryIds[link.id]?.let { categoryTagsWithInherited(it, categories, categoryTagNames) }.orEmpty()
+            val catTags = linkCategoryIds[link.id]
+                ?.let { categoryTagsWithInherited(it, categories, categoryTagNames) }
+                .orEmpty()
             link.tags.any { it.equals(scope.tagName, ignoreCase = true) } ||
                 catTags.any { it.equals(scope.tagName, ignoreCase = true) }
         }
@@ -83,8 +85,10 @@ data class SavedListState(
     val linkCategoryIds: Map<String, String> = emptyMap(),
     val categoryTagNames: Map<String, Set<String>> = emptyMap(),
 ) {
-    fun visible(scope: SavedScope): List<Link> = savedInScope(scope, links, categories, linkCategoryIds, categoryTagNames)
-    fun categoryOf(link: Link): Category? = linkCategoryIds[link.id]?.let { id -> categories.firstOrNull { it.id == id } }
+    fun visible(scope: SavedScope): List<Link> =
+        savedInScope(scope, links, categories, linkCategoryIds, categoryTagNames)
+    fun categoryOf(link: Link): Category? =
+        linkCategoryIds[link.id]?.let { id -> categories.firstOrNull { it.id == id } }
 }
 
 sealed interface SavedListEvent {

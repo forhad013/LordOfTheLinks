@@ -3,7 +3,6 @@ package com.greenrobotdev.lordofthelinks.bookmarks.screens.add
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.WebLinkHandler
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import com.greenrobotdev.lordofthelinks.bookmarks.screens.library.savedAtLabel
 import com.greenrobotdev.lordofthelinks.design.theme.ComponentStyle
 import com.greenrobotdev.lordofthelinks.design.components.button.StandardButton
 import com.greenrobotdev.lordofthelinks.design.foundation.icon.AppIcon
@@ -66,6 +65,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.Notifications
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.savedAtLabel
 import com.greenrobotdev.lordofthelinks.design.components.feedback.ErrorMessageCard
 import com.greenrobotdev.lordofthelinks.design.components.textfield.AppTextFieldEnhanced
 
@@ -81,7 +81,8 @@ fun AddLinkScreen(
     onBack: () -> Unit,
     onOpenDetails: (linkId: String) -> Unit = {},
 ) {
-    val viewModel: AddLinkViewModel = viewModel<AddLinkViewModel>(key = routeKey.toString()) { AddLinkViewModel(initialUrl) }
+    val viewModel: AddLinkViewModel =
+        viewModel<AddLinkViewModel>(key = routeKey.toString()) { AddLinkViewModel(initialUrl) }
     val state by viewModel.models.collectAsState()
 
     LaunchedEffect(state.success) {
@@ -149,7 +150,8 @@ fun AddLinkView(
     onPickReminder: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val selectedCategory = state.availableCategories.firstOrNull { it.id in state.selectedCategoryIds }
+    val selectedCategory =
+        state.availableCategories.firstOrNull { it.id in state.selectedCategoryIds }
     val selectedTags = state.availableTags.filter { it.id in state.selectedTags }
     val mostUsed = state.availableTags
         .filter { it.id !in state.selectedTags }
@@ -182,7 +184,10 @@ fun AddLinkView(
                     onValueChange = { onEvent(AddLinkEvent.UrlChanged(it)) },
                     label = "Link",
                     placeholder = "https://",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Done
+                    ),
                     openStyle = true,
                 )
             } else {
@@ -217,7 +222,10 @@ fun AddLinkView(
             )
 
             // "All tags" opens the tag picker sheet: search and multi-select when there are many tags
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 SectionTitle("Tags (optional)", Modifier.weight(1f))
                 BrowseAllButton("All tags", onClick = onBrowseTags)
             }
@@ -227,18 +235,26 @@ fun AddLinkView(
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 selectedTags.forEach { tag ->
-                    SelectedTagChip(tag.name, onRemove = { onEvent(AddLinkEvent.ToggleTag(tag.id)) })
+                    SelectedTagChip(
+                        tag.name,
+                        onRemove = { onEvent(AddLinkEvent.ToggleTag(tag.id)) })
                 }
                 TagInput(onAdd = { onEvent(AddLinkEvent.AddTagByName(it)) })
             }
             if (mostUsed.isNotEmpty()) {
                 ChipRow(mostUsed, key = { it.id }, label = "Most used") { tag ->
-                    ChoiceChip(text = "+ #${tag.name}", selected = false, onClick = { onEvent(AddLinkEvent.ToggleTag(tag.id)) })
+                    ChoiceChip(
+                        text = "+ #${tag.name}",
+                        selected = false,
+                        onClick = { onEvent(AddLinkEvent.ToggleTag(tag.id)) },
+                    )
                 }
             }
 
             SectionTitle("Note (optional)", Modifier.padding(top = 4.dp))
-            NoteField(value = state.notes.orEmpty(), onValueChange = { onEvent(AddLinkEvent.NotesChanged(it)) })
+            NoteField(
+                value = state.notes.orEmpty(),
+                onValueChange = { onEvent(AddLinkEvent.NotesChanged(it)) })
 
             // Reminder
             Row(
@@ -251,20 +267,27 @@ fun AddLinkView(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AppIcon(
-                    if (state.reminderAt != null) Icons.Filled.Notifications else Icons.Outlined.Notifications,
+                    imageVector = if (state.reminderAt != null) Icons.Filled.Notifications
+                    else Icons.Outlined.Notifications,
                     contentDescription = "Set reminder",
-                    color = if (state.reminderAt != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (state.reminderAt != null) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(12.dp))
                 val label = state.reminderAt?.let { reminderLabel(it) }
                 Text(
                     text = label ?: "Add reminder",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (label != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (label != null) MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
-            state.error?.let { ErrorMessageCard(error = it, onDismiss = { onEvent(AddLinkEvent.ClearError) }) }
+            state.error?.let {
+                ErrorMessageCard(
+                    error = it,
+                    onDismiss = { onEvent(AddLinkEvent.ClearError) })
+            }
         }
 
         SaveActions(
@@ -299,23 +322,54 @@ private fun AlreadySaved(duplicate: SavedDuplicate, onClose: () -> Unit, onView:
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Box(
-                    modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(Icons.Filled.BookmarkAdded, contentDescription = null, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    AppIcon(
+                        Icons.Filled.BookmarkAdded,
+                        contentDescription = null,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
                 }
-                Text("Already in your library", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    "Already in your library",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                )
             }
-            Text(duplicate.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
             Text(
-                savedAtLabel(duplicate.createdAt)?.let { "Saved $it. Nothing new was added." } ?: "You saved this before. Nothing new was added.",
+                duplicate.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                savedAtLabel(duplicate.createdAt)?.let { "Saved: $it. Nothing new was added." }
+                    ?: "You saved this before. Nothing new was added.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        StandardButton(text = "View it", icon = Icons.Filled.OpenInFull, onClick = onView, modifier = Modifier.fillMaxWidth())
-        StandardButton(text = "Close", style = ComponentStyle.Outlined, onClick = onClose, modifier = Modifier.fillMaxWidth())
+        StandardButton(
+            text = "View it",
+            icon = Icons.Filled.OpenInFull,
+            onClick = onView,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        StandardButton(
+            text = "Close",
+            style = ComponentStyle.Outlined,
+            onClick = onClose,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

@@ -15,7 +15,8 @@ import kotlin.test.assertTrue
 
 class TagPickerPresenterTest {
 
-    private val repo = FakeTagRepository(Tag(id = "k", name = "kotlin", count = 0), Tag(id = "a", name = "android", count = 0))
+    private val repo =
+        FakeTagRepository(Tag(id = "k", name = "kotlin", count = 0), Tag(id = "a", name = "android", count = 0))
 
     private suspend fun TestScope.open(multiSelect: Boolean = true, checked: Set<String> = emptySet()) =
         present { events -> TagPickerPresenter(events, multiSelect, checked, repo) }

@@ -49,7 +49,9 @@ fun planImport(
     // Parents first: a category is placed once its parent is matched or created
     val pending = backup.categories.toMutableList()
     while (pending.isNotEmpty()) {
-        val ready = pending.filter { c -> c.parentId == null || c.parentId !in byId || c.parentId in matched || toCreate.any { it.id == c.parentId } }
+        val ready = pending.filter { c ->
+            c.parentId == null || c.parentId !in byId || c.parentId in matched || toCreate.any { it.id == c.parentId }
+        }
         if (ready.isEmpty()) break // a cycle in the file: leave those out
         ready.forEach { c ->
             val local = localByPath[backupPath(c)]
@@ -62,7 +64,8 @@ fun planImport(
     val kept = mutableListOf<BackupLink>()
     var skipped = 0
     backup.links.filter { it.url.isNotBlank() }.forEach { link ->
-        val already = existingLinks.any { WebLinkHandler.isSame(it.url, link.url) } || kept.any { WebLinkHandler.isSame(it.url, link.url) }
+        val already = existingLinks.any { WebLinkHandler.isSame(it.url, link.url) } ||
+            kept.any { WebLinkHandler.isSame(it.url, link.url) }
         if (already) skipped++ else kept += link
     }
     skipped += backup.links.count { it.url.isBlank() }

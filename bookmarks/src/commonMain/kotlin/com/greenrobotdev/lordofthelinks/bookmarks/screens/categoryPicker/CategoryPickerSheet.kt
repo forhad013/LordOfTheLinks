@@ -64,7 +64,11 @@ fun CategoryFilterSheet(
         }
     }
 
-    BaseBottomSheet(title = "Filter by category", onClose = onDismiss, closeContentDescription = "Close category filter") {
+    BaseBottomSheet(
+        title = "Filter by category",
+        onClose = onDismiss,
+        closeContentDescription = "Close category filter",
+    ) {
         CategoryPickerContent(
             state = state,
             onEvent = viewModel::take,

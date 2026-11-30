@@ -21,7 +21,8 @@ class HtmlLinkMetadataProviderTest {
     private val pageUrl = "https://example.com/blog/post"
     private var requests = 0
 
-    private fun serviceAnswering(html: String) = HtmlLinkMetadataProvider(HttpClient(MockEngine { requests++; respond(html) }))
+    private fun serviceAnswering(html: String) =
+        HtmlLinkMetadataProvider(HttpClient(MockEngine { requests++; respond(html) }))
 
     private suspend fun fetch(html: String) = serviceAnswering(html).fetchMetadata(pageUrl).first().getOrThrow()
 
@@ -92,7 +93,12 @@ class HtmlLinkMetadataProviderTest {
 
     @Test
     fun metaDescriptionBeatsTheFirstParagraph() = runTest {
-        val metadata = fetch(page("""<meta name="description" content="Meta description">""", body = "<p>Paragraph</p>"))
+        val metadata = fetch(
+            page(
+                """<meta name="description" content="Meta description">""",
+                body = "<p>Paragraph</p>",
+            ),
+        )
 
         assertEquals("Meta description", metadata.description)
     }
@@ -136,7 +142,10 @@ class HtmlLinkMetadataProviderTest {
             <link rel="shortcut icon" href="/shortcut.ico">
         """
         assertEquals("https://example.com/shortcut.ico", favicon(all))
-        assertEquals("https://example.com/icon.png", favicon(all.lines().filterNot { "shortcut" in it }.joinToString("\n")))
+        assertEquals(
+            "https://example.com/icon.png",
+            favicon(all.lines().filterNot { "shortcut" in it }.joinToString("\n")),
+        )
         assertEquals("https://example.com/apple.png", favicon("""<link rel="apple-touch-icon" href="/apple.png">"""))
     }
 
@@ -173,8 +182,14 @@ class HtmlLinkMetadataProviderTest {
             HtmlLinkMetadataProvider(HttpClient(MockEngine { throw IllegalStateException(cause) }))
                 .fetchMetadata(pageUrl).first().exceptionOrNull()?.message
 
-        assertEquals("Request timed out. The server took too long to respond.", messageFor("java.net.SocketTimeoutException: read"))
-        assertEquals("Unable to reach the server. Please check the URL.", messageFor("UnknownHostException: example.com"))
+        assertEquals(
+            "Request timed out. The server took too long to respond.",
+            messageFor("java.net.SocketTimeoutException: read"),
+        )
+        assertEquals(
+            "Unable to reach the server. Please check the URL.",
+            messageFor("UnknownHostException: example.com"),
+        )
         assertTrue(messageFor("boom")!!.startsWith("Network error"))
     }
 }

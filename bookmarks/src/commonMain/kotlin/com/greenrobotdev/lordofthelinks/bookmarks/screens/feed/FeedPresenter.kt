@@ -82,7 +82,9 @@ fun FeedPresenter(
                 val tags = rows
                 state = state.copy(
                     tags = tags,
-                    filters = state.filters.copy(tagIds = state.filters.tagIds.filterTo(mutableSetOf()) { id -> tags.any { it.id == id } })
+                    filters = state.filters.copy(
+                        tagIds = state.filters.tagIds.filterTo(mutableSetOf()) { id -> tags.any { it.id == id } }
+                    )
                 )
             }
         }
@@ -98,8 +100,10 @@ fun FeedPresenter(
             state = when (event) {
                 is FeedEvent.SearchChanged -> state.copy(searchQuery = event.query)
                 is FeedEvent.ApplyFilters -> state.copy(filters = event.filters)
-                is FeedEvent.RemoveCategory -> state.copy(filters = state.filters.copy(categoryIds = state.filters.categoryIds - event.categoryId))
-                is FeedEvent.RemoveTag -> state.copy(filters = state.filters.copy(tagIds = state.filters.tagIds - event.tagId))
+                is FeedEvent.RemoveCategory ->
+                    state.copy(filters = state.filters.copy(categoryIds = state.filters.categoryIds - event.categoryId))
+                is FeedEvent.RemoveTag ->
+                    state.copy(filters = state.filters.copy(tagIds = state.filters.tagIds - event.tagId))
                 FeedEvent.ClearFilters -> state.copy(searchQuery = "", filters = FeedFilters())
                 is FeedEvent.Archive -> {
                     // the links flow re-emits with isArchived = true, which hides it from the Feed

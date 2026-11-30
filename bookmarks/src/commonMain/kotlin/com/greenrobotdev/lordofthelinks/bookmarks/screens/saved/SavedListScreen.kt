@@ -70,13 +70,32 @@ data class ScopeLook(val container: Color, val content: Color, val icon: ImageVe
 
 @Composable
 fun SavedScope.look(): ScopeLook = when (this) {
-    SavedScope.Unopened -> ScopeLook(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, Icons.Filled.Inbox)
-    SavedScope.Favorites -> ScopeLook(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, Icons.Filled.Star)
-    SavedScope.Archived -> ScopeLook(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer, Icons.Filled.Archive)
-    SavedScope.Uncategorized -> ScopeLook(LordsExtraColors.successContainer, LordsExtraColors.onSuccessContainer, Icons.Filled.Label)
-    SavedScope.Reminders -> ScopeLook(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer, Icons.Filled.Notifications)
-    is SavedScope.InCategory -> ScopeLook(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, Icons.Filled.FolderOpen)
-    is SavedScope.WithTag -> ScopeLook(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, Icons.Filled.Tag)
+    SavedScope.Unopened ->
+        ScopeLook(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, Icons.Filled.Inbox)
+    SavedScope.Favorites -> ScopeLook(
+        MaterialTheme.colorScheme.tertiaryContainer,
+        MaterialTheme.colorScheme.onTertiaryContainer,
+        Icons.Filled.Star,
+    )
+    SavedScope.Archived -> ScopeLook(
+        MaterialTheme.colorScheme.secondaryContainer,
+        MaterialTheme.colorScheme.onSecondaryContainer,
+        Icons.Filled.Archive,
+    )
+    SavedScope.Uncategorized ->
+        ScopeLook(LordsExtraColors.successContainer, LordsExtraColors.onSuccessContainer, Icons.Filled.Label)
+    SavedScope.Reminders -> ScopeLook(
+        MaterialTheme.colorScheme.tertiaryContainer,
+        MaterialTheme.colorScheme.onTertiaryContainer,
+        Icons.Filled.Notifications,
+    )
+    is SavedScope.InCategory -> ScopeLook(
+        MaterialTheme.colorScheme.primaryContainer,
+        MaterialTheme.colorScheme.onPrimaryContainer,
+        Icons.Filled.FolderOpen,
+    )
+    is SavedScope.WithTag ->
+        ScopeLook(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, Icons.Filled.Tag)
 }
 
 /**
@@ -102,7 +121,12 @@ fun SavedListScreen(
         viewModel.take(SavedListEvent.Archive(link.id))
         coroutines.launch {
             snackbar.currentSnackbarData?.dismiss()
-            if (snackbar.showSnackbar("Link archived", "Undo", duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
+            if (snackbar.showSnackbar(
+                    "Link archived",
+                    "Undo",
+                    duration = SnackbarDuration.Short,
+                ) == SnackbarResult.ActionPerformed
+            ) {
                 viewModel.take(SavedListEvent.Restore(link))
             }
         }
@@ -170,9 +194,11 @@ private fun ScopeHeader(
     onOpenScope: (SavedScope) -> Unit,
 ) {
     val look = scope.look()
-    val category = (scope as? SavedScope.InCategory)?.let { s -> state.categories.firstOrNull { it.id == s.categoryId } }
+    val category =
+        (scope as? SavedScope.InCategory)?.let { s -> state.categories.firstOrNull { it.id == s.categoryId } }
     val children = category?.let { c -> state.categories.filter { it.parentId == c.id } }.orEmpty()
-    val parentPath = category?.parentId?.let { id -> state.categories.firstOrNull { it.id == id } }?.path(state.categories)
+    val parentPath =
+        category?.parentId?.let { id -> state.categories.firstOrNull { it.id == id } }?.path(state.categories)
     val ownCount = category?.let { c -> state.links.count { state.linkCategoryIds[it.id] == c.id } }
 
     Column(
@@ -193,7 +219,12 @@ private fun ScopeHeader(
         }
         Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             parentPath?.let {
-                Text("$it ›", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = look.content.copy(alpha = 0.8f))
+                Text(
+                    "$it ›",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = look.content.copy(alpha = 0.8f),
+                )
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AppIcon(look.icon, contentDescription = null, color = look.content, modifier = Modifier.size(28.dp))
@@ -223,7 +254,9 @@ private fun ScopeHeader(
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(children, key = { it.id }) { child -> SubcategoryChip(child, state, look) { onOpenScope(SavedScope.InCategory(child.id)) } }
+                items(children, key = { it.id }) { child ->
+                    SubcategoryChip(child, state, look) { onOpenScope(SavedScope.InCategory(child.id)) }
+                }
             }
         }
     }
@@ -243,8 +276,18 @@ private fun SubcategoryChip(category: Category, state: SavedListState, look: Sco
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        AppIcon(Icons.Filled.FolderOpen, contentDescription = null, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-        Text(category.name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        AppIcon(
+            Icons.Filled.FolderOpen,
+            contentDescription = null,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            category.name,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         Text("$count", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -267,7 +310,17 @@ private fun EmptyScope(scope: SavedScope) {
         ) {
             AppIcon(look.icon, contentDescription = null, color = look.content, modifier = Modifier.size(40.dp))
         }
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }

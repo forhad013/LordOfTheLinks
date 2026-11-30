@@ -296,7 +296,9 @@ private fun <T> Segmented(
                     label(option),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold,
-                    color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color =
+                        if (on) MaterialTheme.colorScheme.onPrimaryContainer
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

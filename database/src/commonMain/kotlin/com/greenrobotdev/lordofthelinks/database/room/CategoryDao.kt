@@ -167,7 +167,13 @@ interface CategoryDao {
     @Query("SELECT COUNT(*) FROM links WHERE isArchived = 1")
     fun countArchivedFlow(): Flow<Int>
 
-    data class SmartListCounts(val unopened: Int, val favorites: Int, val archived: Int, val uncategorized: Int, val reminders: Int)
+    data class SmartListCounts(
+        val unopened: Int,
+        val favorites: Int,
+        val archived: Int,
+        val uncategorized: Int,
+        val reminders: Int,
+    )
 
     @Query("""
         SELECT

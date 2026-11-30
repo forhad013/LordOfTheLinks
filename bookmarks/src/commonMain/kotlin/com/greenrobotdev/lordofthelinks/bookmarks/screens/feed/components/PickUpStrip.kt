@@ -87,7 +87,12 @@ internal fun PickUpStrip(
         }
         AppLazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(links, key = { it.id }) { link ->
-                PickUpCard(link, onOpen = { onOpen(link) }, onMarkOpened = { onMarkOpened(link) }, modifier = Modifier.animateItem())
+                PickUpCard(
+                    link,
+                    onOpen = { onOpen(link) },
+                    onMarkOpened = { onMarkOpened(link) },
+                    modifier = Modifier.animateItem(),
+                )
             }
         }
     }
@@ -112,11 +117,21 @@ private fun PickUpCard(link: Link, onOpen: () -> Unit, onMarkOpened: () -> Unit,
             LinkPreviewImage(
                 imageUrl = link.previewImage,
                 modifier = Modifier.matchParentSize(),
-                fallback = { AppIcon(look.icon, contentDescription = null, color = look.fg, modifier = Modifier.size(28.dp)) },
+                fallback = {
+                    AppIcon(
+                        look.icon,
+                        contentDescription = null,
+                        color = look.fg,
+                        modifier = Modifier.size(28.dp),
+                    )
+                },
             )
             MarkOpenedCheck(onMarked = onMarkOpened, modifier = Modifier.align(Alignment.TopEnd))
         }
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(
+            Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(
                 meta,
                 style = MaterialTheme.typography.labelMedium,
@@ -162,8 +177,14 @@ private fun MarkOpenedCheck(onMarked: () -> Unit, modifier: Modifier = Modifier)
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
         if (!reduced) {
             // Hero moment, so a bouncy spring rather than the calm motion-scheme default
-            pop.animateTo(1.35f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
-            pop.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
+            pop.animateTo(
+                1.35f,
+                spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            )
+            pop.animateTo(
+                1f,
+                spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            )
             delay(150)
         }
         marked()

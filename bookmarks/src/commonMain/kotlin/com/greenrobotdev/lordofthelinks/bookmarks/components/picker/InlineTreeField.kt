@@ -29,7 +29,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.greenrobotdev.lordofthelinks.design.foundation.icon.AppIcon
 
-/** Inline field for creating or renaming a category at a given tree depth (design: add-sub / rename / new top-level). */
+/** Inline field for creating or renaming a category at a given tree depth (design: add-sub / rename /
+ * new top-level). */
 @Composable
 internal fun InlineTreeField(
     name: String,
@@ -61,7 +62,10 @@ internal fun InlineTreeField(
                 showClear = true,
                 openStyle = true,
                 textFieldModifier = Modifier.focusRequester(focus),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done,
+                ),
                 keyboardActions = KeyboardActions(onDone = { onDone() }),
             )
             if (taken) {

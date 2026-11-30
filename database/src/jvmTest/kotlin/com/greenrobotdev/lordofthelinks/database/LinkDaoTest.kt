@@ -39,7 +39,14 @@ class LinkDaoTest {
 
     @Test
     fun allLinksAreNewestFirstWithInsertOrderBreakingTies() = runTest {
-        dao.insertLinks(listOf(link("old", createdAt = 1), link("new", createdAt = 3), link("tieA", createdAt = 2), link("tieB", createdAt = 2)))
+        dao.insertLinks(
+            listOf(
+                link("old", createdAt = 1),
+                link("new", createdAt = 3),
+                link("tieA", createdAt = 2),
+                link("tieB", createdAt = 2),
+            ),
+        )
 
         assertEquals(listOf("new", "tieB", "tieA", "old"), dao.getAllLinks().first().map { it.id })
     }
@@ -97,7 +104,10 @@ class LinkDaoTest {
 
         assertNull(dao.getLinkById("a"))
         assertEquals(emptyList(), db.linkTagDao().getLinkIdsForTag("t").first())
-        assertEquals(emptyMap(), db.categoryDao().getAllLinkCategories().first().associate { it.linkId to it.categoryId })
+        assertEquals(
+            emptyMap(),
+            db.categoryDao().getAllLinkCategories().first().associate { it.linkId to it.categoryId },
+        )
         // the tag and category themselves stay
         assertEquals("t", db.tagDao().getTagById("t").first()?.id)
         assertEquals("c", db.categoryDao().getCategoryByIdOnce("c")?.id)

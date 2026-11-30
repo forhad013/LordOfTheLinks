@@ -59,7 +59,12 @@ class RoomTagRepository(
             val stored = tagDao.getTagById(tag.id).first()
                 ?: return flow { emit(Result.failure(Exception("Tag not found: ${tag.id}"))) }
             tagDao.updateTag(
-                stored.copy(name = tag.name, description = tag.description, iconType = tag.iconType, updatedAt = System.currentTimeMillis())
+                stored.copy(
+                    name = tag.name,
+                    description = tag.description,
+                    iconType = tag.iconType,
+                    updatedAt = System.currentTimeMillis(),
+                )
             )
             flow { emit(Result.success(tag)) }
         } catch (e: Exception) {

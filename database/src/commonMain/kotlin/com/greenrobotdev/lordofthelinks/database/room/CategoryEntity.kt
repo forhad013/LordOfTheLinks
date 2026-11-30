@@ -8,7 +8,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * Room entity for nested Category persistence.
- * Max depth 5 is enforced in CategoryDao.insertCategory/moveCategory (shortcut: not a DB constraint, fine while dev-only destructive migrations).
+ * Max depth 5 is enforced in CategoryDao.insertCategory/moveCategory
+ * (shortcut: not a DB constraint, fine while dev-only destructive migrations).
  */
 @Entity(
     tableName = "categories",

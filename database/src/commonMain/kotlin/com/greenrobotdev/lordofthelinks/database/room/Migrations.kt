@@ -37,7 +37,10 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         """.trimIndent())
         connection.execSQL("CREATE INDEX IF NOT EXISTS index_category_tags_categoryId ON category_tags(categoryId)")
         connection.execSQL("CREATE INDEX IF NOT EXISTS index_category_tags_tagId ON category_tags(tagId)")
-        connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_category_tags_categoryId_tagId ON category_tags(categoryId, tagId)")
+        connection.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS index_category_tags_categoryId_tagId " +
+                "ON category_tags(categoryId, tagId)"
+        )
     }
 }
 
