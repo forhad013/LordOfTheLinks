@@ -23,7 +23,7 @@ class RoomTagRepositoryTest {
         db = Room.inMemoryDatabaseBuilder<LinkDatabase>()
             .setDriver(androidx.sqlite.driver.bundled.BundledSQLiteDriver())
             .build()
-        repo = RoomTagRepository(db.tagDao(), db.linkTagDao())
+        repo = RoomTagRepository(db.tagDao(), db.linkTagDao(), db.categoryTagDao())
     }
 
     @AfterTest
