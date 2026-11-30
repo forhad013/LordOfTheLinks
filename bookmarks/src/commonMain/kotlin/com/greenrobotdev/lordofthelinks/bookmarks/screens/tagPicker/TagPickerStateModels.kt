@@ -60,6 +60,8 @@ sealed interface TagPickerEvent {
 fun validateTagName(name: String, tags: List<Tag>, excludeId: String? = null): String? {
     val trimmed = name.trim()
     if (trimmed.isEmpty()) return "Name can't be empty"
-    if (tags.any { it.id != excludeId && it.name.equals(trimmed, ignoreCase = true) }) return "A tag with this name already exists"
+    if (tags.any { it.id != excludeId && it.name.equals(trimmed, ignoreCase = true) }) {
+        return "A tag with this name already exists"
+    }
     return null
 }

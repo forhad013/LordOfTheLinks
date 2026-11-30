@@ -64,7 +64,10 @@ internal fun CategoryTreeRow(
                 Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(badge),
                 contentAlignment = Alignment.Center,
             ) {
-                AppIcon(Icons.Outlined.Folder, contentDescription = null, color = badgeIcon, modifier = Modifier.size(16.dp))
+                AppIcon(
+                    Icons.Outlined.Folder, contentDescription = null, color = badgeIcon,
+                    modifier = Modifier.size(16.dp),
+                )
             }
             Column(Modifier.weight(1f)) {
                 Text(
@@ -75,12 +78,16 @@ internal fun CategoryTreeRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "${category.count} ${if (category.count == 1) "link" else "links"}" + if (tags.isEmpty()) " · no tags" else "",
+                    "${category.count} ${if (category.count == 1) "link" else "links"}" +
+                        if (tags.isEmpty()) " · no tags" else "",
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     color = colors.onSurfaceVariant,
                 )
             }
-            AppIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, color = colors.outline, modifier = Modifier.size(16.dp))
+            AppIcon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                color = colors.outline, modifier = Modifier.size(16.dp),
+            )
         }
         if (tags.isNotEmpty()) {
             FlowRow(

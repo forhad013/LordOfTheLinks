@@ -420,7 +420,12 @@ private fun SaveArt() {
                 color = LordsExtraColors.onSuccessContainer,
                 modifier = Modifier.size(16.dp),
             )
-            Text("Link kept. Details are optional.", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = LordsExtraColors.onSuccessContainer)
+            Text(
+                "Link kept. Details are optional.",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = LordsExtraColors.onSuccessContainer,
+            )
         }
     }
 }
@@ -444,11 +449,35 @@ private fun SwipedCard(shift: Dp, background: Color, content: Color, icon: Image
 @Composable
 private fun FeedArt() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        SwipedCard(96.dp, MaterialTheme.colorScheme.inverseSurface, MaterialTheme.colorScheme.inverseOnSurface, Icons.Filled.Archive, "Archive", MaterialTheme.colorScheme.primaryContainer)
-        SwipedCard((-96).dp, MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError, Icons.Filled.Delete, "Delete", MaterialTheme.colorScheme.secondaryContainer)
+        SwipedCard(
+            96.dp,
+            MaterialTheme.colorScheme.inverseSurface,
+            MaterialTheme.colorScheme.inverseOnSurface,
+            Icons.Filled.Archive,
+            "Archive",
+            MaterialTheme.colorScheme.primaryContainer,
+        )
+        SwipedCard(
+            (-96).dp,
+            MaterialTheme.colorScheme.error,
+            MaterialTheme.colorScheme.onError,
+            Icons.Filled.Delete,
+            "Delete",
+            MaterialTheme.colorScheme.secondaryContainer,
+        )
         Row(Modifier.width(280.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("→ Swipe right: archive", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
-            Text("Swipe left: delete ←", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Text(
+                "→ Swipe right: archive",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Text(
+                "Swipe left: delete ←",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
         }
     }
 }
@@ -529,7 +558,10 @@ private fun OrganizeArt() {
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
         }
@@ -600,7 +632,12 @@ private fun FindArt() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppIcon(Icons.Filled.FileDownload, contentDescription = null, color = LordsExtraColors.onSuccessContainer)
-            Text("Export a backup anytime: Settings → Your data", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = LordsExtraColors.onSuccessContainer)
+            Text(
+                "Export a backup anytime: Settings → Your data",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = LordsExtraColors.onSuccessContainer,
+            )
         }
     }
 }

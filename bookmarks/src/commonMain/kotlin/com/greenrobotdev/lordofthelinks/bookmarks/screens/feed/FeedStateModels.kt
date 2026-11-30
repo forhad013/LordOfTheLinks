@@ -36,7 +36,8 @@ data class FeedState(
         unopenedLinks.drop(PICK_UP_COUNT)
             .filter { link -> link.createdAt.let { it == null || nowMs - it >= 7 * DAY_MS } }
             .asReversed()
-    fun categoryOf(link: Link): Category? = linkCategoryIds[link.id]?.let { id -> categories.firstOrNull { it.id == id } }
+    fun categoryOf(link: Link): Category? =
+        linkCategoryIds[link.id]?.let { id -> categories.firstOrNull { it.id == id } }
 }
 
 /** Cards in the Feed's "Pick up where you left off" row. */
@@ -65,7 +66,13 @@ sealed interface FeedEvent {
  * link deleted (opening, Mark as opened and archiving count; deleting, restoring or simply opening
  * the app with nothing unopened don't). Stays on until something new is unopened. -1 = no reading yet.
  */
-fun celebrateCaughtUp(celebrating: Boolean, lastUnopened: Int, lastLinkCount: Int, unopened: Int, linkCount: Int): Boolean = when {
+fun celebrateCaughtUp(
+    celebrating: Boolean,
+    lastUnopened: Int,
+    lastLinkCount: Int,
+    unopened: Int,
+    linkCount: Int,
+): Boolean = when {
     unopened > 0 -> false
     lastUnopened > 0 && linkCount >= lastLinkCount -> true
     else -> celebrating

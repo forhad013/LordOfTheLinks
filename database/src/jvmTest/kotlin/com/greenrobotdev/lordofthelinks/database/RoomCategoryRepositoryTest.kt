@@ -124,7 +124,8 @@ class RoomCategoryRepositoryTest {
             listOf(
                 link("new"), // unopened, uncategorized
                 link("fav").copy(isFavorite = true, isOpened = true),
-                link("archivedFav").copy(isFavorite = true, isArchived = true), // archived: not unopened, not a favorite
+                // archived: not unopened, not a favorite
+                link("archivedFav").copy(isFavorite = true, isArchived = true),
                 link("filed").copy(isOpened = true),
             ),
         )
@@ -132,7 +133,10 @@ class RoomCategoryRepositoryTest {
         repo.assignLinkToCategory("filed", "c").first().getOrThrow()
         val emissions = backgroundScope.emissionsOf(repo.getSmartListCounts())
 
-        assertEquals(SmartListCounts(unopened = 1, favorites = 1, archived = 1, uncategorized = 3), emissions.receive().getOrThrow())
+        assertEquals(
+            SmartListCounts(unopened = 1, favorites = 1, archived = 1, uncategorized = 3),
+            emissions.receive().getOrThrow(),
+        )
 
         db.linkDao().markOpened("new")
         assertEquals(0, emissions.receive().getOrThrow().unopened)

@@ -6,7 +6,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SavedScopeTest {
-    private val categories = listOf(Category("dev", "Dev"), Category("android", "Android", parentId = "dev"), Category("food", "Food"))
+    private val categories =
+        listOf(Category("dev", "Dev"), Category("android", "Android", parentId = "dev"), Category("food", "Food"))
     private val links = listOf(
         Link(id = "new", title = "a", url = "u1", createdAt = 3, tags = listOf("Kotlin")),
         Link(id = "fav", title = "b", url = "u2", createdAt = 2, isFavorite = true, isOpened = true),
@@ -48,7 +49,8 @@ class SavedScopeTest {
     @Test
     fun tagInheritedFromCategory() {
         val catTags = mapOf("android" to setOf("learning"))
-        val result = savedInScope(SavedScope.WithTag("learning"), links, categories, linkCategoryIds, catTags).map { it.id }
+        val result =
+            savedInScope(SavedScope.WithTag("learning"), links, categories, linkCategoryIds, catTags).map { it.id }
         assertEquals(listOf("new"), result)
     }
 }

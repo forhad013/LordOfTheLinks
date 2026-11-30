@@ -172,7 +172,12 @@ fun CategoryPickerPresenter(
                                             expandedIds = state.expandedIds + listOfNotNull(parent),
                                         )
                                     },
-                                    onFailure = { state = state.copy(dialog = null, error = it.message ?: "Could not create category") }
+                                    onFailure = {
+                                        state = state.copy(
+                                            dialog = null,
+                                            error = it.message ?: "Could not create category",
+                                        )
+                                    }
                                 )
                             }
                         }
@@ -191,7 +196,9 @@ fun CategoryPickerPresenter(
                                 } else {
                                     categoryRepository.renameCategory(category.id, name).first().fold(
                                         onSuccess = { state = state.copy(dialog = null) },
-                                        onFailure = { state = state.copy(dialog = null, error = it.message ?: "Could not rename") }
+                                        onFailure = {
+                                            state = state.copy(dialog = null, error = it.message ?: "Could not rename")
+                                        }
                                     )
                                 }
                             }
@@ -237,7 +244,9 @@ fun CategoryPickerPresenter(
 
                 is CategoryPickerEvent.ToggleChecked -> {
                     val id = event.categoryId
-                    state = state.copy(checkedIds = if (id in state.checkedIds) state.checkedIds - id else state.checkedIds + id)
+                    state = state.copy(
+                        checkedIds = if (id in state.checkedIds) state.checkedIds - id else state.checkedIds + id
+                    )
                 }
 
                 CategoryPickerEvent.ClearChecked -> state = state.copy(checkedIds = emptySet())
@@ -282,8 +291,13 @@ is CategoryPickerEvent.SetCategoryTags -> {
                         state = state.copy(error = it.message ?: "Could not change tags")
                         return@collect
                     }.map { it.id }.toSet()
-                    val results = (event.tagIds - current).map { repo.assignTagToCategory(event.categoryId, it).first() } +
-                        (current - event.tagIds).map { repo.removeTagFromCategory(event.categoryId, it).first() }
+                    val added = (event.tagIds - current).map {
+                        repo.assignTagToCategory(event.categoryId, it).first()
+                    }
+                    val removed = (current - event.tagIds).map {
+                        repo.removeTagFromCategory(event.categoryId, it).first()
+                    }
+                    val results = added + removed
                     results.firstOrNull { it.isFailure }?.exceptionOrNull()
                         ?.let { state = state.copy(error = it.message ?: "Could not change tags") }
                 }

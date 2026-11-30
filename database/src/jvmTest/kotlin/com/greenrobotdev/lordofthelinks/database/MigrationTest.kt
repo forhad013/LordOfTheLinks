@@ -32,7 +32,16 @@ class MigrationTest {
         try {
             // Make a current database, then turn it back into v4: drop the newer columns and the version
             open(file).apply {
-                linkDao().insertLink(LinkEntity(id = "a", title = "Kept", url = "https://a.com", description = "", isFavorite = true, createdAt = 42))
+                linkDao().insertLink(
+                    LinkEntity(
+                        id = "a",
+                        title = "Kept",
+                        url = "https://a.com",
+                        description = "",
+                        isFavorite = true,
+                        createdAt = 42,
+                    )
+                )
                 close()
             }
             BundledSQLiteDriver().open(file.absolutePath).apply {
@@ -61,8 +70,26 @@ class MigrationTest {
         val file = File.createTempFile("links", ".db").also { it.delete() }
         try {
             open(file).apply {
-                linkDao().insertLink(LinkEntity(id = "none", title = "a", url = "https://a.com", description = "", isFavorite = false, imageUrl = ""))
-                linkDao().insertLink(LinkEntity(id = "img", title = "b", url = "https://b.com", description = "", isFavorite = false, imageUrl = "https://b.com/i.png"))
+                linkDao().insertLink(
+                    LinkEntity(
+                        id = "none",
+                        title = "a",
+                        url = "https://a.com",
+                        description = "",
+                        isFavorite = false,
+                        imageUrl = "",
+                    )
+                )
+                linkDao().insertLink(
+                    LinkEntity(
+                        id = "img",
+                        title = "b",
+                        url = "https://b.com",
+                        description = "",
+                        isFavorite = false,
+                        imageUrl = "https://b.com/i.png",
+                    )
+                )
                 close()
             }
             BundledSQLiteDriver().open(file.absolutePath).apply {
@@ -88,7 +115,9 @@ class MigrationTest {
         val file = File.createTempFile("links", ".db").also { it.delete() }
         try {
             open(file).apply {
-                linkDao().insertLink(LinkEntity(id = "a", title = "Kept", url = "https://a.com", description = "", isFavorite = false))
+                linkDao().insertLink(
+                    LinkEntity(id = "a", title = "Kept", url = "https://a.com", description = "", isFavorite = false),
+                )
                 close()
             }
             BundledSQLiteDriver().open(file.absolutePath).apply {

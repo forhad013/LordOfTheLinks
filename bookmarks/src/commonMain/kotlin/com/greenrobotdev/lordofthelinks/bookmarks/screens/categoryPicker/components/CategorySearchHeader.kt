@@ -59,7 +59,10 @@ internal fun CategorySearchHeader(
                     RecentChip(
                         text = category.path(state.categories),
                         onClick = {
-                            onEvent(if (selectOnly) CategoryPickerEvent.ToggleChecked(category.id) else CategoryPickerEvent.Select(category.id))
+                            onEvent(
+                                if (selectOnly) CategoryPickerEvent.ToggleChecked(category.id)
+                                else CategoryPickerEvent.Select(category.id),
+                            )
                         },
                     )
                 }

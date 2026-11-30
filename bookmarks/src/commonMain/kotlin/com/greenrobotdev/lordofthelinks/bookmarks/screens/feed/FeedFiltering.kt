@@ -25,8 +25,9 @@ fun filterFeed(
     val since = filters.saved.startMs(nowMs)
     return state.links.filter { link ->
         val catId = state.linkCategoryIds[link.id]
-        val inheritedTags =
-            catId?.let { categoryTagsWithInherited(it, state.categories, state.categoryTagNames) }?.map { it.lowercase() }.orEmpty()
+        val inheritedTags = catId
+            ?.let { categoryTagsWithInherited(it, state.categories, state.categoryTagNames) }
+            ?.map { it.lowercase() }.orEmpty()
         val linkTags = (link.tags.map { it.lowercase() } + inheritedTags).distinct()
         when (filters.opened) {
             OpenedFilter.ALL -> filters.includeArchived || !link.isArchived
@@ -37,7 +38,8 @@ fun filterFeed(
                 (!filters.favoritesOnly || link.isFavorite) &&
                 (filters.kinds.isEmpty() || link.kind() in filters.kinds) &&
                 (inCategories == null || state.linkCategoryIds[link.id] in inCategories) &&
-                (tagNames.isEmpty() || if (filters.tagMatchAll) linkTags.containsAll(tagNames) else linkTags.any { it in tagNames }) &&
+                (tagNames.isEmpty() || if (filters.tagMatchAll) linkTags.containsAll(tagNames)
+                else linkTags.any { it in tagNames }) &&
                 // undated links (saved before createdAt existed) never match a date range
                 (since == null || (link.createdAt ?: Long.MIN_VALUE) >= since) &&
                 (q.isEmpty() || listOfNotNull(

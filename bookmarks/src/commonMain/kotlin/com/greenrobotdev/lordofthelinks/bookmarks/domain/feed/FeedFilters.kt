@@ -18,10 +18,14 @@ enum class OpenedFilter(val label: String) { ALL("All"), UNOPENED("Unopened"), O
 
 /** Link kinds the Type section offers; NO_PREVIEW = no title fetched yet. */
 @Serializable
-enum class LinkKind(val label: String) { ARTICLE("Articles"), VIDEO("Videos"), SOCIAL("Social"), NO_PREVIEW("No preview") }
+enum class LinkKind(val label: String) {
+    ARTICLE("Articles"), VIDEO("Videos"), SOCIAL("Social"), NO_PREVIEW("No preview")
+}
 
 @Serializable
-enum class SavedRange(val label: String) { ANY("Any time"), TODAY("Today"), THIS_WEEK("This week"), THIS_MONTH("This month") }
+enum class SavedRange(val label: String) {
+    ANY("Any time"), TODAY("Today"), THIS_WEEK("This week"), THIS_MONTH("This month")
+}
 
 /** Everything the Filters sheet sets. Default = no filtering (archived hidden). */
 @Serializable

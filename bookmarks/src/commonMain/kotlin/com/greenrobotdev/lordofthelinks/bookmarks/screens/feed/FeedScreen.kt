@@ -365,7 +365,9 @@ fun FeedScreen(
                                             delay(CAUGHT_UP_SHOWN_MS)
                                             caughtUpDismissed = true
                                         }
-                                        AllCaughtUpCard(Modifier.heightIn(min = with(density) { pickUpHeightPx.toDp() }))
+                                        AllCaughtUpCard(
+                                            Modifier.heightIn(min = with(density) { pickUpHeightPx.toDp() })
+                                        )
                                     }
 
                                     TopSlot.NothingNew -> NothingNewCard()

@@ -124,7 +124,11 @@ private fun ParentChoiceCard(
                 .background(if (deleteAllSelected) MaterialTheme.colorScheme.errorContainer else Color.Transparent)
                 .border(
                     1.dp,
-                    if (deleteAllSelected) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
+                    if (deleteAllSelected) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                    },
                     RoundedCornerShape(16.dp),
                 )
                 .clickable { onChoice(ParentDeleteChoiceKind.DELETE_ALL) }

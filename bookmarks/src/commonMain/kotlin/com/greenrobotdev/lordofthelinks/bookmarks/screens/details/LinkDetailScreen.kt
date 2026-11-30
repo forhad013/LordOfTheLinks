@@ -132,7 +132,13 @@ fun LinkDetailScreen(
     if (link == null) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             BackButton(onBack, Modifier.padding(16.dp))
-            state.error?.let { ErrorMessageCard(error = it, onDismiss = onBack, modifier = Modifier.align(Alignment.Center).padding(24.dp)) }
+            state.error?.let {
+                ErrorMessageCard(
+                    error = it,
+                    onDismiss = onBack,
+                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                )
+            }
         }
         return
     }
@@ -168,7 +174,12 @@ fun LinkDetailScreen(
         AlertDialog(
             onDismissRequest = { pendingTags = null },
             title = { Text(if (removed.size == 1) "Remove a tag?" else "Remove ${removed.size} tags?") },
-            text = { Text("${removed.joinToString(", ") { "#" + it.name }} will be removed from this link. The tags themselves stay.") },
+            text = {
+                Text(
+                    "${removed.joinToString(", ") { "#" + it.name }} will be removed from this link. " +
+                        "The tags themselves stay.",
+                )
+            },
             confirmButton = {
                 TextButton(onClick = { pendingTags = null; viewModel.take(LinkDetailEvent.SetTags(picked)) }) {
                     Text("Remove", color = MaterialTheme.colorScheme.error)
@@ -176,7 +187,9 @@ fun LinkDetailScreen(
             },
             // Keep: still add any newly picked tags, just don't remove the old ones
             dismissButton = {
-                TextButton(onClick = { pendingTags = null; viewModel.take(LinkDetailEvent.SetTags(current + picked)) }) {
+                TextButton(
+                    onClick = { pendingTags = null; viewModel.take(LinkDetailEvent.SetTags(current + picked)) },
+                ) {
                     Text("Keep them")
                 }
             },
@@ -210,7 +223,10 @@ fun LinkDetailScreen(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     TypeChip(type = link.type, onPick = { viewModel.take(LinkDetailEvent.SetType(it)) })
                     Text(
                         WebLinkHandler.hostOf(link.url),
@@ -297,7 +313,11 @@ fun LinkDetailScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text("Description from the page", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        "Description from the page",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
                     Text(
                         link.fetchedDescription?.takeIf { it.isNotBlank() } ?: "The page didn't provide a description.",
                         style = MaterialTheme.typography.bodyMedium,
@@ -306,14 +326,21 @@ fun LinkDetailScreen(
                     )
                 }
 
-                state.error?.let { ErrorMessageCard(error = it, onDismiss = { viewModel.take(LinkDetailEvent.ClearError) }) }
+                state.error?.let {
+                    ErrorMessageCard(
+                        error = it,
+                        onDismiss = { viewModel.take(LinkDetailEvent.ClearError) },
+                    )
+                }
 
                 Spacer(Modifier.height(96.dp)) // keeps the last card clear of the action bar
             }
         }
         // Pinned under the status bar; see-through over the image, solid once the image scrolls away
         val density = LocalDensity.current
-        val pastHero by remember { derivedStateOf { scroll.value > with(density) { (HERO_HEIGHT - TOP_BAR_HEIGHT).toPx() } } }
+        val pastHero by remember {
+            derivedStateOf { scroll.value > with(density) { (HERO_HEIGHT - TOP_BAR_HEIGHT).toPx() } }
+        }
         DetailTopBar(overHero = !pastHero, onBack = onBack, onShare = { share(link.title, link.url) })
 
         // Bottom action bar
@@ -338,7 +365,11 @@ fun LinkDetailScreen(
                 BarIcon(
                     icon = if (link.reminderAt != null) Icons.Filled.Notifications else Icons.Outlined.Notifications,
                     label = if (link.reminderAt != null) "Change reminder" else "Remind me",
-                    tint = if (link.reminderAt != null) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.inverseOnSurface,
+                    tint = if (link.reminderAt != null) {
+                        MaterialTheme.colorScheme.tertiary
+                    } else {
+                        MaterialTheme.colorScheme.inverseOnSurface
+                    },
                     onClick = { pickReminder = true },
                 )
                 MoreMenu(
@@ -364,10 +395,30 @@ fun LinkDetailScreen(
 private fun Hero(linkId: String, imageUrl: String?, type: String, noPreview: Boolean) {
     data class Look(val bg: Color, val badgeBg: Color, val badgeFg: Color, val icon: ImageVector)
     val look = when {
-        noPreview -> Look(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.onSurfaceVariant, Icons.Filled.Link)
-        type == "video" -> Look(LordsExtraColors.mediaPlaceholder, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onTertiary, Icons.Filled.PlayArrow)
-        type == "social" -> Look(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.onSecondary, Icons.Outlined.ChatBubbleOutline)
-        else -> Look(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, Icons.AutoMirrored.Outlined.Article)
+        noPreview -> Look(
+            bg = MaterialTheme.colorScheme.surfaceVariant,
+            badgeBg = MaterialTheme.colorScheme.surface,
+            badgeFg = MaterialTheme.colorScheme.onSurfaceVariant,
+            icon = Icons.Filled.Link,
+        )
+        type == "video" -> Look(
+            bg = LordsExtraColors.mediaPlaceholder,
+            badgeBg = MaterialTheme.colorScheme.tertiary,
+            badgeFg = MaterialTheme.colorScheme.onTertiary,
+            icon = Icons.Filled.PlayArrow,
+        )
+        type == "social" -> Look(
+            bg = MaterialTheme.colorScheme.secondaryContainer,
+            badgeBg = MaterialTheme.colorScheme.secondary,
+            badgeFg = MaterialTheme.colorScheme.onSecondary,
+            icon = Icons.Outlined.ChatBubbleOutline,
+        )
+        else -> Look(
+            bg = MaterialTheme.colorScheme.primaryContainer,
+            badgeBg = MaterialTheme.colorScheme.primary,
+            badgeFg = MaterialTheme.colorScheme.onPrimary,
+            icon = Icons.AutoMirrored.Outlined.Article,
+        )
     }
     // The big type badge: shown when there's no preview image, or it fails to load
     val badge: @Composable (Modifier) -> Unit = { modifier ->
@@ -407,7 +458,11 @@ private fun Hero(linkId: String, imageUrl: String?, type: String, noPreview: Boo
         // Soft shade at the top so the pinned bar's white icons read on any image or color
         Box(
             Modifier.fillMaxWidth().height(TOP_BAR_HEIGHT)
-                .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f), Color.Transparent))),
+                .background(
+                    Brush.verticalGradient(
+                        listOf(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f), Color.Transparent),
+                    ),
+                ),
         )
     }
 }
@@ -420,11 +475,15 @@ private val TOP_BAR_HEIGHT = 56.dp
 @Composable
 private fun DetailTopBar(overHero: Boolean, onBack: () -> Unit, onShare: () -> Unit) {
     val background by animateColorAsState(
-        if (overHero) Color.Transparent else MaterialTheme.colorScheme.surface, AppMotion.effects(), label = "detail bar background",
+        if (overHero) Color.Transparent else MaterialTheme.colorScheme.surface,
+        AppMotion.effects(),
+        label = "detail bar background",
     )
     // White over the shaded image (not a theme color: it sits on photos, in both themes)
     val content by animateColorAsState(
-        if (overHero) Color.White else MaterialTheme.colorScheme.onSurface, AppMotion.effects(), label = "detail bar icons",
+        if (overHero) Color.White else MaterialTheme.colorScheme.onSurface,
+        AppMotion.effects(),
+        label = "detail bar icons",
     )
     Row(
         modifier = Modifier.fillMaxWidth().background(background).padding(horizontal = 4.dp, vertical = 4.dp),
@@ -453,7 +512,11 @@ private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
             .clickable(role = Role.Button, onClickLabel = "Back", onClick = onBack),
         contentAlignment = Alignment.Center,
     ) {
-        AppIcon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", color = MaterialTheme.colorScheme.onSurface)
+        AppIcon(
+            Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = "Back",
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
@@ -477,13 +540,19 @@ private fun TypeChip(type: String, onPick: (String) -> Unit) {
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
             )
-            AppIcon(Icons.Filled.ArrowDropDown, contentDescription = null, color = MaterialTheme.colorScheme.onTertiaryContainer)
+            AppIcon(
+                Icons.Filled.ArrowDropDown,
+                contentDescription = null,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             listOf("article", "video", "social", "other").forEach { t ->
                 DropdownMenuItem(
                     text = { Text(t.replaceFirstChar { it.uppercaseChar() }) },
-                    leadingIcon = if (t == type) { { AppIcon(Icons.Filled.Check, contentDescription = null) } } else null,
+                    leadingIcon = if (t == type) {
+                        { AppIcon(Icons.Filled.Check, contentDescription = null) }
+                    } else null,
                     onClick = { open = false; if (t != type) onPick(t) },
                 )
             }
@@ -506,7 +575,10 @@ private fun TitleBlock(link: Link, onRename: (String) -> Unit) {
                 placeholder = "Title",
                 showClear = true,
                 openStyle = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done,
+                ),
                 keyboardActions = KeyboardActions(onDone = { save() }),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -521,13 +593,23 @@ private fun TitleBlock(link: Link, onRename: (String) -> Unit) {
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Black,
                     // The Feed card's title moves up into this one
-                    modifier = Modifier.weight(1f).then(if (hasTitle) Modifier.sharedTitle(link.id) else Modifier).padding(top = 4.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(if (hasTitle) Modifier.sharedTitle(link.id) else Modifier)
+                        .padding(top = 4.dp),
                 )
                 Box(
-                    modifier = Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = { editing = true }),
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = { editing = true }),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(Icons.Outlined.Edit, contentDescription = "Edit title", color = MaterialTheme.colorScheme.onSurface)
+                    AppIcon(
+                        Icons.Outlined.Edit,
+                        contentDescription = "Edit title",
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
         }
@@ -536,8 +618,9 @@ private fun TitleBlock(link: Link, onRename: (String) -> Unit) {
             Text(
                 listOfNotNull(
                     savedAtLabel(link.createdAt)?.let { label ->
-                        "Saved " + if (label.startsWith("Today") || label.startsWith("Yesterday") || label.startsWith("Just"))
-                            label.replaceFirstChar { it.lowercaseChar() } else label
+                        "Saved " +
+                            if (label.startsWith("Today") || label.startsWith("Yesterday") || label.startsWith("Just"))
+                                label.replaceFirstChar { it.lowercaseChar() } else label
                     },
                     if (link.isOpened) "Opened" else "Unopened",
                     if (link.isArchived) "Archived" else null,
@@ -560,7 +643,12 @@ private fun NoteCard(note: String, saving: Boolean, onChange: (String) -> Unit) 
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("Your note", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = LordsExtraColors.onNoteContainer)
+        Text(
+            "Your note",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.ExtraBold,
+            color = LordsExtraColors.onNoteContainer,
+        )
         BasicTextField(
             value = note,
             onValueChange = onChange,
@@ -571,7 +659,11 @@ private fun NoteCard(note: String, saving: Boolean, onChange: (String) -> Unit) 
             decorationBox = { inner ->
                 Box {
                     if (note.isEmpty()) {
-                        Text("Why did you save this?", style = MaterialTheme.typography.bodyLarge, color = LordsExtraColors.onNoteContainer.copy(alpha = 0.7f))
+                        Text(
+                            "Why did you save this?",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = LordsExtraColors.onNoteContainer.copy(alpha = 0.7f),
+                        )
                     }
                     inner()
                 }
@@ -586,7 +678,12 @@ private fun NoteCard(note: String, saving: Boolean, onChange: (String) -> Unit) 
 }
 
 @Composable
-private fun BarIcon(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = MaterialTheme.colorScheme.inverseOnSurface) {
+private fun BarIcon(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    tint: Color = MaterialTheme.colorScheme.inverseOnSurface,
+) {
     Box(
         modifier = Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

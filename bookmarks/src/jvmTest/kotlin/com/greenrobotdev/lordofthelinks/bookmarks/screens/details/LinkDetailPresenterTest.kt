@@ -20,7 +20,8 @@ class LinkDetailPresenterTest {
 
     private val links = FakeLinkRepository(Link(id = "a", title = "Kotlin", url = "https://kotlinlang.org"))
     private val categories = FakeCategoryRepository(Category(id = "c", name = "Dev"))
-    private val tags = FakeTagRepository(Tag(id = "t1", name = "one", count = 0), Tag(id = "t2", name = "two", count = 0))
+    private val tags =
+        FakeTagRepository(Tag(id = "t1", name = "one", count = 0), Tag(id = "t2", name = "two", count = 0))
 
     private suspend fun TestScope.open(linkId: String = "a") =
         present { events -> LinkDetailPresenter(events, links, categories, tags, linkId) }

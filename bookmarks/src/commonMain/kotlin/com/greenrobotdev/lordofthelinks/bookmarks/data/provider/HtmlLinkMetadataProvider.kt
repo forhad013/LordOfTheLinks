@@ -47,7 +47,8 @@ class HtmlLinkMetadataProvider(private val httpClient: HttpClient) : LinkMetadat
                 // Set user agent to avoid being blocked
                 header(
                     "User-Agent",
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+                        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
                 )
                 // Follow redirects
                 header(
@@ -78,7 +79,10 @@ class HtmlLinkMetadataProvider(private val httpClient: HttpClient) : LinkMetadat
                 }
 
                 else -> {
-                    DebugLog.d("Metadata") { "❌ HtmlLinkMetadataProvider: HTTP error ${response.status.value}: ${response.status.description}" }
+                    DebugLog.d("Metadata") {
+                        "❌ HtmlLinkMetadataProvider: HTTP error ${response.status.value}: " +
+                            "${response.status.description}"
+                    }
                     emit(
                         Result.failure(
                             HttpStatusException(
@@ -120,7 +124,8 @@ class HtmlLinkMetadataProvider(private val httpClient: HttpClient) : LinkMetadat
             }
             emit(Result.failure(Exception(errorMessage)))
         }
-    }.flowOn(Dispatchers.Default) // reading and parsing a large page took the main thread, so fetches queued and the UI stuttered
+    }.flowOn(Dispatchers.Default)
+    // reading and parsing a large page took the main thread, so fetches queued and the UI stuttered
 
     /**
      * Extracts metadata from HTML content

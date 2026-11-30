@@ -125,7 +125,8 @@ fun AddLinkPresenter(
                 is AddLinkEvent.Submit -> {
                     // title may still be blank while fetching; linkFromState falls back to one from the URL
                     // A typed URL that's already saved: show that save instead of adding a copy
-                    val typedDuplicate = if (state.savedLinkId == null && state.url.isNotBlank()) existingSave(state.url) else null
+                    val typedDuplicate =
+                        if (state.savedLinkId == null && state.url.isNotBlank()) existingSave(state.url) else null
                     if (typedDuplicate != null) {
                         state = state.copy(duplicate = typedDuplicate)
                     } else if (state.url.isNotBlank() && !state.isLoading) {
@@ -277,7 +278,9 @@ fun AddLinkPresenter(
                             state = state.copy(selectedTags = state.selectedTags + existing.id)
                         } else {
                             tagRepository.addTag(Tag(id = "", name = name, count = 0)).first().fold(
-                                onSuccess = { created -> state = state.copy(selectedTags = state.selectedTags + created.id) },
+                                onSuccess = { created ->
+                                    state = state.copy(selectedTags = state.selectedTags + created.id)
+                                },
                                 onFailure = { state = state.copy(error = it.message ?: "Could not create tag") },
                             )
                         }
