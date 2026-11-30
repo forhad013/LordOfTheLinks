@@ -29,7 +29,8 @@ interface LinkDao {
     @Delete
     suspend fun deleteLink(link: LinkEntity)
 
-    @Query("UPDATE links SET isOpened = 1 WHERE id = :linkId")
+    /** Opening a link is the visit its reminder asked for, so the reminder goes too. */
+    @Query("UPDATE links SET isOpened = 1, reminderAt = NULL WHERE id = :linkId")
     suspend fun markOpened(linkId: String): Int
 
     /** Only this column, so a background preview fetch never overwrites the user's own edits. */

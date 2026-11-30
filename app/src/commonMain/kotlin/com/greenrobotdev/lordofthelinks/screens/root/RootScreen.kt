@@ -277,7 +277,13 @@ fun RootScreen(
                     RootScreens.LibraryTab -> LibraryTabNavigation(
                         onOpenReminders = { rootNavigator.switchTab(RootScreens.RemindersTab) }
                     )
-                    RootScreens.RemindersTab -> RemindersScreen()
+                    RootScreens.RemindersTab -> RemindersScreen(
+                        // Same route as a tapped reminder notification: Link Detail on the Feed tab
+                        onOpenDetails = { linkId ->
+                            rootNavigator.switchTab(RootScreens.FeedTab)
+                            feedTabNavigator.navigate(FeedNavRoutes.LinkDetail(linkId))
+                        },
+                    )
                     RootScreens.SettingsTab -> SettingsTabNavigation()
                 }
             }
