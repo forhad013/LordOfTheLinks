@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -81,6 +82,8 @@ internal fun CategoryActionBar(
     edit: CategoryEditState,
     showUseThis: Boolean,
     selectOnly: Boolean,
+    /** Manage: opens the Tags sheet for the selected category. */
+    onTags: (() -> Unit)? = null,
 ) {
     val creatingTopLevel = edit.creatingTopLevel
     val creatingSubOf = edit.creatingSubOf
@@ -162,6 +165,13 @@ internal fun CategoryActionBar(
                 Icons.Filled.Edit,
                 "Rename",
                 { onEvent(CategoryPickerEvent.Rename) },
+                enabled = selected != null,
+                modifier = spread
+            )
+            if (onTags != null) AppBarAction(
+                Icons.Filled.Sell,
+                "Tags",
+                onTags,
                 enabled = selected != null,
                 modifier = spread
             )

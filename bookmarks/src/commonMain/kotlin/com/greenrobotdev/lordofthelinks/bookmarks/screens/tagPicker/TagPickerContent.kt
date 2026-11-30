@@ -257,6 +257,8 @@ fun TagPickerSheet(
     onApplied: (Set<String>) -> Unit,
     /** Filtering mode: see [TagPickerContent]'s selectOnly. */
     selectOnly: Boolean = false,
+    /** Overrides the sheet title, e.g. "Tags for Design" from Manage. */
+    title: String? = null,
 ) {
     val viewModel = remember { TagPickerViewModel(multiSelect = true, initialChecked = initialChecked) }
     val state by viewModel.models.collectAsState()
@@ -268,7 +270,7 @@ fun TagPickerSheet(
         }
     }
 
-    BaseBottomSheet(title = if (selectOnly) "Filter by tags" else "Tags", onClose = onDismiss, closeContentDescription = "Close tag picker") {
+    BaseBottomSheet(title = title ?: if (selectOnly) "Filter by tags" else "Tags", onClose = onDismiss, closeContentDescription = "Close tag picker") {
         TagPickerContent(state = state, onEvent = viewModel::take, modifier = Modifier.fillMaxWidth().weight(1f), selectOnly = selectOnly)
     }
 }

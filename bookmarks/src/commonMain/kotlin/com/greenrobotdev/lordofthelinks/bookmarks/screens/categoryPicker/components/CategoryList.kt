@@ -12,6 +12,7 @@ import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.needsCreateRow
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.searchRows
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.subtreeIds
 import com.greenrobotdev.lordofthelinks.design.components.layout.AppLazyColumn
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -80,11 +81,13 @@ internal fun CategoryList(
     edit: CategoryEditState,
     selectOnly: Boolean,
     modifier: Modifier = Modifier,
+    editTags: Boolean = false,
 ) {
     val creatingTopLevel = edit.creatingTopLevel
     val creatingSubOf = edit.creatingSubOf
     val renamingId = edit.renamingId
-    val rows = if (state.browsing) flattenTree(state.categories, state.expandedIds)
+    // Manage shows the whole tree, like the design; pickers keep expand/collapse
+    val rows = if (state.browsing) flattenTree(state.categories, if (editTags) state.categories.map { it.id }.toSet() else state.expandedIds)
     else searchRows(state.categories, state.query)
     // Delete flow: which rows are in the danger zone
     val deletingIds: Set<String> = remember(state.deletingCategory, state.allCategories) {
@@ -120,6 +123,28 @@ internal fun CategoryList(
                         val catId = item.row.category.id
                         val isDeleteTarget =
                             state.deletePhase != DeletePhase.NONE && catId in deletingIds
+                        if (editTags) {
+                            val category = item.row.category
+                            val own = state.categoryTagNames[catId].orEmpty()
+                            Column(Modifier.padding(top = if (item.row.depth > 0) 0.dp else 10.dp)) {
+                                if (item.row.depth > 0) CategoryTreeConnector(item.row.depth)
+                                ManageCategoryCard(
+                                    category = category,
+                                    parent = state.allCategories.firstOrNull { it.id == category.parentId },
+                                    depth = item.row.depth,
+                                    selected = !edit.isEditing && catId == state.selectedCategoryId,
+                                    ownTags = own,
+                                    inherited = inheritedTags(category, state.allCategories, state.categoryTagNames),
+                                    onClick = { if (!edit.isEditing) onEvent(CategoryPickerEvent.Select(catId)) },
+                                    onRemoveTag = { name ->
+                                        val keep = state.allTags.filter { it.name in own && it.name != name }.map { it.id }.toSet()
+                                        onEvent(CategoryPickerEvent.SetCategoryTags(catId, keep))
+                                    },
+                                    deleting = isDeleteTarget,
+                                    enabled = !edit.isEditing,
+                                )
+                            }
+                        } else {
                         SelectableRow(
                             text = item.row.category.name,
                             count = item.row.category.count,
@@ -137,6 +162,7 @@ internal fun CategoryList(
                             isSwiping = isDeleteTarget && state.deletePhase == DeletePhase.SWIPING,
                             disabled = edit.isEditing,
                         )
+                        }
                     }
 
                     is PickerItem.SubField -> InlineTreeField(
@@ -198,6 +224,9 @@ internal fun CategoryList(
             }
         }
 
+        if (editTags && state.browsing) {
+            item(key = "tags-help") { CategoryTagsHelp(Modifier.padding(top = 16.dp)) }
+        }
         if (state.browsing && !selectOnly) {
             item(key = "new-top-level") {
                 if (creatingTopLevel) {

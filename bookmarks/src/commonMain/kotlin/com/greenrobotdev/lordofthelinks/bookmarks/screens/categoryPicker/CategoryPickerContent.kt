@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.tagPicker.TagPickerSheet
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -27,14 +30,31 @@ internal fun CategoryPickerContent(
     showUseThis: Boolean = true,
     /** Filtering: pick one category only. No create, rename or delete; bar is Clear + Apply. */
     selectOnly: Boolean = false,
+    /** Manage: rows show their tags, and a Tags action opens the tag sheet for the selection. */
+    editTags: Boolean = false,
 ) {
     val edit = rememberCategoryEditState(state, onEvent)
+    // Manage: the category whose Tags sheet is open
+    var taggingId by remember { mutableStateOf<String?>(null) }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         CategorySearchHeader(state, onEvent, edit.isEditing, selectOnly)
-        CategoryList(state, onEvent, edit, selectOnly, Modifier.weight(1f))
+        CategoryList(state, onEvent, edit, selectOnly, Modifier.weight(1f), editTags)
         CategorySelectionFooter(state, edit, selectOnly)
         CategoryDeletePanel(state, onEvent)
-        CategoryActionBar(state, onEvent, edit, showUseThis, selectOnly)
+        CategoryActionBar(
+            state, onEvent, edit, showUseThis, selectOnly,
+            onTags = if (editTags) ({ taggingId = state.selectedCategoryId }) else null,
+        )
+    }
+
+    taggingId?.let { categoryId ->
+        val names = state.categoryTagNames[categoryId].orEmpty()
+        TagPickerSheet(
+            onDismiss = { taggingId = null },
+            initialChecked = state.allTags.filter { it.name in names }.map { it.id }.toSet(),
+            onApplied = { onEvent(CategoryPickerEvent.SetCategoryTags(categoryId, it)) },
+            title = "Tags for ${state.allCategories.firstOrNull { it.id == categoryId }?.name.orEmpty()}",
+        )
     }
 }

@@ -4,8 +4,10 @@ import com.greenrobotdev.lordofthelinks.bookmarks.domain.DeletePhase
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.MAX_CATEGORY_DEPTH
 import com.greenrobotdev.lordofthelinks.testing.FAILURE
 import com.greenrobotdev.lordofthelinks.testing.FakeCategoryRepository
+import com.greenrobotdev.lordofthelinks.testing.FakeTagRepository
 import com.greenrobotdev.lordofthelinks.testing.present
 import com.greenrobotdev.lordofthelinks.model.Category
+import com.greenrobotdev.lordofthelinks.model.Tag
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -184,5 +186,19 @@ class CategoryPickerPresenterTest {
         assertEquals(emptySet(), picker.state.checkedIds)
         assertTrue(picker.state.applied) // no link: nothing assigned
         assertEquals(emptyMap(), repo.linkCategories.value)
+    }
+
+    @Test
+    fun setCategoryTagsAddsAndRemovesToMatchTheSheet() = runTest {
+        val tags = FakeTagRepository(Tag(id = "kt", name = "kotlin", count = 0), Tag(id = "ui", name = "ui", count = 0))
+        tags.categoryTags.value = mapOf("work" to setOf("kt"))
+        val picker = present { events ->
+            CategoryPickerPresenter(CategoryPickerState(), events, null, null, repo, tags)
+        }
+
+        picker.send(CategoryPickerEvent.SetCategoryTags("work", setOf("ui")))
+
+        assertEquals(setOf("ui"), tags.categoryTags.value["work"])
+        assertEquals(setOf("ui"), picker.awaitState { it.categoryTagNames["work"] == setOf("ui") }.categoryTagNames["work"])
     }
 }
