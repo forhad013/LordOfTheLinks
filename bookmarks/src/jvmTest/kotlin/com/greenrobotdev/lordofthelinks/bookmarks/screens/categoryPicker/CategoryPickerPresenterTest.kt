@@ -76,7 +76,11 @@ class CategoryPickerPresenterTest {
     fun createFromSearchAddsUnderTheSelection() = runTest {
         val picker = open()
 
-        picker.send(CategoryPickerEvent.Select("work"), CategoryPickerEvent.Search(" Reports "), CategoryPickerEvent.CreateFromSearch)
+        picker.send(
+            CategoryPickerEvent.Select("work"),
+            CategoryPickerEvent.Search(" Reports "),
+            CategoryPickerEvent.CreateFromSearch,
+        )
 
         val created = repo.categories.value.single { it.name == "Reports" }
         assertEquals("work", created.parentId)
@@ -199,6 +203,9 @@ class CategoryPickerPresenterTest {
         picker.send(CategoryPickerEvent.SetCategoryTags("work", setOf("ui")))
 
         assertEquals(setOf("ui"), tags.categoryTags.value["work"])
-        assertEquals(setOf("ui"), picker.awaitState { it.categoryTagNames["work"] == setOf("ui") }.categoryTagNames["work"])
+        assertEquals(
+            setOf("ui"),
+            picker.awaitState { it.categoryTagNames["work"] == setOf("ui") }.categoryTagNames["work"],
+        )
     }
 }

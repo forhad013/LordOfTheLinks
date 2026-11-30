@@ -68,11 +68,13 @@ internal fun TagPickerContent(
     val doCreate = { if (canCreate) onEvent(TagPickerEvent.SubmitName(newName.trim())) }
 
     var renameName by remember(state.renamingId) { mutableStateOf(renaming?.name ?: "") }
-    val renameTaken = renameName.isNotBlank() && validateTagName(renameName, state.allTags, excludeId = state.renamingId) != null
+    val renameTaken = renameName.isNotBlank() &&
+        validateTagName(renameName, state.allTags, excludeId = state.renamingId) != null
     val canRename = renameName.isNotBlank() && !renameTaken && renameName.trim() != renaming?.name
     val doRename = { if (canRename) onEvent(TagPickerEvent.SubmitName(renameName.trim())) }
 
-    val showCreateRow = !selectOnly && state.query.isNotBlank() && state.tags.none { it.name.equals(state.query.trim(), ignoreCase = true) }
+    val showCreateRow = !selectOnly && state.query.isNotBlank() &&
+        state.tags.none { it.name.equals(state.query.trim(), ignoreCase = true) }
 
     val listState = rememberLazyListState()
     LaunchedEffect(state.creating) {
@@ -117,7 +119,13 @@ internal fun TagPickerContent(
                         isSwiping = isDeleteTarget && state.deletePhase == DeletePhase.SWIPING,
                         disabled = state.isEditing,
                         leading = if (multiSelect && checked) {
-                            { AppIcon(Icons.Filled.Check, contentDescription = "Selected", color = MaterialTheme.colorScheme.primary) }
+                            {
+                                AppIcon(
+                                    Icons.Filled.Check,
+                                    contentDescription = "Selected",
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         } else null,
                     )
                 }
@@ -181,8 +189,9 @@ internal fun TagPickerContent(
                     state.deletePhase != DeletePhase.NONE -> state.deletingTag?.name ?: ""
                     state.creating -> newName.trim()
                     renaming != null -> renaming.name
-                    multiSelect -> state.allTags.filter { it.id in state.checkedIds }.joinToString(", ") { "#" + it.name }
-                        .ifEmpty { if (selectOnly) "all tags" else "No tags" }
+                    multiSelect ->
+                        state.allTags.filter { it.id in state.checkedIds }.joinToString(", ") { "#" + it.name }
+                            .ifEmpty { if (selectOnly) "all tags" else "No tags" }
                     else -> state.focused?.name ?: "None"
                 },
                 style = MaterialTheme.typography.bodyMedium,
@@ -207,7 +216,8 @@ internal fun TagPickerContent(
         when {
             state.deletePhase == DeletePhase.UNDO -> AppUndoBar(
                 title = "${state.deletingTag?.name ?: ""} deleted",
-                subtitle = state.deletingTag?.count?.takeIf { it > 0 }?.let { "$it link${if (it != 1) "s" else ""} lose this tag" },
+                subtitle = state.deletingTag?.count?.takeIf { it > 0 }
+                    ?.let { "$it link${if (it != 1) "s" else ""} lose this tag" },
                 onUndo = { onEvent(TagPickerEvent.UndoDelete) },
                 durationMillis = DELETE_UNDO_MS.toInt(),
             )
@@ -230,16 +240,37 @@ internal fun TagPickerContent(
                     enabled = state.checkedIds.isNotEmpty(),
                 )
                 val n = state.checkedIds.size
-                AppBarPill(if (n == 0) "Show all" else "Apply ($n)", onClick = { onEvent(TagPickerEvent.Done) }, modifier = Modifier.weight(1f))
+                AppBarPill(
+                    if (n == 0) "Show all" else "Apply ($n)",
+                    onClick = { onEvent(TagPickerEvent.Done) },
+                    modifier = Modifier.weight(1f),
+                )
             }
             else -> AppActionBar {
                 val spread = if (multiSelect) Modifier else Modifier.weight(1f)
                 val focused = state.focused != null
-                AppBarAction(Icons.Filled.Edit, "Rename", { onEvent(TagPickerEvent.StartRename) }, enabled = focused, modifier = spread)
-                AppBarAction(Icons.Filled.Delete, "Remove", { onEvent(TagPickerEvent.Remove) }, enabled = focused, isError = true, modifier = spread)
+                AppBarAction(
+                    Icons.Filled.Edit,
+                    "Rename",
+                    { onEvent(TagPickerEvent.StartRename) },
+                    enabled = focused,
+                    modifier = spread,
+                )
+                AppBarAction(
+                    Icons.Filled.Delete,
+                    "Remove",
+                    { onEvent(TagPickerEvent.Remove) },
+                    enabled = focused,
+                    isError = true,
+                    modifier = spread,
+                )
                 if (multiSelect) {
                     val n = state.checkedIds.size
-                    AppBarPill(if (n == 0) "Done" else "Done ($n)", onClick = { onEvent(TagPickerEvent.Done) }, modifier = Modifier.weight(1f))
+                    AppBarPill(
+                        if (n == 0) "Done" else "Done ($n)",
+                        onClick = { onEvent(TagPickerEvent.Done) },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }
@@ -270,7 +301,16 @@ fun TagPickerSheet(
         }
     }
 
-    BaseBottomSheet(title = title ?: if (selectOnly) "Filter by tags" else "Tags", onClose = onDismiss, closeContentDescription = "Close tag picker") {
-        TagPickerContent(state = state, onEvent = viewModel::take, modifier = Modifier.fillMaxWidth().weight(1f), selectOnly = selectOnly)
+    BaseBottomSheet(
+        title = title ?: if (selectOnly) "Filter by tags" else "Tags",
+        onClose = onDismiss,
+        closeContentDescription = "Close tag picker",
+    ) {
+        TagPickerContent(
+            state = state,
+            onEvent = viewModel::take,
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            selectOnly = selectOnly,
+        )
     }
 }

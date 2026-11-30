@@ -16,7 +16,14 @@ fun inMemoryDb(): LinkDatabase =
         .build()
 
 fun link(id: String, createdAt: Long = 0L, title: String = id) =
-    LinkEntity(id = id, title = title, url = "https://example.com/$id", description = "", isFavorite = false, createdAt = createdAt)
+    LinkEntity(
+        id = id,
+        title = title,
+        url = "https://example.com/$id",
+        description = "",
+        isFavorite = false,
+        createdAt = createdAt,
+    )
 
 /**
  * Collects [flow] on a real thread (Room emits off the test dispatcher) into a channel, so a test can

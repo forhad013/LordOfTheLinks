@@ -14,13 +14,18 @@ class HtmlTagsTest {
 
     @Test
     fun exactKeyOnly() {
-        val html = """<meta property="og:image:width" content="1200"><meta property="og:image" content="https://a.com/x.png">"""
+        val html =
+            """<meta property="og:image:width" content="1200">""" +
+                """<meta property="og:image" content="https://a.com/x.png">"""
         assertEquals("https://a.com/x.png", ogImage(html))
         assertEquals("", ogImage("""<meta property="og:title" content="Hi">"""))
     }
 
     @Test
     fun linkHref() {
-        assertEquals("/i.png", findTagAttribute("""<link href="/i.png" rel="image_src">""", "link", "rel", "image_src", "href"))
+        assertEquals(
+            "/i.png",
+            findTagAttribute("""<link href="/i.png" rel="image_src">""", "link", "rel", "image_src", "href"),
+        )
     }
 }

@@ -83,7 +83,9 @@ class ViewModelWiringTest {
                 single<LinkRepository> { links }
                 single<CategoryRepository> { categories }
                 single<TagRepository> { tags }
-                single<LinkMetadataProvider> { HtmlLinkMetadataProvider(HttpClient(MockEngine { respondError(HttpStatusCode.NotFound) })) }
+                single<LinkMetadataProvider> {
+                    HtmlLinkMetadataProvider(HttpClient(MockEngine { respondError(HttpStatusCode.NotFound) }))
+                }
             })
         }
     }
@@ -121,7 +123,10 @@ class ViewModelWiringTest {
     fun addLinkStoresTheSharedUrl() = test {
         val viewModel = start(AddLinkViewModel("https://example.com/new"))
 
-        assertEquals(viewModel.models.value.savedLinkId, links.links.value.single { it.url == "https://example.com/new" }.id)
+        assertEquals(
+            viewModel.models.value.savedLinkId,
+            links.links.value.single { it.url == "https://example.com/new" }.id,
+        )
     }
 
     @Test
@@ -159,7 +164,10 @@ class ViewModelWiringTest {
 
         val state = start(LibraryViewModel()).models.value
 
-        assertEquals(listOf(3, 2, 1, 4), listOf(state.unopenedCount, state.favoritesCount, state.archivedCount, state.uncategorizedCount))
+        assertEquals(
+            listOf(3, 2, 1, 4),
+            listOf(state.unopenedCount, state.favoritesCount, state.archivedCount, state.uncategorizedCount),
+        )
         assertEquals(1, state.categories.single().count)
         assertEquals(listOf("t"), state.tags.map { it.id })
     }

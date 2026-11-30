@@ -94,12 +94,17 @@ internal fun ManageCategoryCard(
                 Modifier.size(if (sub) 28.dp else 32.dp).clip(RoundedCornerShape(8.dp)).background(badge),
                 contentAlignment = Alignment.Center,
             ) {
-                AppIcon(Icons.Outlined.Folder, contentDescription = null, color = badgeIcon, modifier = Modifier.size(if (sub) 14.dp else 16.dp))
+                AppIcon(
+                    Icons.Outlined.Folder, contentDescription = null, color = badgeIcon,
+                    modifier = Modifier.size(if (sub) 14.dp else 16.dp),
+                )
             }
             Column(Modifier.weight(1f)) {
                 Text(
                     category.name,
-                    style = MaterialTheme.typography.titleSmall.copy(fontSize = if (sub) 14.sp else 15.sp, fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontSize = if (sub) 14.sp else 15.sp, fontWeight = FontWeight.Bold,
+                    ),
                     color = if (deleting) colors.onErrorContainer else colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -120,32 +125,55 @@ internal fun ManageCategoryCard(
                         ownTags.forEach { CategoryTagChip(it, small = true) }
                         inherited.forEach { InheritedTagChip(it) }
                         when {
-                            ownTags.isEmpty() && inherited.isNotEmpty() ->
-                                Text("inherited", style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), color = colors.onSurfaceVariant)
-                            ownTags.isEmpty() ->
-                                Text("No tags", style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = colors.onSurfaceVariant)
+                            ownTags.isEmpty() && inherited.isNotEmpty() -> Text(
+                                "inherited",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                color = colors.onSurfaceVariant,
+                            )
+                            ownTags.isEmpty() -> Text(
+                                "No tags",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                color = colors.onSurfaceVariant,
+                            )
                         }
                     }
                 }
             }
-            if (selected) AppIcon(Icons.Filled.Check, contentDescription = null, color = colors.primary, modifier = Modifier.size(18.dp))
+            if (selected) AppIcon(
+                Icons.Filled.Check, contentDescription = null, color = colors.primary,
+                modifier = Modifier.size(18.dp),
+            )
         }
         if (selected) {
             if (inherited.isNotEmpty()) {
                 HorizontalDivider(color = colors.primary.copy(alpha = 0.08f))
                 Column(
-                    Modifier.fillMaxWidth().background(colors.tertiary.copy(alpha = 0.03f)).padding(horizontal = 14.dp, vertical = 8.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .background(colors.tertiary.copy(alpha = 0.03f))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        AppIcon(Icons.AutoMirrored.Filled.CallMade, contentDescription = null, color = colors.onTertiaryContainer, modifier = Modifier.size(11.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        AppIcon(
+                            Icons.AutoMirrored.Filled.CallMade, contentDescription = null,
+                            color = colors.onTertiaryContainer, modifier = Modifier.size(11.dp),
+                        )
                         Text(
                             "INHERITED FROM ${parent?.name?.uppercase().orEmpty()}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
+                            ),
                             color = colors.onTertiaryContainer,
                         )
                     }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         inherited.forEach { InheritedTagChip(it) }
                     }
                 }
@@ -157,7 +185,9 @@ internal fun ManageCategoryCard(
             ) {
                 Text(
                     (if (sub) "Own tags on ${category.name}" else "Tags on ${category.name}").uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp,
+                    ),
                     color = colors.onSurfaceVariant,
                 )
                 if (ownTags.isEmpty()) {
@@ -167,7 +197,10 @@ internal fun ManageCategoryCard(
                         color = colors.onSurfaceVariant,
                     )
                 } else {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         ownTags.forEach { name -> RemovableTagChip(name, onRemove = { onRemoveTag(name) }) }
                     }
                 }
@@ -224,7 +257,10 @@ private fun RemovableTagChip(name: String, onRemove: () -> Unit) {
                 .clickable(role = Role.Button, onClickLabel = "Remove #$name", onClick = onRemove),
             contentAlignment = Alignment.Center,
         ) {
-            AppIcon(Icons.Filled.Close, contentDescription = "Remove #$name", color = colors.primary, modifier = Modifier.size(10.dp))
+            AppIcon(
+                Icons.Filled.Close, contentDescription = "Remove #$name", color = colors.primary,
+                modifier = Modifier.size(10.dp),
+            )
         }
     }
 }
@@ -257,7 +293,8 @@ internal fun CategoryTagsHelp(modifier: Modifier = Modifier) {
             Text("tags are inherited from the parent category", style = body, color = colors.onSurfaceVariant)
         }
         Text(
-            "Select a category and tap Tags to add or remove its tags. Links in a category match its own and inherited tags when filtering.",
+            "Select a category and tap Tags to add or remove its tags. " +
+                "Links in a category match its own and inherited tags when filtering.",
             style = body,
             color = colors.onSurfaceVariant,
         )

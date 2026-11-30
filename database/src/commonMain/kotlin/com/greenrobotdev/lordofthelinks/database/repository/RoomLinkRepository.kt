@@ -31,7 +31,8 @@ class RoomLinkRepository(
         return flow {
             try {
                 // tag counts change with link_tags, so tags assigned after a save re-emit too
-                combine(linkDao.getAllLinks(), tagDao.getAllTagsWithCounts()) { entities, _ -> entities }.collect { entities ->
+                combine(linkDao.getAllLinks(), tagDao.getAllTagsWithCounts()) { entities, _ -> entities }
+                    .collect { entities ->
                     val enriched = entities.map { entity ->
                         val tagNames = tagDao.getTagsForLink(entity.id).first()
                             .map { it.name }
@@ -64,7 +65,11 @@ class RoomLinkRepository(
         return try {
             val entity = link.toEntity()
             val withId = if (entity.id.isEmpty()) entity.copy(id = Uuid.random().toString()) else entity
-            val linkToSave = if (withId.createdAt == null) withId.copy(createdAt = Clock.System.now().toEpochMilliseconds()) else withId
+            val linkToSave =
+                if (withId.createdAt == null)
+                    withId.copy(createdAt = Clock.System.now().toEpochMilliseconds())
+                else
+                    withId
             linkDao.insertLink(linkToSave)
             flow { emit(Result.success(linkToSave.toDomain())) }
         } catch (e: Exception) {

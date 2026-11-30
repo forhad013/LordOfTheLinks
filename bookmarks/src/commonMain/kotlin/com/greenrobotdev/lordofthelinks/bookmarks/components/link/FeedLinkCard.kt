@@ -125,7 +125,11 @@ internal fun FeedLinkCard(
                 if (noPreview) link.url else link.title,
                 style = if (noPreview) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = if (link.isArchived) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                color = if (link.isArchived) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 // Moves into the Link details title (real titles only; the URL fallback differs there)

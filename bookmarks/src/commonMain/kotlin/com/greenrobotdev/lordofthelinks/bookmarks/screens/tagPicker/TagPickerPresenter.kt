@@ -115,10 +115,16 @@ fun TagPickerPresenter(
     return state
 }
 
-/** Helpers return an update applied to the state *after* the DB call, so tag-list emissions that land meanwhile aren't overwritten. */
+/** Helpers return an update applied to the state *after* the DB call, so tag-list emissions that
+ * land meanwhile aren't overwritten. */
 private typealias Update = (TagPickerState) -> TagPickerState
 
-private suspend fun create(snapshot: TagPickerState, rawName: String, repo: TagRepository, multiSelect: Boolean): Update {
+private suspend fun create(
+    snapshot: TagPickerState,
+    rawName: String,
+    repo: TagRepository,
+    multiSelect: Boolean,
+): Update {
     val name = rawName.trim()
     validateTagName(name, snapshot.allTags)?.let { msg -> return { it.copy(error = msg) } }
     return repo.addTag(Tag(id = "", name = name, count = 0)).first().fold(

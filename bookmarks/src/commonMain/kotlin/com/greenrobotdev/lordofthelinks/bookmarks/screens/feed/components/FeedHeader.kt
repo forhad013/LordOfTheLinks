@@ -172,7 +172,8 @@ private fun InboxProgress(
             .padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)
             .semantics(mergeDescendants = true) {
                 contentDescription =
-                    if (done) "Nothing new, all $total saves opened" else "${total - opened} unopened, $opened of $total opened"
+                    if (done) "Nothing new, all $total saves opened"
+                    else "${total - opened} unopened, $opened of $total opened"
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

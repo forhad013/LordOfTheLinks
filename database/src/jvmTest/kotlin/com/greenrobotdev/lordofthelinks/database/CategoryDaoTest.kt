@@ -56,7 +56,8 @@ class CategoryDaoTest {
         insert("b1"); insert("b2", "b1")
         // moving b1 (subtree depth 2) under a4 would put b2 at depth 6
         assertFailsWith<Exception> { db.categoryDao().moveCategory("b1", "a4") }
-        // moving b1 under a4's shallower sibling-level a3 is also too deep (b2 at 5 is ok? a3 depth 3 + b2 => 5) -> allowed
+        // moving b1 under a4's shallower sibling-level a3 is also too deep
+        // (b2 at 5 is ok? a3 depth 3 + b2 => 5) -> allowed
         db.categoryDao().moveCategory("b1", "a3")
         assertEquals(5, db.categoryDao().depthOf("b2"))
     }
@@ -139,7 +140,10 @@ class CategoryDaoTest {
         val dao = db.categoryDao()
         insert("root"); insert("p", "root"); insert("c1", "p"); insert("c2", "p"); insert("other")
         dao.moveChildrenTo("p", "root")
-        assertEquals(listOf("root", "root"), dao.getChildrenOnce("root").filter { it.id in setOf("c1", "c2") }.map { it.parentId })
+        assertEquals(
+            listOf("root", "root"),
+            dao.getChildrenOnce("root").filter { it.id in setOf("c1", "c2") }.map { it.parentId },
+        )
         assertTrue(dao.getChildrenOnce("p").isEmpty())
     }
 

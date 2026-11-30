@@ -87,7 +87,8 @@ internal fun CategoryList(
     val creatingSubOf = edit.creatingSubOf
     val renamingId = edit.renamingId
     // Manage shows the whole tree, like the design; pickers keep expand/collapse
-    val rows = if (state.browsing) flattenTree(state.categories, if (editTags) state.categories.map { it.id }.toSet() else state.expandedIds)
+    val expandedAll = if (editTags) state.categories.map { it.id }.toSet() else state.expandedIds
+    val rows = if (state.browsing) flattenTree(state.categories, expandedAll)
     else searchRows(state.categories, state.query)
     // Delete flow: which rows are in the danger zone
     val deletingIds: Set<String> = remember(state.deletingCategory, state.allCategories) {
@@ -137,7 +138,9 @@ internal fun CategoryList(
                                     inherited = inheritedTags(category, state.allCategories, state.categoryTagNames),
                                     onClick = { if (!edit.isEditing) onEvent(CategoryPickerEvent.Select(catId)) },
                                     onRemoveTag = { name ->
-                                        val keep = state.allTags.filter { it.name in own && it.name != name }.map { it.id }.toSet()
+                                        val keep = state.allTags
+                                            .filter { it.name in own && it.name != name }
+                                            .map { it.id }.toSet()
                                         onEvent(CategoryPickerEvent.SetCategoryTags(catId, keep))
                                     },
                                     deleting = isDeleteTarget,
@@ -170,7 +173,8 @@ internal fun CategoryList(
                         onNameChange = { edit.subName = it },
                         taken = edit.subNameTaken,
                         hint = "Inside ${edit.subParent?.name ?: "?"} · you can nest deeper after",
-                        errorHint = "\"${edit.subName.trim()}\" already exists in ${edit.subParent?.name ?: "this category"}",
+                        errorHint = "\"${edit.subName.trim()}\" already exists " +
+                            "in ${edit.subParent?.name ?: "this category"}",
                         onDone = edit::createSub,
                         depth = item.depth,
                     )
@@ -179,7 +183,8 @@ internal fun CategoryList(
                         name = edit.renameName,
                         onNameChange = { edit.renameName = it },
                         taken = edit.renameNameTaken,
-                        hint = if (edit.renameParent != null) "Inside ${edit.renameParent.name} · its links keep this category"
+                        hint = if (edit.renameParent != null)
+                            "Inside ${edit.renameParent.name} · its links keep this category"
                         else "Top level · its links keep this category",
                         errorHint = "\"${edit.renameName.trim()}\" already exists ${
                             if (edit.renameParent != null) "in ${edit.renameParent.name}" else "at the top level"

@@ -46,7 +46,8 @@ internal class CategoryEditState(
     val renameParent = renamingCategory?.parentId?.let { pid -> state.categories.firstOrNull { it.id == pid } }
     val renameNameTaken get() = renameName.isNotBlank() && renamingCategory != null &&
         validateCategoryName(renameName, renamingCategory.parentId, state.categories, excludeId = renamingId) != null
-    val canRename get() = renameName.isNotBlank() && !renameNameTaken && renameName.trim() != (state.dialog?.initialName ?: "")
+    val canRename get() =
+        renameName.isNotBlank() && !renameNameTaken && renameName.trim() != (state.dialog?.initialName ?: "")
     fun doRename() { if (canRename) onEvent(CategoryPickerEvent.DialogName(renameName.trim())) }
 }
 
@@ -56,8 +57,12 @@ internal fun rememberCategoryEditState(
     onEvent: (CategoryPickerEvent) -> Unit,
 ): CategoryEditState {
     // Inline editing modes derived from the dialog
-    val creatingTopLevel = state.dialog?.let { it.kind == CategoryPickerDialog.Kind.ADD_SUB && it.categoryId == null } == true
-    val creatingSubOf = state.dialog?.let { if (it.kind == CategoryPickerDialog.Kind.ADD_SUB && it.categoryId != null) it.categoryId else null }
+    val creatingTopLevel = state.dialog?.let {
+        it.kind == CategoryPickerDialog.Kind.ADD_SUB && it.categoryId == null
+    } == true
+    val creatingSubOf = state.dialog?.let {
+        if (it.kind == CategoryPickerDialog.Kind.ADD_SUB && it.categoryId != null) it.categoryId else null
+    }
     val renamingId = state.dialog?.let { if (it.kind == CategoryPickerDialog.Kind.RENAME) it.categoryId else null }
     val newName = remember(creatingTopLevel) { mutableStateOf("") }
     val subName = remember(creatingSubOf) { mutableStateOf("") }

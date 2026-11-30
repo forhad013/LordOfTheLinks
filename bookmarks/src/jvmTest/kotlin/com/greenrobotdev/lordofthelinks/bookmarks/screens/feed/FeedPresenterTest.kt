@@ -69,7 +69,10 @@ class FeedPresenterTest {
     @Test
     fun filterChipsCanBeRemovedOneByOneOrCleared() = runTest {
         val feed = open()
-        feed.send(FeedEvent.ApplyFilters(FeedFilters(categoryIds = setOf("dev"), tagIds = setOf("t"))), FeedEvent.SearchChanged("kot"))
+        feed.send(
+            FeedEvent.ApplyFilters(FeedFilters(categoryIds = setOf("dev"), tagIds = setOf("t"))),
+            FeedEvent.SearchChanged("kot"),
+        )
 
         feed.send(FeedEvent.RemoveTag("t"))
         assertEquals(setOf("dev"), feed.state.filters.categoryIds)
@@ -113,7 +116,9 @@ class FeedPresenterTest {
             Link(id = "img", title = "has og:image", url = "https://example.com/post"),
             Link(id = "refused", title = "site says 404", url = "https://example.com/blocked"),
         )
-        pages = { url -> if (url.endsWith("/post")) """<meta property="og:image" content="https://example.com/og.png">""" else null }
+        pages = { url ->
+            if (url.endsWith("/post")) """<meta property="og:image" content="https://example.com/og.png">""" else null
+        }
 
         val feed = open()
 

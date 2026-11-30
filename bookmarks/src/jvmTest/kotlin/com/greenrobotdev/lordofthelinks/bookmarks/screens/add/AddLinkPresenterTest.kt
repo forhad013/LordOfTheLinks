@@ -29,8 +29,12 @@ class AddLinkPresenterTest {
     private val links = FakeLinkRepository()
     private val tags = FakeTagRepository(Tag(id = "k", name = "Kotlin", count = 0))
     private val categories = FakeCategoryRepository(Category(id = "dev", name = "Dev"))
-    private var page = """<html><head><meta property="og:title" content="My Article"><meta property="og:image" content="/cover.png"></head></html>"""
-    private val metadata = HtmlLinkMetadataProvider(HttpClient(MockEngine { if (page.isEmpty()) respondError(HttpStatusCode.NotFound) else respond(page) }))
+    private var page =
+        """<html><head><meta property="og:title" content="My Article">""" +
+            """<meta property="og:image" content="/cover.png"></head></html>"""
+    private val metadata = HtmlLinkMetadataProvider(
+        HttpClient(MockEngine { if (page.isEmpty()) respondError(HttpStatusCode.NotFound) else respond(page) }),
+    )
 
     private suspend fun TestScope.open(initialUrl: String? = url) = present { events ->
         AddLinkPresenter(

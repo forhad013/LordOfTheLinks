@@ -18,7 +18,8 @@ actual fun rememberNotificationPermission(): NotificationPermission {
     // On 13+ this is also false until POST_NOTIFICATIONS is granted
     fun enabled() = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
     var granted by remember { mutableStateOf(enabled()) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = enabled() }
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = enabled() }
     return NotificationPermission(granted) {
         if (!granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)

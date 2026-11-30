@@ -22,7 +22,10 @@ class BookmarksHtmlTest {
         )
         assertTrue(html.startsWith("<!DOCTYPE NETSCAPE-Bookmark-file-1>"))
         assertTrue("<DT><H3>Dev › Android</H3>" in html)
-        assertTrue("""<DT><A HREF="https://kotlinlang.org" ADD_DATE="1700000000" TAGS="kotlin,kmp" LOL_FAVORITE="1">Kotlin</A>""" in html)
+        assertTrue(
+            """<DT><A HREF="https://kotlinlang.org" ADD_DATE="1700000000" TAGS="kotlin,kmp" """ +
+                """LOL_FAVORITE="1">Kotlin</A>""" in html,
+        )
         assertTrue("<DD>read later" in html)
         // untitled links use their URL; archived flag kept; top level (no category)
         assertTrue("""    <DT><A HREF="https://a.com" LOL_ARCHIVED="1">https://a.com</A>""" in html)

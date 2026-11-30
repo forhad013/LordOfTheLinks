@@ -97,7 +97,8 @@ internal fun CategoryActionBar(
         state.deletePhase == DeletePhase.UNDO -> AppUndoBar(
             title = "${state.deletingCategory?.name ?: ""} deleted",
             subtitle = if (state.deletedLinkCount > 0)
-                "${state.deletedLinkCount} link${if (state.deletedLinkCount != 1) "s" else ""} now uncategorized" else null,
+                "${state.deletedLinkCount} link${if (state.deletedLinkCount != 1) "s" else ""} now uncategorized"
+            else null,
             onUndo = { onEvent(CategoryPickerEvent.UndoDelete) },
             durationMillis = DELETE_UNDO_MS.toInt(),
         )
