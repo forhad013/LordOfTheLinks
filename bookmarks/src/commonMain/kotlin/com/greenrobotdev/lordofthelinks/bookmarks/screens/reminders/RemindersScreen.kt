@@ -38,7 +38,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -53,18 +52,31 @@ import com.greenrobotdev.lordofthelinks.model.Link
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.sp
 
 /**
- * The Reminders tab (design: reminders_tab): every link with a reminder, grouped into
+ * The Reminders tab (design: "Reminders Tab" artboard): every link with a reminder, grouped into
  * urgency sections (Overdue, Today, Tomorrow, This week, Later), soonest first.
- * Tapping a row opens the link; swiping right clears the reminder (Undo in the snackbar).
+ * Tapping a row opens its Link Detail; swiping right clears the reminder (Undo in the snackbar).
  */
 @OptIn(ExperimentalTime::class)
 @Composable
-fun RemindersScreen() {
+fun RemindersScreen(onOpenDetails: (linkId: String) -> Unit = {}) {
     val viewModel: RemindersViewModel = viewModel { RemindersViewModel() }
     val state by viewModel.models.collectAsState()
-    val uriHandler = LocalUriHandler.current
     val nowMs = remember { Clock.System.now().toEpochMilliseconds() }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -72,25 +84,35 @@ fun RemindersScreen() {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppLazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 100.dp),
         ) {
             item(key = "title") {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    AppIcon(
-                        Icons.Filled.Notifications,
-                        contentDescription = null,
-                        color = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(28.dp),
-                    )
+                    Box(
+                        modifier = Modifier.size(40.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppIcon(
+                            Icons.Outlined.Notifications,
+                            contentDescription = null,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                     Text(
                         "Reminders",
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = (-0.5).sp,
+                        ),
+                        color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.semantics { heading() },
                     )
                 }
@@ -106,7 +128,14 @@ fun RemindersScreen() {
                         Box(
                             modifier = Modifier
                                 .size(88.dp)
-                                .clip(RoundedCornerShape(topStart = 44.dp, topEnd = 20.dp, bottomEnd = 44.dp, bottomStart = 20.dp))
+                                .clip(
+                                    RoundedCornerShape(
+                                        topStart = 44.dp,
+                                        topEnd = 20.dp,
+                                        bottomEnd = 44.dp,
+                                        bottomStart = 20.dp
+                                    )
+                                )
                                 .background(MaterialTheme.colorScheme.tertiaryContainer),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -134,15 +163,19 @@ fun RemindersScreen() {
             }
 
             // Sorted soonest first, so each urgency section is one consecutive run
-            state.links.groupBy { reminderSection(it.reminderAt!!, nowMs) }.forEach { (section, sectionLinks) ->
+            state.links.groupBy {
+                reminderSection(
+                    it.reminderAt!!,
+                    nowMs
+                )
+            }.entries.forEachIndexed { index, (section, sectionLinks) ->
                 item(key = "section-$section") {
-                    Text(
-                        section.uppercase(),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (section == "Overdue") MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, top = 4.dp).semantics { heading() }.animateItem(),
+                    SectionHeader(
+                        section = section,
+                        style = sectionStyle(section),
+                        // Design: 20dp under each section, on top of the last card's 8dp
+                        modifier = Modifier.padding(top = if (index == 0) 0.dp else 20.dp)
+                            .animateItem(),
                     )
                 }
                 items(sectionLinks, key = { it.id }) { link ->
@@ -156,7 +189,11 @@ fun RemindersScreen() {
                         viewModel.take(RemindersEvent.Clear(link.id))
                         scope.launch {
                             snackbar.currentSnackbarData?.dismiss()
-                            if (snackbar.showSnackbar("Reminder removed", "Undo", duration = SnackbarDuration.Short) ==
+                            if (snackbar.showSnackbar(
+                                    "Reminder removed",
+                                    "Undo",
+                                    duration = SnackbarDuration.Short
+                                ) ==
                                 SnackbarResult.ActionPerformed
                             ) {
                                 viewModel.take(RemindersEvent.Restore(link))
@@ -169,7 +206,7 @@ fun RemindersScreen() {
                     }
                     SwipeToDismissBox(
                         state = dismissState,
-                        modifier = Modifier.clip(RoundedCornerShape(24.dp)).animateItem(),
+                        modifier = Modifier.animateItem().padding(bottom = 8.dp).clip(RowShape),
                         enableDismissFromEndToStart = false,
                         onDismiss = { direction ->
                             if (direction == SwipeToDismissBoxValue.StartToEnd) clear()
@@ -178,7 +215,7 @@ fun RemindersScreen() {
                             Row(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .clip(RoundedCornerShape(24.dp))
+                                    .clip(RowShape)
                                     .background(MaterialTheme.colorScheme.tertiaryContainer)
                                     .padding(horizontal = 24.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -202,7 +239,8 @@ fun RemindersScreen() {
                         ReminderRow(
                             link = link,
                             overdue = section == "Overdue",
-                            onOpen = { runCatching { uriHandler.openUri(link.url) } },
+                            style = sectionStyle(section),
+                            onOpen = { onOpenDetails(link.id) },
                         )
                     }
                 }
@@ -212,69 +250,142 @@ fun RemindersScreen() {
     }
 }
 
-/** One reminder (mock: reminders_tab): tinted alarm badge, title, host, time chip. Tap opens the link. */
+private val RowShape = RoundedCornerShape(20.dp)
+
+/** One section's colors and badge icon; the design's hexes mapped to theme roles. */
+private data class SectionStyle(
+    val accent: Color,
+    val label: Color,
+    val container: Color,
+    val icon: ImageVector,
+)
+
+@Composable
+private fun sectionStyle(section: String): SectionStyle {
+    val c = MaterialTheme.colorScheme
+    return when (section) {
+        "Overdue" -> SectionStyle(c.error, c.error, c.errorContainer, Icons.Outlined.Schedule)
+        "Today" -> SectionStyle(
+            c.tertiary,
+            c.onTertiaryContainer,
+            c.tertiaryContainer,
+            Icons.Outlined.CalendarToday
+        )
+
+        "Tomorrow" -> SectionStyle(
+            c.primary,
+            c.primary,
+            c.primaryContainer,
+            Icons.Outlined.Description
+        )
+
+        "This week" -> SectionStyle(
+            c.secondary,
+            c.secondary,
+            c.secondaryContainer,
+            Icons.Outlined.Public
+        )
+        // Later isn't in the design: a neutral take on the same row
+        else -> SectionStyle(c.outline, c.onSurfaceVariant, c.surfaceVariant, Icons.Outlined.Event)
+    }
+}
+
+/** Section header: colored dot + uppercase label. */
+@Composable
+private fun SectionHeader(section: String, style: SectionStyle, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth()
+            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(style.accent))
+        Text(
+            section.uppercase(),
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp,
+            ),
+            color = style.label,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
+}
+
+/** One reminder: tinted badge, title, host, bell + time. Tap opens Link Detail. */
 @Composable
 private fun ReminderRow(
     link: Link,
     overdue: Boolean,
+    style: SectionStyle,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val tint = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary
-    val tintContainer = if (overdue) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer
+    val border = if (overdue) MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
+    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RowShape)
             .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClickLabel = "Open link", onClick = onOpen)
+            .border(1.dp, border, RowShape)
+            .clickable(onClickLabel = "Open details", onClick = onOpen)
             .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.Top,
     ) {
-        // Alarm badge: the mock's rounded-square tinted icon block
         Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(tintContainer),
+            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
+                .background(style.container),
             contentAlignment = Alignment.Center,
         ) {
             AppIcon(
-                Icons.Filled.Alarm,
+                style.icon,
                 contentDescription = null,
-                color = tint,
-                modifier = Modifier.size(22.dp),
+                color = style.accent,
+                modifier = Modifier.size(20.dp)
             )
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f)) {
             Text(
                 link.title.ifBlank { link.url },
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            Spacer(Modifier.height(3.dp))
             Text(
                 WebLinkHandler.hostOf(link.url),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(
+                    Icons.Filled.Notifications,
+                    contentDescription = null,
+                    color = style.accent,
+                    modifier = Modifier.size(13.dp)
+                )
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    reminderLabel(link.reminderAt),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = style.label,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
-        // Time chip, right-aligned: the mock's pill with the reminder time
-        Text(
-            reminderLabel(link.reminderAt),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = tint,
-            maxLines = 2,
-            textAlign = TextAlign.End,
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(tintContainer.copy(alpha = 0.5f))
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-        )
     }
 }

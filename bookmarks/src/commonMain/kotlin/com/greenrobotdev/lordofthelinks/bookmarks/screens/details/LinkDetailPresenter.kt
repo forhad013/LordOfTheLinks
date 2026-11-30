@@ -83,7 +83,10 @@ fun LinkDetailPresenter(
                 LinkDetailEvent.ToggleFavorite -> save { it.copy(isFavorite = !it.isFavorite) }
                 LinkDetailEvent.ToggleArchived -> save { it.copy(isArchived = !it.isArchived) }
                 LinkDetailEvent.ToggleOpened -> save { it.copy(isOpened = !it.isOpened) }
-                LinkDetailEvent.MarkOpened -> if (state.link?.isOpened == false) save { it.copy(isOpened = true) }
+                // Opening the link is the visit its reminder asked for, so the reminder goes too
+                LinkDetailEvent.MarkOpened -> if (state.link?.let { !it.isOpened || it.reminderAt != null } == true) {
+                    save { it.copy(isOpened = true, reminderAt = null) }
+                }
                 is LinkDetailEvent.SetType -> save { it.copy(type = event.type) }
                 is LinkDetailEvent.Rename -> {
                     val title = event.title.trim()

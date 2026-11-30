@@ -24,7 +24,7 @@ class RoomLinkRepositoryTest {
     fun setup() {
         db = inMemoryDb()
         repo = RoomLinkRepository(db.linkDao(), db.tagDao(), db.categoryDao())
-        tags = RoomTagRepository(db.tagDao(), db.linkTagDao())
+        tags = RoomTagRepository(db.tagDao(), db.linkTagDao(), db.categoryTagDao())
     }
 
     @AfterTest
@@ -100,11 +100,13 @@ class RoomLinkRepositoryTest {
     @Test
     fun markOpenedSetImageUrlAndDelete() = runTest {
         repo.addLink(Link(id = "a", title = "a", url = "u"))
+        repo.setReminder("a", 1_000L).first().getOrThrow()
 
         repo.markOpened("a").first().getOrThrow()
         repo.setImageUrl("a", "https://example.com/og.png").first().getOrThrow()
         val stored = repo.getLinks().first().getOrThrow().single()
         assertTrue(stored.isOpened)
+        assertEquals(null, stored.reminderAt)
         assertEquals("https://example.com/og.png", stored.imageUrl)
 
         repo.deleteLink("a").first().getOrThrow()
