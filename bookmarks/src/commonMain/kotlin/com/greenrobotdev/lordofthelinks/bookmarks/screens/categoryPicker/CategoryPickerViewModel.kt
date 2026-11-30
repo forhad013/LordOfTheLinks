@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.greenrobotdev.lordofthelinks.utils.MoleculeViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 /**
  * Thin ViewModel shell for the category picker; all logic lives in [CategoryPickerPresenter]
@@ -32,6 +33,7 @@ class CategoryPickerViewModel(
             events = events,
             linkId = linkId,
             initialSelection = initialSelection,
+            tagRepository = koinInject(),
         )
 
     override fun initialValue(): CategoryPickerState = CategoryPickerState()

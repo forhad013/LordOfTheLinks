@@ -5,6 +5,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.first
 import com.greenrobotdev.lordofthelinks.model.Category
 import com.greenrobotdev.lordofthelinks.model.Link
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.categoryTagsWithInherited
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.subtreeIds
 
 /** Which saved links a list shows: one of the Library's smart lists, a category or a tag. */
@@ -44,7 +45,7 @@ fun savedInScope(
             ({ link -> linkCategoryIds[link.id] in ids })
         }
         is SavedScope.WithTag -> { link ->
-            val catTags = linkCategoryIds[link.id]?.let { categoryTagNames[it] }.orEmpty()
+            val catTags = linkCategoryIds[link.id]?.let { categoryTagsWithInherited(it, categories, categoryTagNames) }.orEmpty()
             link.tags.any { it.equals(scope.tagName, ignoreCase = true) } ||
                 catTags.any { it.equals(scope.tagName, ignoreCase = true) }
         }

@@ -89,3 +89,10 @@ fun validateCategoryName(
     if (siblingTaken) return "A category with this name already exists here"
     return null
 }
+
+/** Tags a category's links match: its own plus every ancestor's (subcategories inherit them). */
+fun categoryTagsWithInherited(
+    categoryId: String,
+    categories: List<Category>,
+    categoryTagNames: Map<String, Set<String>>,
+): Set<String> = (ancestorsOf(categoryId, categories) + categoryId).flatMap { categoryTagNames[it].orEmpty() }.toSet()

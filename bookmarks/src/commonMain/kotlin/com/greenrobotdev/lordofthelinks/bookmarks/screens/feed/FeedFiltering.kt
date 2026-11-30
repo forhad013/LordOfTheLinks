@@ -6,6 +6,7 @@ import com.greenrobotdev.lordofthelinks.bookmarks.domain.feed.kind
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.feed.startMs
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.saved.title
 import com.greenrobotdev.lordofthelinks.model.Link
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.categoryTagsWithInherited
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.subtreeIds
 import kotlinx.datetime.minus
 import kotlin.time.ExperimentalTime
@@ -25,7 +26,7 @@ fun filterFeed(
     return state.links.filter { link ->
         val catId = state.linkCategoryIds[link.id]
         val inheritedTags =
-            catId?.let { state.categoryTagNames[it] }?.map { it.lowercase() }.orEmpty()
+            catId?.let { categoryTagsWithInherited(it, state.categories, state.categoryTagNames) }?.map { it.lowercase() }.orEmpty()
         val linkTags = (link.tags.map { it.lowercase() } + inheritedTags).distinct()
         when (filters.opened) {
             OpenedFilter.ALL -> filters.includeArchived || !link.isArchived

@@ -108,6 +108,7 @@ fun ManageScreen(onBack: () -> Unit) {
                     onBack = onBack,
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     showUseThis = false,
+                    editTags = true,
                 )
             } else {
                 TagPickerContent(
