@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.greenrobotdev.lordofthelinks.model.Category
 import com.greenrobotdev.lordofthelinks.model.repository.CategoryRepository
+import com.greenrobotdev.lordofthelinks.model.repository.TagRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -39,8 +40,21 @@ fun CategoryPickerPresenter(
     linkId: String?,
     initialSelection: String?,
     categoryRepository: CategoryRepository = koinInject(),
+    /** Null: no category tag editing (picker sheets, tests). */
+    tagRepository: TagRepository? = null,
 ): CategoryPickerState {
     var state by remember { mutableStateOf(initialState) }
+
+    LaunchedEffect(Unit) {
+        tagRepository?.getCategoryTagNames()?.collect { result ->
+            result.onSuccess { state = state.copy(categoryTagNames = it) }
+        }
+    }
+    LaunchedEffect(Unit) {
+        tagRepository?.getTags()?.collect { result ->
+            result.onSuccess { state = state.copy(allTags = it) }
+        }
+    }
 
     // Tree stream: first emission seeds selection (link's current category) and expands ancestors
     LaunchedEffect(Unit) {
@@ -260,6 +274,18 @@ fun CategoryPickerPresenter(
                             onFailure = { state = state.copy(error = it.message ?: "Could not assign") }
                         )
                     }
+                }
+
+is CategoryPickerEvent.SetCategoryTags -> {
+                    val repo = tagRepository ?: return@collect
+                    val current = repo.getTagsForCategory(event.categoryId).first().getOrElse {
+                        state = state.copy(error = it.message ?: "Could not change tags")
+                        return@collect
+                    }.map { it.id }.toSet()
+                    val results = (event.tagIds - current).map { repo.assignTagToCategory(event.categoryId, it).first() } +
+                        (current - event.tagIds).map { repo.removeTagFromCategory(event.categoryId, it).first() }
+                    results.firstOrNull { it.isFailure }?.exceptionOrNull()
+                        ?.let { state = state.copy(error = it.message ?: "Could not change tags") }
                 }
 
                 CategoryPickerEvent.ClearError -> state = state.copy(error = null)

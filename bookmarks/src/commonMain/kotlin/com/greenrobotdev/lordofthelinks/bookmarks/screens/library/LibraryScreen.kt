@@ -41,7 +41,7 @@ import com.greenrobotdev.lordofthelinks.design.theme.LordsExtraColors
 
 /**
  * Library tab base (design: Library categories & tags):
- * 2x2 smart-list tiles, category tree card, tags. Manage opens the manage screen.
+ * 2x2 smart-list tiles, category cards with their tag chips, tags. Manage opens the manage screen.
  */
 @Composable
 fun LibraryScreen(
@@ -151,13 +151,8 @@ fun LibraryScreen(
         }
         if (state.categories.isNotEmpty()) {
             item {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(vertical = 6.dp)
-                ) {
+                // One card per category, subcategories indented under their parent
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     state.categories.filter { it.parentId == null }.forEach { category ->
                         CategoryTreeRow(category, state.categories, state.categoryTagNames, onOpen = { onOpenScope(SavedScope.InCategory(it)) })
                     }

@@ -3,6 +3,7 @@ package com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.DeletePhase
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.subtreeIds
 import com.greenrobotdev.lordofthelinks.model.Category
+import com.greenrobotdev.lordofthelinks.model.Tag
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -28,6 +29,10 @@ data class CategoryPickerState(
     val parentDeleteChoice: ParentDeleteChoiceKind? = null,
     /** Select-only (filter) mode: the ticked categories; several allowed. */
     val checkedIds: Set<String> = emptySet(),
+    /** categoryId -> names of the tags set directly on it (Manage shows them under each row). */
+    val categoryTagNames: Map<String, Set<String>> = emptyMap(),
+    /** Every tag, to turn those names into ids for the Tags sheet. */
+    val allTags: List<Tag> = emptyList(),
 ) {
     /** Rows the UI lists: everything except the subtree hidden while a delete waits out its undo window. */
     val categories: List<Category>
@@ -95,4 +100,6 @@ sealed interface CategoryPickerEvent {
     data class ToggleChecked(val categoryId: String) : CategoryPickerEvent
     /** Filter mode: untick everything. */
     object ClearChecked : CategoryPickerEvent
+    /** Manage › Tags sheet applied: the category's tags become exactly [tagIds]. */
+    data class SetCategoryTags(val categoryId: String, val tagIds: Set<String>) : CategoryPickerEvent
 }
