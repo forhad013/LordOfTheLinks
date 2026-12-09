@@ -1,7 +1,9 @@
-# iOS Implementation Plan (researched 2026-11-18)
+# iOS Implementation Plan (researched 2026-11-18, refreshed 2026-12-09)
 
 Goal: run the shared Compose Multiplatform app on a physical iOS device.
 Status: **not started** — this is the pre-researched plan. Per `claude-project/instruction.md`, iOS is Phase 4; this document exists so implementation starts with zero re-research.
+
+**2026-12-09 refresh** — the repo moved on since the first draft. Changes folded in below: Settings now lives in its own `:settings` module (with a new `TextFileOpener` seam), new modules `:core:model` and `:core:notification` need iOS targets, reminders added a `rememberNotificationPermission` seam plus `ReminderManager`/`NotificationManager` bindings, and the stale `IosGreetingTest` is already gone.
 
 ---
 
@@ -28,14 +30,15 @@ Status: **not started** — this is the pre-researched plan. Per `claude-project
 | Desktop (jvm) | Full app works: `startKoin { modules(databaseModule) }` + `RootScreen()` — proof common code is target-clean |
 
 ### What is broken / missing
-1. **`app`, `bookmarks`, `database` modules have no iOS targets** (android + jvm only).
+1. **`app`, `bookmarks`, `settings`, `database`, `core:model`, `core:notification` have no iOS targets** (android + jvm, some also wasmJs). `core:model` is pure common code, so it only needs the targets declared.
 2. **`app/iosApp/` is the untouched KMP wizard template**:
    - `ContentView.swift` calls `Greeting()` — that class exists nowhere in the project.
    - The Xcode build phase runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode` — there is no `:shared` module, and `cd "$SRCROOT/.."` lands in `app/` where `gradlew` doesn't exist (repo root is one level up).
    - `FRAMEWORK_SEARCH_PATHS` points at `shared/build/xcode-frameworks` — wrong module, wrong path.
    - `PRODUCT_BUNDLE_IDENTIFIER = orgIdentifier.iosApp` — placeholder.
-3. **Stale test that will break the build once an iOS target exists**: `app/src/iosTest/kotlin/.../IosGreetingTest.kt` references the nonexistent `Greeting`. Delete it when adding the target. (`CommonGreetingTest` is empty and harmless.)
+3. ~~Stale `IosGreetingTest`~~ — already removed (`app/src` has no `iosTest`). Nothing to do.
 4. No CocoaPods anywhere (good — use direct framework embedding, no plugin needed).
+5. Convention plugins: `build-logic/` is not the place targets are declared — each module's `build.gradle.kts` declares its own `jvm()`/`android {}` block, so the iOS target block goes in each file by hand (Phase A).
 
 ### expect/actual seams that must be filled for iOS
 Found by grepping all `expect` declarations:
@@ -43,11 +46,15 @@ Found by grepping all `expect` declarations:
 | Expect | Module | iOS actual needed | Mirror of |
 |---|---|---|---|
 | `createHttpClient()` | app | Darwin engine + timeouts | `HttpClientFactory.jvm.kt` |
-| `rememberAppVersion()` | app | `NSBundle` CFBundleShortVersionString | `AppVersion.jvm.kt` |
-| `rememberTextFileSaver(...)` | app | temp file + share sheet | `TextFileSaver.jvm.kt` |
+| `rememberAppVersion()` | **settings** | `NSBundle` CFBundleShortVersionString | `AppVersion.jvm.kt` |
+| `rememberTextFileSaver(...)` | **settings** | temp file + share sheet | `TextFileSaver.jvm.kt` |
+| `rememberTextFileOpener(onPicked)` | **settings** (new) | `UIDocumentPickerViewController`; v1 may call `onPicked(null)` | `TextFileOpener.jvm.kt` |
 | `rememberShareLink()` | bookmarks | UIActivityViewController | `ShareLink.jvm.kt` |
 | `Modifier.imeNestedScroll()` / `imeAnimationTargetInsets()` | bookmarks | no-ops | `ImeNestedScroll.jvm.kt` |
+| `rememberNotificationPermission()` (new) | bookmarks | v1: `NotificationPermission(granted = true) {}` like JVM; real `UNUserNotificationCenter` request later | `NotificationPermission.jvm.kt` |
 | `platformModule: Module` | database | provides `IosDatabaseBuilder` | `DataModule.jvm.kt` |
+
+Non-`expect` bindings to decide for iOS: `NotificationManager` (`:core:notification`, only an Android adapter exists) and `ReminderManager` (`:bookmarks`, only `WorkManagerReminderManager`). Desktop's `main()` binds neither, so v1 on iOS follows desktop: leave unbound and confirm nothing resolves them eagerly at startup (the Reminders tab and "set reminder" UI are the places to test). Real iOS reminders (`UNUserNotificationCenter` scheduling) are a follow-up.
 
 (`MoleculeViewModel`, `SettingsFactory`, `rememberReducedMotion`, `rememberWindowSizeClass`, `PlatformAsyncImage` already have iOS actuals in `core`.)
 
@@ -55,7 +62,9 @@ Found by grepping all `expect` declarations:
 
 ## 2. Implementation steps
 
-### Phase A — Gradle targets (3 files)
+### Phase A — Gradle targets (7 files)
+
+Add the same two-target block to **`core/model`**, **`core/notification`** (no iosMain code needed in v1; `NotificationManager` is just a port) and **`settings`** (baseName `settings`, plus `implementation(libs.molecule.runtime)` in `iosMain` if its androidMain/jvmMain declare it). Then the three below.
 
 **`database/build.gradle.kts`** — add inside `kotlin { }`:
 ```kotlin
@@ -80,7 +89,7 @@ val iosMain by getting {
 }
 ```
 
-**`app/build.gradle.kts`** — same target block **with `baseName = "shared"`** (keeps the Xcode `-framework shared` linker flag), plus:
+**`app/build.gradle.kts`** — same target block **with `baseName = "shared"`** and `export`-free static framework (keeps the Xcode `-framework shared` linker flag; `:app` depends on `:bookmarks`/`:settings`, so they link into this one framework), plus:
 ```kotlin
 val iosMain by getting {
     dependencies {
@@ -126,7 +135,7 @@ actual val platformModule: Module = module {
 
 **`app/src/iosMain/kotlin/.../di/HttpClientFactory.ios.kt`** — Darwin engine, ContentNegotiation + Logging identical to the JVM file; timeouts via `engine { configureRequest { setTimeoutInterval(30.0) } }`.
 
-**`app/src/iosMain/kotlin/.../screens/settings/AppVersion.ios.kt`**:
+**`settings/src/iosMain/kotlin/.../screens/settings/platform/AppVersion.ios.kt`** (moved from `app` — package stays `…screens.settings.platform`):
 ```kotlin
 @Composable
 actual fun rememberAppVersion(): String = remember {
@@ -134,7 +143,11 @@ actual fun rememberAppVersion(): String = remember {
 }
 ```
 
-**`app/src/iosMain/kotlin/.../screens/settings/TextFileSaver.ios.kt`** — v1: write to `NSTemporaryDirectory()`, present `UIActivityViewController` from the root view controller (`UIApplication.sharedApplication.keyWindow.rootViewController`), call `onDone(true/false)`. If presenting fights with Compose, ship v1 as `onDone(false)` no-op (shortcut note in code) and wire the share sheet later.
+**`settings/src/iosMain/.../platform/TextFileOpener.ios.kt`** — v1: `UIDocumentPickerViewController` reading UTF-8 text, or `onPicked(null)` no-op with a `shortcut:` comment (restore-from-backup won't work until done).
+
+**`bookmarks/src/iosMain/.../components/reminder/NotificationPermission.ios.kt`** — copy `NotificationPermission.jvm.kt` (`granted = true`, no-op request).
+
+**`settings/src/iosMain/.../platform/TextFileSaver.ios.kt`** — v1: write to `NSTemporaryDirectory()`, present `UIActivityViewController` from the root view controller (`UIApplication.sharedApplication.keyWindow.rootViewController`), call `onDone(true/false)`. If presenting fights with Compose, ship v1 as `onDone(false)` no-op (shortcut note in code) and wire the share sheet later.
 
 **`bookmarks/src/iosMain/.../screens/details/ShareLink.ios.kt`** — `UIActivityViewController` with the URL. (JVM-style clipboard copy is the fallback if the share sheet is fussy.)
 
@@ -163,7 +176,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
 (`ThemePreferenceManager.isDarkModeEnabled()` is the suspend API MainActivity uses — check its exact signature; it exists in `core/utils` commonMain.)
 
 ### Phase C — cleanup
-- Delete `app/src/iosTest/kotlin/com/greenrobotdev/lordofthelinks/IosGreetingTest.kt` (references nonexistent `Greeting`; compiles the moment an iOS target exists).
+- Nothing left (the stale `IosGreetingTest` was already deleted). Keep `app/iosApp` in `settings.gradle.kts`; it is the Xcode folder, not a Gradle module with sources.
 
 ### Phase D — Xcode project (`app/iosApp/iosApp.xcodeproj/project.pbxproj` + Swift)
 1. Build phase shell script →
@@ -211,6 +224,8 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
 - [ ] Export bookmarks (share sheet appears, file saves)
 - [ ] Share button on link details opens UIActivityViewController
 - [ ] Welcome tour shows on first launch
+- [ ] Setting a reminder on a link does not crash (no `ReminderManager` bound; expected: nothing is scheduled)
+- [ ] Restore-from-backup (`TextFileOpener`) fails gracefully if left as a v1 no-op
 
 ---
 
@@ -222,6 +237,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
 | No share-intent ("open from Safari share") handling | v1 scope | iOS share extension later |
 | `rememberWindowSizeClass()` always `Compact` | Existing stub in design | Read UIScreen when iPad matters |
 | `rememberReducedMotion()` always false | Existing stub | `UIAccessibility.isReduceMotionEnabled` |
+| Reminders/notifications don't fire on iOS | `NotificationManager` and `ReminderManager` have only Android implementations | `UNUserNotificationCenter` adapters + real permission request |
 | Plain-HTTP metadata fetches fail | iOS App Transport Security | Per-domain ATS exception if ever needed |
 
 ## 4. Effort estimate
