@@ -26,7 +26,7 @@ jobs:
       contents: read
       pull-requests: write # summary comment
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-build
 
       # Fails on findings not in detekt-baseline.xml; the steps below still post the comment
@@ -63,7 +63,7 @@ jobs:
 
       - name: Upload detekt report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: detekt-report
           path: build/reports/detekt
@@ -77,7 +77,7 @@ jobs:
       contents: read
       pull-requests: write # summary comment
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-build
 
       # Errors fail, warnings are only listed. Library modules are linted one by one because the app's
@@ -113,7 +113,7 @@ jobs:
 
       - name: Upload lint report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: lint-report
           path: '*/**/build/reports/lint-results-*.html'
@@ -128,7 +128,7 @@ jobs:
       pull-requests: write # summary comment
       checks: write # per-test report from dorny/test-reporter
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-build
 
       - name: Unit tests
@@ -164,7 +164,7 @@ jobs:
 
       - name: Upload test report
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: test-report
           path: |
@@ -178,7 +178,7 @@ jobs:
         run: ./gradlew koverXmlReport koverHtmlReport
 
       - name: Upload coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: coverage-report
           path: |
@@ -193,7 +193,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-build
 
       # Debug only: no signing secrets needed, so it also works on PRs from forks
