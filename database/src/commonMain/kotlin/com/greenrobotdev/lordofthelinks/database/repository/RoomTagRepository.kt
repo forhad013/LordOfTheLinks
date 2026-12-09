@@ -63,7 +63,7 @@ class RoomTagRepository(
                     name = tag.name,
                     description = tag.description,
                     iconType = tag.iconType,
-                    updatedAt = System.currentTimeMillis(),
+                    updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
                 )
             )
             flow { emit(Result.success(tag)) }

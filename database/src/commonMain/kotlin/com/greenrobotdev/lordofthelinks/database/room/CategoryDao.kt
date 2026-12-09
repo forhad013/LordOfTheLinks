@@ -55,7 +55,7 @@ interface CategoryDao {
     /** Reparent all direct children of categoryId to newParentId (delete-with-kept-children). */
     @Transaction
     suspend fun moveChildrenTo(categoryId: String, newParentId: String?) {
-        val now = System.currentTimeMillis()
+        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
         getChildrenOnce(categoryId).forEach { updateCategory(it.copy(parentId = newParentId, updatedAt = now)) }
     }
 
@@ -85,7 +85,7 @@ interface CategoryDao {
         val newDepth = depthOf(newParentId) + 1 + subtreeDepth - 1
         if (newDepth > MAX_DEPTH) throw MaxDepthExceededException(newDepth)
         val category = getCategoryByIdOnce(categoryId) ?: throw Exception("Category not found: $categoryId")
-        updateCategory(category.copy(parentId = newParentId, updatedAt = System.currentTimeMillis()))
+        updateCategory(category.copy(parentId = newParentId, updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds()))
     }
 
     /** Depth of a category (root = 1). Null parent id → 0. */

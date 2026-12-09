@@ -69,8 +69,8 @@ internal fun Tag.toEntity() = TagEntity(
     name = name,
     description = description,
     iconType = iconType,
-    createdAt = System.currentTimeMillis(),
-    updatedAt = System.currentTimeMillis()
+    createdAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
+    updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds()
 )
 
 // Category extensions
@@ -95,8 +95,8 @@ internal fun Category.toEntity() = CategoryEntity(
     name = name,
     parentId = parentId,
     iconType = iconType,
-    createdAt = System.currentTimeMillis(),
-    updatedAt = System.currentTimeMillis()
+    createdAt = kotlin.time.Clock.System.now().toEpochMilliseconds(),
+    updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds()
 )
 
 internal fun CategoryDao.SmartListCounts.toDomain() = SmartListCounts(

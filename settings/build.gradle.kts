@@ -16,6 +16,15 @@ kotlin {
 
     jvm()
 
+    listOf(iosArm64(), iosSimulatorArm64()).forEach {
+        it.binaries.framework {
+            baseName = "settings"
+            isStatic = true
+        }
+    }
+
+    applyDefaultHierarchyTemplate() // creates iosMain now, so it can be configured below
+
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
@@ -48,6 +57,10 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.molecule.runtime)
             implementation(libs.androidx.activity.compose) // file picker / saver
+        }
+
+        iosMain.dependencies {
+            implementation(libs.molecule.runtime)
         }
 
         jvmMain.dependencies {

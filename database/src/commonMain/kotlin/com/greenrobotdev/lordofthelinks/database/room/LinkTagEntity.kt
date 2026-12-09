@@ -36,5 +36,5 @@ data class LinkTagEntity(
     val id: String,
     val linkId: String,
     val tagId: String,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
 )

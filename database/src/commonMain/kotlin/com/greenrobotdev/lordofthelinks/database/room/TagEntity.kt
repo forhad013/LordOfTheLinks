@@ -15,6 +15,6 @@ data class TagEntity(
     val name: String,
     val description: String? = null,
     val iconType: String = "psychology",
-    val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val createdAt: Long = kotlin.time.Clock.System.now().toEpochMilliseconds(),
+    val updatedAt: Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
 )

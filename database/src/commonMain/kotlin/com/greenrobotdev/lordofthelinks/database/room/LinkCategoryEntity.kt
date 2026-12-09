@@ -30,5 +30,5 @@ data class LinkCategoryEntity(
     @PrimaryKey
     val linkId: String,
     val categoryId: String,
-    val assignedAt: Long = System.currentTimeMillis()
+    val assignedAt: Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
 )
