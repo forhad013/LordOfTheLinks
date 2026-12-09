@@ -69,6 +69,8 @@ kotlin {
         val iosMain by creating {
             dependsOn(commonMain)
             dependencies {
+                // Multiplatform ViewModel, so screens' viewModel { } works on iOS like on desktop
+                api(libs.jetbrains.lifecycle.viewmodel)
                 // Molecule Runtime for iOS
                 implementation(libs.molecule.runtime)
             }

@@ -15,6 +15,15 @@ kotlin {
 
     jvm()
 
+    listOf(iosArm64(), iosSimulatorArm64()).forEach {
+        it.binaries.framework {
+            baseName = "bookmarks"
+            isStatic = true
+        }
+    }
+
+    applyDefaultHierarchyTemplate() // creates iosMain now, so it can be configured below
+
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
@@ -94,6 +103,12 @@ kotlin {
                 // Ktor HTTP client engine for JVM
                 implementation(libs.ktor.client.java)
                 // Molecule for JVM
+                implementation(libs.molecule.runtime)
+            }
+        }
+
+        val iosMain by getting {
+            dependencies {
                 implementation(libs.molecule.runtime)
             }
         }

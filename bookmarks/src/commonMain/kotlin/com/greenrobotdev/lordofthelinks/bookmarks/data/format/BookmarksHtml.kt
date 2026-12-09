@@ -21,7 +21,7 @@ fun bookmarksHtml(links: List<Link>, categories: List<Category>, linkCategoryIds
             linkCategoryIds[link.id]?.let { id -> categories.firstOrNull { it.id == id } }?.path(categories)
         }
         byFolder[null].orEmpty().forEach { appendLink(it, indent = "    ") }
-        byFolder.filterKeys { it != null }.toSortedMap(compareBy { it }).forEach { (folder, folderLinks) ->
+        byFolder.filterKeys { it != null }.entries.sortedBy { it.key }.forEach { (folder, folderLinks) ->
             appendLine("    <DT><H3>${escape(folder!!)}</H3>")
             appendLine("    <DL><p>")
             folderLinks.forEach { appendLink(it, indent = "        ") }

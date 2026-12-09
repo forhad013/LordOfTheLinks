@@ -1,5 +1,6 @@
 package com.greenrobotdev.lordofthelinks.utils.settings
 
+import com.russhwolf.settings.NSUserDefaultsSettings
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.Dispatchers
 import platform.Foundation.NSUserDefaults
@@ -9,7 +10,7 @@ import platform.Foundation.NSUserDefaults
  */
 actual object SettingsFactory {
     actual fun createSettings(): Settings {
-        return Settings(NSUserDefaults.standardUserDefaults)
+        return NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults)
     }
 
     /**

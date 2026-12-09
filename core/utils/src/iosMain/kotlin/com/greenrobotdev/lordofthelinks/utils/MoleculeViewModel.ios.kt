@@ -1,12 +1,11 @@
 package com.greenrobotdev.lordofthelinks.utils
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.moleculeFlow
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -14,18 +13,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 
 /**
- * iOS-specific actual implementation of MoleculeViewModel.
- * Provides lifecycle management without AndroidX dependencies.
+ * Desktop/JVM actual implementation of MoleculeViewModel. Same as Android's: a multiplatform
+ * AndroidX ViewModel, so `viewModel { }` in shared screens compiles and works on JVM too.
  */
-actual abstract class MoleculeViewModel<Event, Model> {
-
-    private val viewModelJob = SupervisorJob()
+actual abstract class MoleculeViewModel<Event, Model> : ViewModel() {
 
     /**
      * Scope for Molecule composition and state management.
-     * iOS implementation uses Main dispatcher with supervisor job.
+     * Uses the ViewModel's scope for proper lifecycle management.
      */
-    actual protected val moleculeScope: CoroutineScope = CoroutineScope(Dispatchers.Main + viewModelJob)
+    actual protected val moleculeScope: CoroutineScope = viewModelScope
 
     /**
      * Buffers user events until the presenter collects them. A Channel, not a SharedFlow: a
@@ -96,9 +93,10 @@ actual abstract class MoleculeViewModel<Event, Model> {
 
     /**
      * Cleanup method to be called when the ViewModel is no longer needed.
-     * iOS implementation cancels the coroutine job.
+     * Inherited from the multiplatform AndroidX ViewModel.
      */
-    actual protected open fun onCleared() {
-        viewModelJob.cancel()
+    actual override fun onCleared() {
+        // AndroidX ViewModel handles cleanup automatically
+        super.onCleared()
     }
 }
