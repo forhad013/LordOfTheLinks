@@ -135,7 +135,6 @@ internal fun CategoryList(
                                     depth = item.row.depth,
                                     selected = !edit.isEditing && catId == state.selectedCategoryId,
                                     ownTags = own,
-                                    inherited = inheritedTags(category, state.allCategories, state.categoryTagNames),
                                     onClick = { if (!edit.isEditing) onEvent(CategoryPickerEvent.Select(catId)) },
                                     onRemoveTag = { name ->
                                         val keep = state.allTags
@@ -229,9 +228,6 @@ internal fun CategoryList(
             }
         }
 
-        if (editTags && state.browsing) {
-            item(key = "tags-help") { CategoryTagsHelp(Modifier.padding(top = 16.dp)) }
-        }
         if (state.browsing && !selectOnly) {
             item(key = "new-top-level") {
                 if (creatingTopLevel) {
