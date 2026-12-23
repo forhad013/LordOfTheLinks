@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallMade
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,17 +34,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.categoryTagsWithInherited
 import com.greenrobotdev.lordofthelinks.design.foundation.icon.AppIcon
 import com.greenrobotdev.lordofthelinks.model.Category
 
-/** Tags [category] gets from its ancestors (gold, read-only), minus the ones it sets itself. */
-internal fun inheritedTags(category: Category, all: List<Category>, tagNames: Map<String, Set<String>>): Set<String> =
-    category.parentId?.let { categoryTagsWithInherited(it, all, tagNames) }.orEmpty() - tagNames[category.id].orEmpty()
-
 /**
  * Manage › Categories row (design: "Category Tag Editing"). Selected: one bordered card with
- * the header, inherited tags (gold, read-only) and own tags (purple, × removes). Otherwise a
+ * the header and own tags (purple, × removes). Otherwise a
  * compact card with its tags under the name. Adding tags goes through the Tags action.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -56,7 +50,6 @@ internal fun ManageCategoryCard(
     depth: Int,
     selected: Boolean,
     ownTags: Set<String>,
-    inherited: Set<String>,
     onClick: () -> Unit,
     onRemoveTag: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -123,14 +116,8 @@ internal fun ManageCategoryCard(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         ownTags.forEach { CategoryTagChip(it, small = true) }
-                        inherited.forEach { InheritedTagChip(it) }
-                        when {
-                            ownTags.isEmpty() && inherited.isNotEmpty() -> Text(
-                                "inherited",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                color = colors.onSurfaceVariant,
-                            )
-                            ownTags.isEmpty() -> Text(
+                        if (ownTags.isEmpty()) {
+                            Text(
                                 "No tags",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                                 color = colors.onSurfaceVariant,
@@ -145,46 +132,13 @@ internal fun ManageCategoryCard(
             )
         }
         if (selected) {
-            if (inherited.isNotEmpty()) {
-                HorizontalDivider(color = colors.primary.copy(alpha = 0.08f))
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(colors.tertiary.copy(alpha = 0.03f))
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        AppIcon(
-                            Icons.AutoMirrored.Filled.CallMade, contentDescription = null,
-                            color = colors.onTertiaryContainer, modifier = Modifier.size(11.dp),
-                        )
-                        Text(
-                            "INHERITED FROM ${parent?.name?.uppercase().orEmpty()}",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
-                            ),
-                            color = colors.onTertiaryContainer,
-                        )
-                    }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        inherited.forEach { InheritedTagChip(it) }
-                    }
-                }
-            }
             HorizontalDivider(color = colors.primary.copy(alpha = 0.1f))
             Column(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    (if (sub) "Own tags on ${category.name}" else "Tags on ${category.name}").uppercase(),
+                    "Tags on ${category.name}".uppercase(),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp,
                     ),
@@ -265,67 +219,16 @@ private fun RemovableTagChip(name: String, onRemove: () -> Unit) {
     }
 }
 
-/** The design's "How category tags work" note, at the end of the Manage list. */
-@Composable
-internal fun CategoryTagsHelp(modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    val body = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp)
-    Column(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.primary.copy(alpha = 0.03f))
-            .border(1.dp, colors.primary.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            "How category tags work",
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
-            color = colors.primary,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            CategoryTagChip("Purple", hash = false)
-            Text("tags are set directly on the category", style = body, color = colors.onSurfaceVariant)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            InheritedTagChip("Gold", hash = false)
-            Text("tags are inherited from the parent category", style = body, color = colors.onSurfaceVariant)
-        }
-        Text(
-            "Select a category and tap Tags to add or remove its tags. " +
-                "Links in a category match its own and inherited tags when filtering.",
-            style = body,
-            color = colors.onSurfaceVariant,
-        )
-    }
-}
-
 /** Purple chip for a tag set on a category. Library rows use the regular size. */
 @Composable
-internal fun CategoryTagChip(name: String, small: Boolean = false, hash: Boolean = true) {
+internal fun CategoryTagChip(name: String, small: Boolean = false) {
     Text(
-        if (hash) "#$name" else name,
+        "#$name",
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
             .clip(RoundedCornerShape(if (small) 6.dp else 8.dp))
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
             .padding(horizontal = if (small) 6.dp else 8.dp, vertical = if (small) 2.dp else 3.dp),
-    )
-}
-
-@Composable
-private fun InheritedTagChip(name: String, hash: Boolean = true) {
-    val colors = MaterialTheme.colorScheme
-    Text(
-        if (hash) "#$name" else name,
-        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Medium),
-        color = colors.onTertiaryContainer,
-        modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(colors.tertiary.copy(alpha = 0.08f))
-            .border(1.dp, colors.tertiary.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 7.dp, vertical = 2.dp),
     )
 }
