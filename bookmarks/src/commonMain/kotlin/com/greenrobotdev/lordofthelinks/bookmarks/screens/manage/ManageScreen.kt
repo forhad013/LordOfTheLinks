@@ -19,6 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -40,6 +41,9 @@ import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.Categor
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.CategoryPickerViewModel
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.tagPicker.TagPickerContent
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.tagPicker.TagPickerViewModel
+import com.greenrobotdev.lordofthelinks.model.ai.AiModelManager
+import com.greenrobotdev.lordofthelinks.model.ai.AiModelState
+import org.koin.compose.koinInject
 
 /**
  * Manage categories and tags. Both tabs embed the matching picker content inline
@@ -47,7 +51,9 @@ import com.greenrobotdev.lordofthelinks.bookmarks.screens.tagPicker.TagPickerVie
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ManageScreen(onBack: () -> Unit) {
+fun ManageScreen(onBack: () -> Unit, onSuggest: () -> Unit) {
+    // Shown only once a model is on the device; the download prompt for the rest comes later
+    val aiState by koinInject<AiModelManager>().state.collectAsState()
     var showCategories by rememberSaveable { mutableStateOf(true) }
     val pickerViewModel = remember { CategoryPickerViewModel(linkId = null) }
     val pickerState by pickerViewModel.models.collectAsState()
@@ -61,6 +67,11 @@ fun ManageScreen(onBack: () -> Unit) {
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    if (aiState == AiModelState.Ready) {
+                        TextButton(onClick = onSuggest) { Text("Suggest with AI") }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

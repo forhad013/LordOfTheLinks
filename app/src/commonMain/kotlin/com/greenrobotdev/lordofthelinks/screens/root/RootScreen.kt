@@ -64,6 +64,7 @@ import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.sheet.AddLinkSheet
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.reminders.RemindersScreen
 import com.greenrobotdev.lordofthelinks.screens.feed.navigation.FeedNavRoutes
 import com.greenrobotdev.lordofthelinks.screens.feed.navigation.FeedTabNavigation
+import com.greenrobotdev.lordofthelinks.screens.library.navigation.LibraryNavRoutes
 import com.greenrobotdev.lordofthelinks.screens.library.navigation.LibraryTabNavigation
 import com.greenrobotdev.lordofthelinks.screens.settings.navigation.SettingsTabNavigation
 import com.greenrobotdev.lordofthelinks.design.motion.rememberReducedMotion
@@ -124,6 +125,10 @@ fun RootScreen(
         startRoute = FeedNavRoutes.FeedBase
     )
     val feedTabNavigator = remember { TabNavigator(feedTabNavState) }
+
+    // Held here, not in the tab, so Library reopens on the screen it was left on
+    val libraryTabNavState = rememberTabNavigationState(startRoute = LibraryNavRoutes.LibraryBase)
+    val libraryTabNavigator = remember { TabNavigator(libraryTabNavState) }
 
     // Step one of Add link is a modal sheet; Continue opens the existing full add-link screen
     var addLinkSheetUrl by remember { mutableStateOf<String?>(null) }
@@ -275,6 +280,7 @@ fun RootScreen(
                         onAddLink = openAddLinkSheet,
                     )
                     RootScreens.LibraryTab -> LibraryTabNavigation(
+                        tabNavigator = libraryTabNavigator,
                         onOpenReminders = { rootNavigator.switchTab(RootScreens.RemindersTab) }
                     )
                     RootScreens.RemindersTab -> RemindersScreen(

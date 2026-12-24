@@ -9,6 +9,7 @@ fun parseSuggestions(answer: String, topic: String): List<String> {
     // With a list in the answer, the other lines are intro or outro chatter
     val listed = lines.filter { listMarker.containsMatchIn(it) }
     val topicWords = topic.lowercase().split(' ').filter { it.isNotBlank() }.toSet()
+    val placeholder = Regex("""${Regex.escape(topic.trim())}[\s-]*\d+""", RegexOption.IGNORE_CASE) // "Travel1"
     return listed.ifEmpty { lines.filterNot { it.endsWith(':') } }
         .map { line ->
             line.replace(listMarker, "")
@@ -21,5 +22,6 @@ fun parseSuggestions(answer: String, topic: String): List<String> {
                 .trim(' ', '"', '.')
         }
         .filter { name -> name.any { it.isLetter() } && name.length <= MAX_NAME_LENGTH } // no bare years
+        .filterNot { placeholder.matches(it) }
         .distinctBy { it.lowercase() }
 }

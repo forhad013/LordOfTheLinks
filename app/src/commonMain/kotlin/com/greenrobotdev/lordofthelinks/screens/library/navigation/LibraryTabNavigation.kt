@@ -12,16 +12,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.details.LinkDetailScreen
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.saved.SavedListScreen
 import com.greenrobotdev.lordofthelinks.design.motion.LocalSharedTransitionScope
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.library.LibraryScreen
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.manage.ManageScreen
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.suggest.SuggestScreen
 import com.greenrobotdev.lordofthelinks.screens.root.TabNavigator
 import com.greenrobotdev.lordofthelinks.screens.root.DetailPanePlaceholder
-import com.greenrobotdev.lordofthelinks.screens.root.rememberTabNavigationState
 
 /**
  * Organize Tab Navigation - Manages all screens within the Organize tab
@@ -32,14 +31,11 @@ import com.greenrobotdev.lordofthelinks.screens.root.rememberTabNavigationState
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun LibraryTabNavigation(
+    tabNavigator: TabNavigator,
     /** The Library tab's Reminders tile opens the dedicated Reminders tab. */
     onOpenReminders: () -> Unit = {},
 ) {
-    val tabNavState = rememberTabNavigationState(
-        startRoute = LibraryNavRoutes.LibraryBase
-    )
-
-    val tabNavigator = remember { TabNavigator(tabNavState) }
+    val tabNavState = tabNavigator.state
 
     // Shared-element morphs only make sense single-pane. With list and detail visible at once the
     // same keys would fight over their bounds forever (layout write loop, 100% CPU).
@@ -120,6 +116,11 @@ private fun LibraryTabEntry(route: NavKey, tabNavigator: TabNavigator, onOpenRem
 
         // Manage categories and tags
         is LibraryNavRoutes.Manage -> ManageScreen(
+            onBack = { tabNavigator.goBack() },
+            onSuggest = { tabNavigator.navigate(LibraryNavRoutes.Suggest) },
+        )
+
+        is LibraryNavRoutes.Suggest -> SuggestScreen(
             onBack = { tabNavigator.goBack() }
         )
 
