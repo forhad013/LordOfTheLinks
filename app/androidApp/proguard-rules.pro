@@ -11,3 +11,6 @@
 -dontwarn kotlinx.serialization.**
 
 # Room: entities are compiled in; nothing needed beyond defaults
+
+# LiteRT-LM is called from native code and ships no rules of its own
+-keep class com.google.ai.edge.litertlm.** { *; }
