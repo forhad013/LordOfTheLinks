@@ -5,7 +5,10 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
 import platform.UIKit.popoverPresentationController
 
-/** Presents the system share sheet over the top-most view controller. [onDone] gets true if the user completed an action. */
+/**
+ * Presents the system share sheet over the top-most view controller.
+ * [onDone] gets true if the user completed an action.
+ */
 @Suppress("DEPRECATION")
 fun presentShareSheet(items: List<Any>, onDone: (Boolean) -> Unit = {}) {
     var top: UIViewController = UIApplication.sharedApplication.keyWindow?.rootViewController
