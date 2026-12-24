@@ -28,12 +28,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.greenrobotdev.lordofthelinks.ai.SuggestionDefaults
 import com.greenrobotdev.lordofthelinks.design.components.layout.appVerticalScroll
 import com.greenrobotdev.lordofthelinks.design.components.textfield.AppTextFieldEnhanced
 import com.greenrobotdev.lordofthelinks.design.theme.LinkLibraryTheme
-
-private const val DEFAULT_SYSTEM = "You name folders. Reply with exactly 5 names, one per line. " +
-    "No intro, no closing line, no formatting. Do not repeat the topic word."
 
 /** Test screen for running a model on the phone and measuring it. */
 class AiLabActivity : ComponentActivity() {
@@ -53,10 +51,10 @@ class AiLabActivity : ComponentActivity() {
 @Composable
 private fun AiLabScreen(viewModel: AiLabViewModel) {
     var topic by rememberSaveable { mutableStateOf("Android development") }
-    var prompt by rememberSaveable { mutableStateOf("Give 5 short folder names for the topic {topic}. Names only.") }
-    var system by rememberSaveable { mutableStateOf(DEFAULT_SYSTEM) }
-    var temperature by rememberSaveable { mutableStateOf("0.8") }
-    var topK by rememberSaveable { mutableStateOf("40") }
+    var prompt by rememberSaveable { mutableStateOf(SuggestionDefaults.PROMPT) }
+    var system by rememberSaveable { mutableStateOf(SuggestionDefaults.SYSTEM) }
+    var temperature by rememberSaveable { mutableStateOf(SuggestionDefaults.TEMPERATURE.toString()) }
+    var topK by rememberSaveable { mutableStateOf(SuggestionDefaults.TOP_K.toString()) }
     var useGpu by rememberSaveable { mutableStateOf(false) } // CPU loads faster, uses less memory
 
     Column(

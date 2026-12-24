@@ -45,9 +45,29 @@ Design and full test tables: `docs/plans/ai-category-suggestions.md`.
 
 Screenshots (file name = time taken): `work-diary-screenshots/2026-12-24/`. 1123–1141 are the AI Edge Gallery model tests, 2204 onward are AI Lab.
 
-### Open
+### 8. Foundation (GRE-109)
+- **Step:** `AiModelManager` and `CategorySuggester` in `core:model`; new `core:ai` module (fake and Gemma suggesters, model manager); iOS and desktop bind "unsupported"; parser reads underscores as spaces.
+- **Result:** tests (5), detekt, dev debug and release, desktop and iOS compile pass. The suggester has not run on a phone. The web build of `:app` fails in `core:utils` on a settings library with no web variant.
+- Results also posted on GRE-108, GRE-109 and GRE-112.
 
-- Parser: names written with underscores (`Android_Fundamentals`, screenshot 2220-11) keep them and the topic word.- Try the prompt "List 5 different kinds of things to save under {topic}. Names only." and, if better, make it and temperature 0.4 the defaults (the app still defaults to 0.8).
-- Move the model code into a `core:ai` module, then build the suggestion screens.
+### 9. Prompt "kinds of things to save under {topic}" (0.4, CPU)
+- **Result:** "Android development" gave Gradle, Maven, Gradle, Xcode, Bitbucket (screenshot 2249-new-prompt).
+- **Learned:** it lists tools, not folders, and some are unrelated. Worse than the earlier prompt on this topic.
+
+### 10. Prompt "5 subfolders inside a {topic} folder" (0.4, CPU)
+- **Result:** "Android development" gave Project Code, Backend Services, UI Components, Git Repository, Documentation Files (screenshot 2250-subfolders-android). One run; underscores were handled.
+
+- Two more "Android development" runs: 4 parsed (Project, Source, Build, Tests) and 5 good names.
+- "travel" gave `travel_2023_87` and similar; the parser correctly kept none (screenshot 2251-subfolders-travel).
+
+### 11. Back to the first prompt
+- **Step:** default is again "Give 5 short folder names for the topic {topic}. Names only." at 0.4.
+- **Learned:** prompt changes move the weak spot around. Stop tuning; build the screens with "try again" for empty results.
+
+### 12. AI Lab only in dev builds
+- **Step:** moved AI Lab and its manifest entries to `app/androidApp/src/dev`. `qa` and `prod` still carry LiteRT-LM for the suggester.
+
+### Open
+- Broad topics such as Travel are weak. Revisit with fine-tuning.
+- Build the suggestion screens (GRE-110).
 - Model hosting and Gemma's redistribution terms.
-- Remove or hide AI Lab before a store release.

@@ -73,9 +73,10 @@ dependencies {
     implementation(project(":core:design"))
     implementation(project(":core:utils"))
     implementation(project(":core:model"))
+    implementation(project(":core:ai"))
     implementation(project(":core:notification"))
     implementation(project(":database"))
-    implementation(libs.litertlm.android) // AI Lab
+    "devImplementation"(libs.litertlm.android) // AI Lab
     implementation(libs.koin.android)
     implementation(libs.koin.core)
     implementation(libs.androidx.activity.compose)

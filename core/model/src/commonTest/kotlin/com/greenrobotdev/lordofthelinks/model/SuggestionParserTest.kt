@@ -33,4 +33,9 @@ class SuggestionParserTest {
     fun dropsNamesWithoutLetters() {
         assertEquals(listOf("3D Printing"), parseSuggestions("2023\n2024\n3D Printing", "Hobbies"))
     }
+
+    @Test
+    fun readsUnderscoresAsSpaces() {
+        assertEquals(listOf("UI Design"), parseSuggestions("1. **Android_UI_Design**", "Android development"))
+    }
 }

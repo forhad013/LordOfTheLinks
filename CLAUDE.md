@@ -10,6 +10,7 @@ Kotlin Multiplatform link/bookmark manager (Android, JVM, WASM). Room KMP + SQLi
 - `settings/` — Settings tab (theme, backup / restore / browser export, app version); package stays `…screens.settings`
 - `core/design/` — design system (cards, icons, textfields, selection, theme)
 - `core/utils/` — MoleculeViewModel
+- `core/ai/` — on-device category suggestions (Android only, LiteRT-LM); interfaces are in `core/model`
 - `core/model/` — domain models (`Link`, `Tag`, `Category`, …) and repository interfaces; no Room, so web can use it
 - `database/` — Room entities/DAOs and the Room repository implementations (entity ↔ model mapping), `di/DataModule.kt`. Only the app entry points depend on it; `bookmarks` uses `core/model`
 - `build-logic/` — convention plugins
