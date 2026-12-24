@@ -1,0 +1,36 @@
+package com.greenrobotdev.lordofthelinks.model
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class SuggestionParserTest {
+    @Test
+    fun stripsNumberingAndRepeatedTopicWord() {
+        val answer = "1) Android Project\n2) Android UI\n3) Android Development Workflow"
+        assertEquals(listOf("Project", "UI", "Workflow"), parseSuggestions(answer, "Android development"))
+    }
+
+    @Test
+    fun dropsIntroOutroBoldAndDescriptions() {
+        val answer = """
+            Okay, here are five names:
+
+            1.  **Testing**
+            2.  **Backend: servers and APIs
+            - testing
+
+            Let me know if you'd like more!
+        """.trimIndent()
+        assertEquals(listOf("Testing", "Backend"), parseSuggestions(answer, "Android"))
+    }
+
+    @Test
+    fun readsPlainLinesAndSkipsTheBareTopic() {
+        assertEquals(listOf("Baking"), parseSuggestions("Names:\nCooking\nBaking\n", "Cooking"))
+    }
+
+    @Test
+    fun dropsNamesWithoutLetters() {
+        assertEquals(listOf("3D Printing"), parseSuggestions("2023\n2024\n3D Printing", "Hobbies"))
+    }
+}

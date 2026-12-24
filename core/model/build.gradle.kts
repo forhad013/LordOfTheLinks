@@ -32,5 +32,8 @@ kotlin {
             api(libs.kotlinx.coroutines.core) // Flow in the repository interfaces
             implementation(libs.kotlinx.serialization.json)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }
