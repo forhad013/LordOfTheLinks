@@ -85,7 +85,8 @@ interface CategoryDao {
         val newDepth = depthOf(newParentId) + 1 + subtreeDepth - 1
         if (newDepth > MAX_DEPTH) throw MaxDepthExceededException(newDepth)
         val category = getCategoryByIdOnce(categoryId) ?: throw Exception("Category not found: $categoryId")
-        updateCategory(category.copy(parentId = newParentId, updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds()))
+        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        updateCategory(category.copy(parentId = newParentId, updatedAt = now))
     }
 
     /** Depth of a category (root = 1). Null parent id → 0. */

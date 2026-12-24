@@ -45,7 +45,8 @@ class RoomCategoryRepository(
         try {
             val category = categoryDao.getCategoryByIdOnce(categoryId)
                 ?: return@flow emit(Result.failure(Exception("Category not found: $categoryId")))
-            categoryDao.updateCategory(category.copy(name = newName, updatedAt = kotlin.time.Clock.System.now().toEpochMilliseconds()))
+            val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+            categoryDao.updateCategory(category.copy(name = newName, updatedAt = now))
             emit(Result.success(Unit))
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             // cancellation (incl. first() AbortFlow) must propagate, not become Result.failure

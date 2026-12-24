@@ -20,6 +20,7 @@ import platform.UIKit.UIViewController
 private val koin = startKoin { modules(appModule, databaseModule) }
 
 /** iOS entry point, called from SwiftUI (`MainViewControllerKt.MainViewController()`). */
+@Suppress("FunctionNaming") // Swift calls it by this name
 fun MainViewController(): UIViewController = ComposeUIViewController {
     remember { koin } // touch it so the initializer above is never dropped
     val themePreference = remember { ThemePreferenceManager() }

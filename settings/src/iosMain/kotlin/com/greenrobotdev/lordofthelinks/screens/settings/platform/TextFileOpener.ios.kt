@@ -43,7 +43,8 @@ actual fun rememberTextFileOpener(onPicked: (text: String?) -> Unit): () -> Unit
             if (top == null) {
                 picked.value(null)
             } else {
-                val picker = UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeJSON, UTTypePlainText))
+                val types = listOf(UTTypeJSON, UTTypePlainText)
+                val picker = UIDocumentPickerViewController(forOpeningContentTypes = types)
                 picker.delegate = delegate
                 top.presentViewController(picker, animated = true, completion = null)
             }

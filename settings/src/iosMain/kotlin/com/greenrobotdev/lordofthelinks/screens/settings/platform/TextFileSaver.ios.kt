@@ -26,7 +26,11 @@ actual fun rememberTextFileSaver(
             val path = NSTemporaryDirectory() + fileName
             val written = NSString.create(string = content)
                 .writeToFile(path, atomically = true, encoding = NSUTF8StringEncoding, error = null)
-            if (written) presentShareSheet(listOf(NSURL.fileURLWithPath(path))) { done.value(it) } else done.value(false)
+            if (written) {
+                presentShareSheet(listOf(NSURL.fileURLWithPath(path))) { done.value(it) }
+            } else {
+                done.value(false)
+            }
         }
     }
 }
