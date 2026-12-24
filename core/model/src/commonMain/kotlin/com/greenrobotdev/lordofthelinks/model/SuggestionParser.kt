@@ -13,6 +13,7 @@ fun parseSuggestions(answer: String, topic: String): List<String> {
         .map { line ->
             line.replace(listMarker, "")
                 .replace("**", "")
+                .replace('_', ' ')
                 .substringBefore(':')
                 .split(' ')
                 .dropWhile { it.lowercase() in topicWords }

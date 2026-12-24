@@ -13,11 +13,12 @@ import com.greenrobotdev.lordofthelinks.di.appModule
 import com.greenrobotdev.lordofthelinks.screens.root.RootScreen
 import com.greenrobotdev.lordofthelinks.utils.preferences.ThemePreferenceManager
 import kotlinx.coroutines.delay
+import com.greenrobotdev.lordofthelinks.di.unsupportedAiModule
 import org.koin.core.context.startKoin
 import platform.UIKit.UIViewController
 
 // Top-level, so it runs once per process when this file is first used.
-private val koin = startKoin { modules(appModule, databaseModule) }
+private val koin = startKoin { modules(appModule, databaseModule, unsupportedAiModule) }
 
 /** iOS entry point, called from SwiftUI (`MainViewControllerKt.MainViewController()`). */
 @Suppress("FunctionNaming") // Swift calls it by this name

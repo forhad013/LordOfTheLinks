@@ -17,8 +17,9 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.greenrobotdev.lordofthelinks.ai.SuggestionDefaults
+import com.greenrobotdev.lordofthelinks.ai.modelFile
 import com.greenrobotdev.lordofthelinks.model.parseSuggestions
-import java.io.File
 import kotlin.random.Random
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -38,7 +39,7 @@ data class AiLabInput(
 )
 
 class AiLabViewModel(app: Application) : AndroidViewModel(app) {
-    val modelFile = File(app.getExternalFilesDir(null), "model.litertlm")
+    private val modelFile = modelFile(app)
 
     var output by mutableStateOf("")
         private set
@@ -89,9 +90,9 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun generate(input: AiLabInput) {
         ExperimentalFlags.enableBenchmark = true
         val sampler = SamplerConfig(
-            topK = input.topK.toIntOrNull()?.coerceAtLeast(1) ?: DEFAULT_TOP_K,
-            topP = TOP_P,
-            temperature = input.temperature.toDoubleOrNull()?.coerceAtLeast(0.0) ?: DEFAULT_TEMPERATURE,
+            topK = input.topK.toIntOrNull()?.coerceAtLeast(1) ?: SuggestionDefaults.TOP_K,
+            topP = SuggestionDefaults.TOP_P,
+            temperature = input.temperature.toDoubleOrNull()?.coerceAtLeast(0.0) ?: SuggestionDefaults.TEMPERATURE,
             seed = Random.nextInt(Int.MAX_VALUE), // the default is fixed: same prompt, same answer
         )
         val config = ConversationConfig(
@@ -141,9 +142,6 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private companion object {
-        const val DEFAULT_TOP_K = 40
-        const val DEFAULT_TEMPERATURE = 0.8
-        const val TOP_P = 0.95
         const val MILLIS = 1000.0
         const val KB_PER_MB = 1024
     }

@@ -7,6 +7,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.greenrobotdev.lordofthelinks.database.di.databaseModule
 import com.greenrobotdev.lordofthelinks.di.appModule
+import com.greenrobotdev.lordofthelinks.di.unsupportedAiModule
 import com.greenrobotdev.lordofthelinks.screens.root.RootScreen
 import org.koin.core.context.startKoin
 import kotlin.system.exitProcess
@@ -17,6 +18,7 @@ fun main() {
         modules(
             appModule,       // HTTP client, metadata fetch service
             databaseModule,  // Data repositories
+            unsupportedAiModule,
         )
     }
 

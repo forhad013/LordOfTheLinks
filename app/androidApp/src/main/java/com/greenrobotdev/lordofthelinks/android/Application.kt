@@ -4,6 +4,11 @@ import com.greenrobotdev.lordofthelinks.design.debug.DebugLog
 import android.content.pm.ApplicationInfo
 import android.app.Application
 import android.util.Log
+import com.greenrobotdev.lordofthelinks.ai.GemmaCategorySuggester
+import com.greenrobotdev.lordofthelinks.ai.LocalAiModelManager
+import com.greenrobotdev.lordofthelinks.ai.modelFile
+import com.greenrobotdev.lordofthelinks.model.ai.AiModelManager
+import com.greenrobotdev.lordofthelinks.model.ai.CategorySuggester
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.reminder.ReminderManager
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.reminder.ReminderSync
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.reminder.WorkManagerReminderManager
@@ -39,6 +44,7 @@ class Application : Application() {
                 appModule,        // App services (HTTP client, metadata fetch service)
                 databaseModule,   // Data repositories (common)
                 reminderModule,   // Reminder scheduling and notifications (Android)
+                aiModule,         // On-device category suggestions (Android)
             )
         }.koin
 
@@ -52,4 +58,9 @@ private val reminderModule = module {
     single<NotificationManager> { AndroidNotificationManager(androidContext()) }
     single<ReminderManager> { WorkManagerReminderManager(androidContext()) }
     single { ReminderSync(get(), get()) }
+}
+
+private val aiModule = module {
+    single<AiModelManager> { LocalAiModelManager(modelFile(androidContext())) }
+    single<CategorySuggester> { GemmaCategorySuggester(modelFile(androidContext()), androidContext().cacheDir) }
 }
