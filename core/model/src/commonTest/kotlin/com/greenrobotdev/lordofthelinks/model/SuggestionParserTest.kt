@@ -35,6 +35,11 @@ class SuggestionParserTest {
     }
 
     @Test
+    fun dropsNumberedTopicPlaceholders() {
+        assertEquals(listOf("Hotels"), parseSuggestions("Travel1\ntravel-2\nTravel 3\nHotels", "Travel"))
+    }
+
+    @Test
     fun readsUnderscoresAsSpaces() {
         assertEquals(listOf("UI Design"), parseSuggestions("1. **Android_UI_Design**", "Android development"))
     }

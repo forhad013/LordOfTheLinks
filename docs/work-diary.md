@@ -67,6 +67,26 @@ Screenshots (file name = time taken): `work-diary-screenshots/2026-12-24/`. 1123
 ### 12. AI Lab only in dev builds
 - **Step:** moved AI Lab and its manifest entries to `app/androidApp/src/dev`. `qa` and `prod` still carry LiteRT-LM for the suggester.
 
+### 13. First run from the app's own screen ("Tech", 0.4, CPU)
+- **Result:** Cloud Storage, Data Analytics, Network Infrastructure, Software Development, Cybersecurity. "Try again" gave AI in place of Cybersecurity. All names were worth keeping (screenshots 2312 and 2313).
+- **Learned:** "Tech" works well. The one retry kept 4 of the 5 names, so it may not help much when the whole list is poor (one run).
+
+### 14. "Tech" a second time, with its categories already added
+- **Result:** Cloud Storage, Data Analysis, AI Models, Network Security, Virtualization (screenshot 2319). Cloud Storage was skipped as existing.
+- **Learned:** "Data Analysis" and "AI Models" nearly repeat the existing "Data Analytics" and "AI". Matching exact names does not catch this.
+
+### 15. "Travel" from the app's screen
+- **Result:** no usable names, so the app showed "No suggestions this time" with "Try again" (screenshot 2320).
+- **Learned:** Travel is still the weak topic. The app does not show the raw answer, so the cause was not checked; AI Lab can show it.
+
+### 16. "Travel", four more runs from the app
+- **Result:** (1) Departure, Adventure, Coastline, Cityscapes, Wilderness. (2) Plans, Vacation, Getaway, Journey, Log. (3) nothing usable. (4) Travel1 to Travel5. A fifth run also gave nothing (screenshots 2321 and 2322).
+- **Learned:** answers for a broad topic vary a lot between runs: themes, synonyms, nothing, or placeholders. The parser now drops numbered topic placeholders.
+
+### 17. "Travel", two more runs
+- **Result:** Planning, Destinations, Gear, Budget, Adventures (all five worth keeping), then Adventure, Passport, Plane, Road, Destination (screenshots 2324).
+- **Learned:** the model can name Travel folders well. One more run gave Departure, Adventure, Sightseeing, Planning, Destination (screenshot 2325). Across entries 15 to 17, 5 of 9 runs gave names and 4 gave nothing usable.
+
 ### Open
 - Broad topics such as Travel are weak. Revisit with fine-tuning.
 - Build the suggestion screens (GRE-110).
