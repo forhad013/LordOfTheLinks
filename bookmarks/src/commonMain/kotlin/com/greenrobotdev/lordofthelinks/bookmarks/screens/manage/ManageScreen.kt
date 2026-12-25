@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.canAddChildUnder
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.CategoryPickerContent
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.CategoryPickerEvent
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.suggest.sheet.SuggestSheet
@@ -63,11 +62,12 @@ fun ManageScreen(onBack: () -> Unit) {
     val tagViewModel = remember { TagPickerViewModel(multiSelect = false) }
     val tagState by tagViewModel.models.collectAsState()
     var suggesting by rememberSaveable { mutableStateOf(false) }
+    // The card whose AI button was tapped; null suggests new main categories
+    var suggestInside by rememberSaveable { mutableStateOf<String?>(null) }
 
     if (suggesting) {
-        val selected = pickerState.selectedCategoryId
         SuggestSheet(
-            initialParentId = selected?.takeIf { canAddChildUnder(it, pickerState.allCategories) },
+            initialParentId = suggestInside,
             onAdded = { parentId ->
                 suggesting = false
                 // Open the parent, so what was added is on screen
@@ -90,7 +90,9 @@ fun ManageScreen(onBack: () -> Unit) {
                 },
                 actions = {
                     if (aiState == AiModelState.Ready) {
-                        TextButton(onClick = { suggesting = true }) { Text("Suggest with AI") }
+                        TextButton(onClick = { suggestInside = null; suggesting = true }) {
+                            Text("New categories with AI")
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -139,6 +141,10 @@ fun ManageScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     showUseThis = false,
                     editTags = true,
+                    onSuggest = if (aiState != AiModelState.Ready) null else { id ->
+                        suggestInside = id
+                        suggesting = true
+                    },
                 )
             } else {
                 TagPickerContent(

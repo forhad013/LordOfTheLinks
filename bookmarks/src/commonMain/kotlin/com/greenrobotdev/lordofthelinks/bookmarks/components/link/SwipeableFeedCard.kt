@@ -48,6 +48,7 @@ internal fun SwipeableFeedCard(
     onArchive: () -> Unit,
     onRequestDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    canArchive: Boolean = !link.isArchived,
     content: @Composable () -> Unit,
 ) {
     // Plain remember, not rememberSwipeToDismissBoxState: that one is saveable, and the list keeps saved
@@ -80,7 +81,7 @@ internal fun SwipeableFeedCard(
     SwipeToDismissBox(
         state = state,
         modifier = modifier.clip(RoundedCornerShape(24.dp)),
-        enableDismissFromStartToEnd = !link.isArchived,
+        enableDismissFromStartToEnd = canArchive,
         onDismiss = onDismiss,
         backgroundContent = {
             val archive = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd

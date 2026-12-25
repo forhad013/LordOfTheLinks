@@ -1,5 +1,7 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.components
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.selection.selectable
@@ -64,6 +66,8 @@ internal fun ManageCategoryCard(
     subcategories: Int = 0,
     expanded: Boolean = false,
     onToggle: () -> Unit = {},
+    /** Ask the AI for subcategories of this one; null hides the button. */
+    onSuggest: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(16.dp)
@@ -169,6 +173,7 @@ internal fun ManageCategoryCard(
                         ownTags.forEach { name -> RemovableTagChip(name, onRemove = { onRemoveTag(name) }) }
                     }
                 }
+                onSuggest?.let { SuggestButton(category.name, enabled, it) }
             }
         }
     }
@@ -181,6 +186,26 @@ private fun SubcategoryCount(count: Int) {
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.primary,
     )
+}
+
+/** Suggestions for inside the selected category. */
+@Composable
+private fun SuggestButton(name: String, enabled: Boolean, onClick: () -> Unit) {
+    val label = "Suggest subcategories for $name with AI"
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
+            .heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val color = MaterialTheme.colorScheme.onPrimaryContainer
+        AppIcon(Icons.Filled.AutoAwesome, contentDescription = null, color = color, modifier = Modifier.size(18.dp))
+        Text("Suggest subcategories", style = MaterialTheme.typography.labelLarge, color = color)
+    }
 }
 
 /** Opens or closes the subcategories; tapping the rest of the card still selects it. */

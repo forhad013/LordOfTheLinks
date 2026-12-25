@@ -1,5 +1,6 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.components
 
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.canAddChildUnder
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.CategoryPickerEvent
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.CategoryPickerState
 import com.greenrobotdev.lordofthelinks.bookmarks.components.picker.CreateRow
@@ -91,6 +92,7 @@ internal fun CategoryList(
     selectOnly: Boolean,
     modifier: Modifier = Modifier,
     editTags: Boolean = false,
+    onSuggest: ((categoryId: String) -> Unit)? = null,
 ) {
     val creatingTopLevel = edit.creatingTopLevel
     val creatingSubOf = edit.creatingSubOf
@@ -165,6 +167,9 @@ internal fun CategoryList(
                                     subcategories = state.allCategories.count { it.parentId == catId },
                                     expanded = catId in expanded,
                                     onToggle = { onEvent(CategoryPickerEvent.ToggleExpand(catId)) },
+                                    onSuggest = onSuggest
+                                        ?.takeIf { canAddChildUnder(catId, state.allCategories) }
+                                        ?.let { suggest -> { suggest(catId) } },
                                 )
                             }
                         } else {

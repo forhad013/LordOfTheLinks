@@ -14,6 +14,9 @@ sealed class LibraryNavRoutes : NavKey {
     // Manage categories and tags (rename/move/delete)
     data object Manage : LibraryNavRoutes()
 
+    // The Inbox, one suggested category per link
+    data object Review : LibraryNavRoutes()
+
     // Saved links of one smart list, category (with subcategories) or tag
     data class SavedList(val scope: SavedScope) : LibraryNavRoutes()
 
