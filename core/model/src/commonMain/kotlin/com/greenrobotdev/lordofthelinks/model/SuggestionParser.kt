@@ -28,3 +28,23 @@ fun parseSuggestions(answer: String, topic: String): List<String> {
         .filterNot { placeholder.matches(it) }
         .distinctBy { it.lowercase() }
 }
+
+/** The folder path a model's [answer] names, by full path or by its last part; null when none. */
+fun matchFolder(answer: String, folders: List<String>): String? {
+    val line = answer.lines().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: return null
+    val named = line.replace(listMarker, "").replace("**", "").trim(' ', '"', '.')
+    fun String.leaf() = substringAfterLast(" › ")
+    fun find(name: String) = folders.firstOrNull { it.equals(name, ignoreCase = true) }
+        ?: folders.firstOrNull { it.leaf().equals(name, ignoreCase = true) }
+    // The model may copy the "(what goes here)" hint along with the name
+    return find(named) ?: find(named.substringBefore(" ("))
+}
+
+/**
+ * [ask]s twice, with the folders in both orders, and keeps the answer only if it is the same. A small
+ * model often takes whatever is listed first; that guess doesn't survive the second round.
+ */
+suspend fun agreedPick(folders: List<String>, ask: suspend (List<String>) -> String?): String? {
+    val first = ask(folders) ?: return null
+    return first.takeIf { it == ask(folders.reversed()) }
+}

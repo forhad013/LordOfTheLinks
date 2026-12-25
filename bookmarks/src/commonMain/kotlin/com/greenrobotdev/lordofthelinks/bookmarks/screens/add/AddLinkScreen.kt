@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import com.greenrobotdev.lordofthelinks.bookmarks.components.field.CategoryField
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components.AiCategoryPick
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components.ChipRow
 import com.greenrobotdev.lordofthelinks.bookmarks.components.field.ChoiceChip
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components.LinkKeptLine
@@ -205,6 +206,7 @@ fun AddLinkView(
                 selectedPath = selectedCategory?.path(state.availableCategories),
                 onClick = onPickCategory,
             )
+            AiCategoryPick(state) { onEvent(AddLinkEvent.SetCategory(it)) }
             if (state.recentCategories.isNotEmpty()) {
                 ChipRow(state.recentCategories, key = { it.id }, label = "Recent") { category ->
                     val selected = category.id in state.selectedCategoryIds
