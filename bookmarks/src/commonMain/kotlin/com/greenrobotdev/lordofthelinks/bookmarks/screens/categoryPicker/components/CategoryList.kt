@@ -86,9 +86,9 @@ internal fun CategoryList(
     val creatingTopLevel = edit.creatingTopLevel
     val creatingSubOf = edit.creatingSubOf
     val renamingId = edit.renamingId
-    // Manage shows the whole tree, like the design; pickers keep expand/collapse
-    val expandedAll = if (editTags) state.categories.map { it.id }.toSet() else state.expandedIds
-    val rows = if (state.browsing) flattenTree(state.categories, expandedAll)
+    // Adding inside or deleting a category opens it, so what is affected is on screen
+    val expanded = state.expandedIds + listOfNotNull(creatingSubOf, state.deletingCategory?.id)
+    val rows = if (state.browsing) flattenTree(state.categories, expanded)
     else searchRows(state.categories, state.query)
     // Delete flow: which rows are in the danger zone
     val deletingIds: Set<String> = remember(state.deletingCategory, state.allCategories) {
@@ -144,6 +144,9 @@ internal fun CategoryList(
                                     },
                                     deleting = isDeleteTarget,
                                     enabled = !edit.isEditing,
+                                    subcategories = state.allCategories.count { it.parentId == catId },
+                                    expanded = catId in expanded,
+                                    onToggle = { onEvent(CategoryPickerEvent.ToggleExpand(catId)) },
                                 )
                             }
                         } else {

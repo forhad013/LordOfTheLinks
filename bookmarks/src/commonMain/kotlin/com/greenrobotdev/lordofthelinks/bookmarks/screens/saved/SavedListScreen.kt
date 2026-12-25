@@ -32,8 +32,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import com.greenrobotdev.lordofthelinks.bookmarks.components.category.CategoryNameSheet
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -118,7 +116,6 @@ fun SavedListScreen(
     val path = picked.takeWhile { id -> shown.any { it.id == id } }
     val listed = path.lastOrNull()?.let { SavedScope.InCategory(it) } ?: scope
     val links = state.visible(listed)
-    var addUnder by remember { mutableStateOf<String?>(null) }
 
     val snackbar = remember { SnackbarHostState() }
     val coroutines = rememberCoroutineScope()
@@ -151,24 +148,6 @@ fun SavedListScreen(
         )
     }
 
-    addUnder?.let { parentId ->
-        CategoryNameSheet(
-            title = "New subcategory",
-            categories = state.categories,
-            parentId = parentId,
-            onConfirm = {
-                viewModel.take(SavedListEvent.AddCategory(it, parentId))
-                addUnder = null
-            },
-            onDismiss = { addUnder = null },
-        )
-    }
-    LaunchedEffect(state.error) {
-        val error = state.error ?: return@LaunchedEffect
-        snackbar.showSnackbar(error)
-        viewModel.take(SavedListEvent.ClearError)
-    }
-
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppLazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -176,14 +155,14 @@ fun SavedListScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "header") {
-                ScopeHeader(scope, state, links.size, onBack) {
+                ScopeHeader(scope, state, links.size, onBack) { showAll ->
                     if (scope is SavedScope.InCategory) {
                         CategoryPillRows(
                             rootId = scope.categoryId,
                             picked = path,
                             state = state,
+                            showAll = showAll,
                             onPick = { picked = it },
-                            onAdd = { addUnder = it },
                         )
                     }
                 }
@@ -227,7 +206,7 @@ private fun ScopeHeader(
     state: SavedListState,
     count: Int,
     onBack: () -> Unit,
-    pills: @Composable () -> Unit,
+    pills: @Composable (showAll: Boolean) -> Unit,
 ) {
     val look = scope.look()
     val category =
@@ -235,6 +214,7 @@ private fun ScopeHeader(
     val parentPath =
         category?.parentId?.let { id -> state.categories.firstOrNull { it.id == id } }?.path(state.categories)
     val ownCount = category?.let { c -> state.links.count { state.linkCategoryIds[it.id] == c.id } }
+    var showAll by rememberSaveable(scope.key) { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -285,8 +265,9 @@ private fun ScopeHeader(
                     color = look.content.copy(alpha = 0.85f),
                 )
             }
+            category?.let { ShowAllToggle(it.id, state.categories, showAll) { showAll = !showAll } }
         }
-        pills()
+        pills(showAll)
     }
 }
 

@@ -118,9 +118,8 @@ internal fun CategoryCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 children.forEachIndexed { index, child ->
-                    val more = if (all.any { it.parentId == child.id }) " ›" else ""
                     CategoryPill(
-                        "${child.name} ${totalSaves(child, all)}$more",
+                        "${child.name} (${totalSaves(child, all)})",
                         badge,
                         badgeIcon,
                         index,
