@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.greenrobotdev.lordofthelinks.model.Category
 import com.greenrobotdev.lordofthelinks.model.repository.CategoryRepository
 import com.greenrobotdev.lordofthelinks.model.repository.LinkRepository
 import com.greenrobotdev.lordofthelinks.model.repository.TagRepository
@@ -51,6 +52,10 @@ fun SavedListPresenter(
                     ?.let { linkRepository.updateLink(it.copy(isArchived = true)).first() }
                 is SavedListEvent.Delete -> linkRepository.deleteLink(event.linkId).first()
                 is SavedListEvent.Restore -> linkRepository.updateLink(event.link).first()
+                is SavedListEvent.AddCategory -> categoryRepository
+                    .addCategory(Category(id = "", name = event.name, parentId = event.parentId)).first()
+                    .onFailure { state = state.copy(error = it.message ?: "Could not add the category") }
+                SavedListEvent.ClearError -> state = state.copy(error = null)
             }
         }
     }

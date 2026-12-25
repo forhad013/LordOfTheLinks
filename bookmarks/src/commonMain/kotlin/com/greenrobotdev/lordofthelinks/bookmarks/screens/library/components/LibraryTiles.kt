@@ -1,19 +1,14 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.library.components
 
-import com.greenrobotdev.lordofthelinks.design.foundation.icon.AppIcon
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.foundation.layout.size
 import com.greenrobotdev.lordofthelinks.bookmarks.motion.sharedScope
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.saved.SavedScope
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -55,61 +49,21 @@ internal fun TagTile(text: String, modifier: Modifier = Modifier, onClick: () ->
     )
 }
 
+/** A smart list, as a small chip that grows into the list's header. */
 @Composable
-internal fun SmartTile(
-    scope: SavedScope,
-    label: String,
-    countLabel: String,
-    container: Color,
-    content: Color,
-    modifier: Modifier = Modifier,
-    onOpen: (SavedScope) -> Unit,
-) {
-    Column(
-        modifier = modifier
-            .height(84.dp)
-            // Grows into the header of the list it opens
+internal fun SmartChip(scope: SavedScope, label: String, onOpen: (SavedScope) -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        modifier = Modifier
             .sharedScope(scope.key)
-            .clip(RoundedCornerShape(20.dp))
-            .background(container)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
             .clickable(onClickLabel = "Open $label") { onOpen(scope) }
-            .padding(14.dp),
-        verticalArrangement = Arrangement.SpaceBetween
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = content)
-        Text(countLabel, style = MaterialTheme.typography.bodySmall, color = content)
-    }
-}
-
-@Composable
-internal fun RemindersTile(count: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f))
-            .clickable(onClickLabel = "Open Reminders", onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        AppIcon(
-            Icons.Filled.Notifications,
-            contentDescription = null,
-            color = MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier.size(22.dp),
-        )
-        Text(
-            "Reminders",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            "$count",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.tertiary,
-        )
+        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
     }
 }

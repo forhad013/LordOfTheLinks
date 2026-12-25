@@ -69,15 +69,18 @@ class CategoryTreeTest {
     }
 
     @Test
-    fun depthLimitBlocksSixthLevel() {
+    fun depthLimitBlocksFourthLevel() {
         assertEquals(3, depthOf("kotlin", all))
-        assertTrue(canAddChildUnder("kotlin", all))   // depth 3 → child would be 4
+        assertFalse(canAddChildUnder("kotlin", all))  // depth 3 → child would be 4
+        assertTrue(canAddChildUnder("android", all))
         assertTrue(canAddChildUnder(null, all))
-        val deep = all + listOf(
-            Category(id = "d4", name = "D4", parentId = "kotlin"),
-            Category(id = "d5", name = "D5", parentId = "d4"),
-        )
-        assertFalse(canAddChildUnder("d5", deep))     // depth 5 → child would be 6
+    }
+
+    @Test
+    fun expandedCardTakesARowAndTheNextOneFillsTheGap() {
+        val ids = listOf("a", "b", "c", "d")
+        assertEquals(listOf(listOf("a", "b"), listOf("c", "d")), gridRows(ids, emptySet()))
+        assertEquals(listOf(listOf("a", "c"), listOf("b"), listOf("d")), gridRows(ids, setOf("b")))
     }
 
     @Test

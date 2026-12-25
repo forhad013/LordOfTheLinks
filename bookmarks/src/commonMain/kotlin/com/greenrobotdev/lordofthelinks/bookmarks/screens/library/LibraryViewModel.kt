@@ -17,7 +17,7 @@ class LibraryViewModel : MoleculeViewModel<LibraryEvent, LibraryState>(), KoinCo
 
     @Composable
     override fun models(events: Flow<LibraryEvent>): LibraryState =
-        LibraryPresenter(categoryRepository, tagRepository)
+        LibraryPresenter(events, categoryRepository, tagRepository)
 
     override fun initialValue(): LibraryState = LibraryState()
 }

@@ -17,4 +17,6 @@ data class LibraryState(
     val categoryTagNames: Map<String, Set<String>> = emptyMap()
 )
 
-sealed interface LibraryEvent
+sealed interface LibraryEvent {
+    data class AddCategory(val name: String) : LibraryEvent
+}
