@@ -145,6 +145,8 @@ fun SettingsScreen(
             }
         }
 
+        AiSection()
+
         SectionContentCard(title = "About") {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 // Tapping About opens the tour too

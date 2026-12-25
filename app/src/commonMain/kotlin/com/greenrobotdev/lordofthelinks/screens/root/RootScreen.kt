@@ -1,5 +1,8 @@
 package com.greenrobotdev.lordofthelinks.screens.root
 
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.addBasicCategoriesOnce
 import com.greenrobotdev.lordofthelinks.model.repository.CategoryRepository
@@ -116,10 +119,15 @@ fun RootScreen(
     val tourPreference = remember { WelcomeTourPreference() }
     var showTour by rememberSaveable { mutableStateOf(!tourPreference.seen && sharedContent == null) }
     if (showTour) {
-        WelcomeTourScreen(onDone = {
-            tourPreference.markSeen()
-            showTour = false
-        })
+        // No tab scaffold around the first launch, so keep clear of the system bars here
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box(Modifier.safeDrawingPadding()) {
+                WelcomeTourScreen(onDone = {
+                    tourPreference.markSeen()
+                    showTour = false
+                })
+            }
+        }
         return
     }
 
