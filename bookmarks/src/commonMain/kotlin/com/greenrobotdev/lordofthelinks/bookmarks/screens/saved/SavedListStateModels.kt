@@ -60,7 +60,7 @@ fun SavedScope.title(categories: List<Category>): String = when (this) {
     SavedScope.Unopened -> "Unopened"
     SavedScope.Favorites -> "Favorites"
     SavedScope.Archived -> "Archived"
-    SavedScope.Uncategorized -> "Uncategorized"
+    SavedScope.Uncategorized -> "Inbox"
     SavedScope.Reminders -> "Reminders"
     is SavedScope.InCategory -> categories.firstOrNull { it.id == categoryId }?.name ?: "Category"
     is SavedScope.WithTag -> "#$tagName"
@@ -84,6 +84,7 @@ data class SavedListState(
     /** linkId → categoryId */
     val linkCategoryIds: Map<String, String> = emptyMap(),
     val categoryTagNames: Map<String, Set<String>> = emptyMap(),
+    val error: String? = null,
 ) {
     fun visible(scope: SavedScope): List<Link> =
         savedInScope(scope, links, categories, linkCategoryIds, categoryTagNames)
@@ -97,4 +98,7 @@ sealed interface SavedListEvent {
     data class Delete(val linkId: String) : SavedListEvent
     /** Undo: write the link back as it was before the last action. */
     data class Restore(val link: Link) : SavedListEvent
+
+    data class AddCategory(val name: String, val parentId: String) : SavedListEvent
+    data object ClearError : SavedListEvent
 }

@@ -8,11 +8,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.greenrobotdev.lordofthelinks.model.repository.CategoryRepository
 import com.greenrobotdev.lordofthelinks.model.repository.TagRepository
+import com.greenrobotdev.lordofthelinks.model.Category
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 /** Library tab presenter: smart list counts, categories and tags, all live. */
 @Composable
-fun LibraryPresenter(categoryRepository: CategoryRepository, tagRepository: TagRepository): LibraryState {
+fun LibraryPresenter(
+    events: Flow<LibraryEvent>,
+    categoryRepository: CategoryRepository,
+    tagRepository: TagRepository,
+): LibraryState {
     var state by remember { mutableStateOf(LibraryState()) }
 
     // shortcut: direct DAO count flows would avoid the Flow-of-Result wrapper; fine at this size
@@ -40,6 +46,16 @@ fun LibraryPresenter(categoryRepository: CategoryRepository, tagRepository: TagR
     LaunchedEffect(Unit) {
         tagRepository.getCategoryTagNames().collect { result ->
             result.onSuccess { state = state.copy(categoryTagNames = it) }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        events.collect { event ->
+            when (event) {
+                // The categories flow above shows the new card
+                is LibraryEvent.AddCategory ->
+                    categoryRepository.addCategory(Category(id = "", name = event.name, parentId = null)).first()
+            }
         }
     }
 

@@ -100,15 +100,13 @@ class CategoryPickerPresenterTest {
 
     @Test
     fun cannotGoDeeperThanTheLimit() = runTest {
-        // naps is level 3; add levels 4 and 5, then a 6th must fail
+        // naps is level 3, so a 4th level must fail
         val picker = open(initialSelection = "naps")
-        picker.send(CategoryPickerEvent.AddSub, CategoryPickerEvent.DialogName("L4"))
-        picker.send(CategoryPickerEvent.AddSub, CategoryPickerEvent.DialogName("L5"))
 
-        picker.send(CategoryPickerEvent.AddSub, CategoryPickerEvent.DialogName("L6"))
+        picker.send(CategoryPickerEvent.AddSub, CategoryPickerEvent.DialogName("L4"))
 
         assertEquals("Categories can be up to $MAX_CATEGORY_DEPTH levels deep", picker.state.error)
-        assertEquals(6, repo.categories.value.size)
+        assertEquals(4, repo.categories.value.size)
     }
 
     @Test

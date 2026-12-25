@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -33,6 +32,9 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import com.greenrobotdev.lordofthelinks.bookmarks.components.category.CategoryNameSheet
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,7 +62,6 @@ import com.greenrobotdev.lordofthelinks.bookmarks.components.link.FeedSectionHea
 import com.greenrobotdev.lordofthelinks.bookmarks.components.link.SwipeableFeedCard
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.feed.feedSection
 import com.greenrobotdev.lordofthelinks.design.components.layout.AppLazyColumn
-import com.greenrobotdev.lordofthelinks.design.components.layout.AppLazyRow
 import com.greenrobotdev.lordofthelinks.design.foundation.icon.AppIcon
 import com.greenrobotdev.lordofthelinks.design.theme.LordsExtraColors
 import kotlinx.coroutines.launch
@@ -106,13 +107,18 @@ fun SavedScope.look(): ScopeLook = when (this) {
 fun SavedListScreen(
     scope: SavedScope,
     onBack: () -> Unit,
-    onOpenScope: (SavedScope) -> Unit,
     onOpenDetails: (String) -> Unit,
 ) {
     val viewModel: SavedListViewModel = viewModel(key = "saved-${scope.key}") { SavedListViewModel() }
     val state by viewModel.models.collectAsState()
     val uriHandler = LocalUriHandler.current
-    val links = state.visible(scope)
+    // The chosen subcategory pills, dropped as soon as one of them no longer exists
+    var picked by rememberSaveable(scope.key) { mutableStateOf(listOf<String>()) }
+    val shown = state.categories
+    val path = picked.takeWhile { id -> shown.any { it.id == id } }
+    val listed = path.lastOrNull()?.let { SavedScope.InCategory(it) } ?: scope
+    val links = state.visible(listed)
+    var addUnder by remember { mutableStateOf<String?>(null) }
 
     val snackbar = remember { SnackbarHostState() }
     val coroutines = rememberCoroutineScope()
@@ -145,16 +151,46 @@ fun SavedListScreen(
         )
     }
 
+    addUnder?.let { parentId ->
+        CategoryNameSheet(
+            title = "New subcategory",
+            categories = state.categories,
+            parentId = parentId,
+            onConfirm = {
+                viewModel.take(SavedListEvent.AddCategory(it, parentId))
+                addUnder = null
+            },
+            onDismiss = { addUnder = null },
+        )
+    }
+    LaunchedEffect(state.error) {
+        val error = state.error ?: return@LaunchedEffect
+        snackbar.showSnackbar(error)
+        viewModel.take(SavedListEvent.ClearError)
+    }
+
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(key = "header") { ScopeHeader(scope, state, links.size, onBack, onOpenScope) }
+            item(key = "header") {
+                ScopeHeader(scope, state, links.size, onBack) {
+                    if (scope is SavedScope.InCategory) {
+                        CategoryPillRows(
+                            rootId = scope.categoryId,
+                            picked = path,
+                            state = state,
+                            onPick = { picked = it },
+                            onAdd = { addUnder = it },
+                        )
+                    }
+                }
+            }
 
             if (!state.isLoading && links.isEmpty()) {
-                item(key = "empty") { EmptyScope(scope) }
+                item(key = "empty") { EmptyScope(listed) }
             }
             // Sorted newest first, so each date section is one consecutive run
             links.groupBy { feedSection(it.createdAt) }.forEach { (section, sectionLinks) ->
@@ -191,12 +227,11 @@ private fun ScopeHeader(
     state: SavedListState,
     count: Int,
     onBack: () -> Unit,
-    onOpenScope: (SavedScope) -> Unit,
+    pills: @Composable () -> Unit,
 ) {
     val look = scope.look()
     val category =
         (scope as? SavedScope.InCategory)?.let { s -> state.categories.firstOrNull { it.id == s.categoryId } }
-    val children = category?.let { c -> state.categories.filter { it.parentId == c.id } }.orEmpty()
     val parentPath =
         category?.parentId?.let { id -> state.categories.firstOrNull { it.id == id } }?.path(state.categories)
     val ownCount = category?.let { c -> state.links.count { state.linkCategoryIds[it.id] == c.id } }
@@ -211,84 +246,47 @@ private fun ScopeHeader(
             .padding(start = 8.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Box(
-            modifier = Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = "Back", onClick = onBack),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppIcon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", color = look.content)
-        }
-        Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            parentPath?.let {
-                Text(
-                    "$it ›",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = look.content.copy(alpha = 0.8f),
-                )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                modifier = Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = "Back", onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) {
+                AppIcon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", color = look.content)
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AppIcon(look.icon, contentDescription = null, color = look.content, modifier = Modifier.size(28.dp))
+            AppIcon(look.icon, contentDescription = null, color = look.content, modifier = Modifier.size(28.dp))
+            Column(Modifier.weight(1f)) {
+                parentPath?.let {
+                    Text(
+                        "$it ›",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = look.content.copy(alpha = 0.8f),
+                    )
+                }
                 Text(
                     scope.title(state.categories),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
                     color = look.content,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { heading() },
                 )
-            }
-            Text(
-                buildString {
-                    append(if (count == 1) "1 save" else "$count saves")
-                    // The category tree counts only a category's own links; say where the rest come from
-                    if (ownCount != null && count > ownCount) append(" · ${count - ownCount} in subcategories")
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = look.content.copy(alpha = 0.85f),
-            )
-        }
-        if (children.isNotEmpty()) {
-            AppLazyRow(
-                modifier = Modifier.padding(top = 12.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(children, key = { it.id }) { child ->
-                    SubcategoryChip(child, state, look) { onOpenScope(SavedScope.InCategory(child.id)) }
-                }
+                Text(
+                    buildString {
+                        append(if (count == 1) "1 save" else "$count saves")
+                        // Say where the saves come from, unless a subcategory pill is filtering the list
+                        val unfiltered = count == state.visible(scope).size
+                        if (ownCount != null && unfiltered && count > ownCount) {
+                            append(" · ${count - ownCount} in subcategories")
+                        }
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = look.content.copy(alpha = 0.85f),
+                )
             }
         }
-    }
-}
-
-/** A subcategory to drill into, with how many saves it holds (its own subcategories included). */
-@Composable
-private fun SubcategoryChip(category: Category, state: SavedListState, look: ScopeLook, onClick: () -> Unit) {
-    val count = state.visible(SavedScope.InCategory(category.id)).size
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClickLabel = "Open ${category.name}", onClick = onClick)
-            .heightIn(min = 44.dp)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        AppIcon(
-            Icons.Filled.FolderOpen,
-            contentDescription = null,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            category.name,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text("$count", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        pills()
     }
 }
 

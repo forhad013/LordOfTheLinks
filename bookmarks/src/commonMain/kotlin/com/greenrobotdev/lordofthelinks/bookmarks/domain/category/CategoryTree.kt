@@ -68,7 +68,7 @@ fun depthOf(categoryId: String?, categories: List<Category>): Int {
     return depth
 }
 
-const val MAX_CATEGORY_DEPTH = 5
+const val MAX_CATEGORY_DEPTH = 3
 
 /** A child may be added under categoryId only while the subtree stays within the depth limit. */
 fun canAddChildUnder(categoryId: String?, categories: List<Category>): Boolean =
@@ -96,3 +96,24 @@ fun categoryTagsWithInherited(
     categories: List<Category>,
     categoryTagNames: Map<String, Set<String>>,
 ): Set<String> = (ancestorsOf(categoryId, categories) + categoryId).flatMap { categoryTagNames[it].orEmpty() }.toSet()
+
+/**
+ * Rows of the two-column category grid. An expanded card takes a whole row, and the next closed
+ * card fills the gap it would leave.
+ */
+fun gridRows(ids: List<String>, expanded: Set<String>): List<List<String>> {
+    val rows = mutableListOf<MutableList<String>>()
+    var half: MutableList<String>? = null
+    ids.forEach { id ->
+        val open = half
+        when {
+            id in expanded -> rows.add(mutableListOf(id))
+            open != null -> {
+                open.add(id)
+                half = null
+            }
+            else -> half = mutableListOf(id).also { rows.add(it) }
+        }
+    }
+    return rows
+}

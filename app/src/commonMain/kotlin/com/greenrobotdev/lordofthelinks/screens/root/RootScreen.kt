@@ -1,6 +1,9 @@
 package com.greenrobotdev.lordofthelinks.screens.root
 
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.addBasicCategoriesOnce
+import com.greenrobotdev.lordofthelinks.model.repository.CategoryRepository
+import org.koin.compose.koinInject
 import com.greenrobotdev.lordofthelinks.utils.preferences.WelcomeTourPreference
 import com.greenrobotdev.lordofthelinks.screens.welcome.WelcomeTourScreen
 import androidx.navigationevent.NavigationEventInfo
@@ -144,6 +147,9 @@ fun RootScreen(
     )
 
     // Share sheet: open Add link on the Feed tab
+    val categoryRepository = koinInject<CategoryRepository>()
+    LaunchedEffect(Unit) { addBasicCategoriesOnce(categoryRepository) }
+
     LaunchedEffect(sharedContent) {
         if (sharedContent?.url != null) {
             rootNavigator.switchTab(RootScreens.FeedTab)
@@ -281,7 +287,6 @@ fun RootScreen(
                     )
                     RootScreens.LibraryTab -> LibraryTabNavigation(
                         tabNavigator = libraryTabNavigator,
-                        onOpenReminders = { rootNavigator.switchTab(RootScreens.RemindersTab) }
                     )
                     RootScreens.RemindersTab -> RemindersScreen(
                         // Same route as a tapped reminder notification: Link Detail on the Feed tab

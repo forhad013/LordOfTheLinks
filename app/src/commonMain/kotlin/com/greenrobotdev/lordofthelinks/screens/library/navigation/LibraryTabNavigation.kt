@@ -32,8 +32,6 @@ import com.greenrobotdev.lordofthelinks.screens.root.DetailPanePlaceholder
 @Composable
 fun LibraryTabNavigation(
     tabNavigator: TabNavigator,
-    /** The Library tab's Reminders tile opens the dedicated Reminders tab. */
-    onOpenReminders: () -> Unit = {},
 ) {
     val tabNavState = tabNavigator.state
 
@@ -65,7 +63,7 @@ fun LibraryTabNavigation(
                     else -> emptyMap()
                 }
                 NavEntry(route, metadata = paneMetadata) {
-                    LibraryTabEntry(route, tabNavigator, onOpenReminders)
+                    LibraryTabEntry(route, tabNavigator)
                 }
             },
             onBack = { tabNavigator.goBack() },
@@ -79,7 +77,7 @@ fun LibraryTabNavigation(
                     backStack = tabNavState.backStack,
                     entryProvider = { route ->
                         NavEntry(route) {
-                            LibraryTabEntry(route, tabNavigator, onOpenReminders)
+                            LibraryTabEntry(route, tabNavigator)
                         }
                     },
                     sharedTransitionScope = this@SharedTransitionLayout,
@@ -92,19 +90,17 @@ fun LibraryTabNavigation(
 }
 
 @Composable
-private fun LibraryTabEntry(route: NavKey, tabNavigator: TabNavigator, onOpenReminders: () -> Unit) {
+private fun LibraryTabEntry(route: NavKey, tabNavigator: TabNavigator) {
     when (route) {
         // Library tab base (design: library_categories_amp_tags)
         is LibraryNavRoutes.LibraryBase -> LibraryScreen(
             onManage = { tabNavigator.navigate(LibraryNavRoutes.Manage) },
             onOpenScope = { tabNavigator.navigate(LibraryNavRoutes.SavedList(it)) },
-            onOpenReminders = onOpenReminders,
         )
 
         is LibraryNavRoutes.SavedList -> SavedListScreen(
             scope = route.scope,
             onBack = { tabNavigator.goBack() },
-            onOpenScope = { tabNavigator.navigate(LibraryNavRoutes.SavedList(it)) },
             onOpenDetails = { tabNavigator.navigate(LibraryNavRoutes.LinkDetail(it)) },
         )
 
