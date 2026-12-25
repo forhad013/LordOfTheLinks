@@ -60,10 +60,15 @@ class SuggestionParserTest {
     }
 
     @Test
-    fun dropsAPickThatOnlyFollowsTheListOrder() = runTest {
-        val folders = listOf("Bills", "Work")
+    fun picksDownToTheDeepestFittingCategory() = runTest {
+        val categories = listOf(
+            Category("1", "Work"),
+            Category("2", "Android", parentId = "1"),
+            Category("3", "Fun"),
+        )
 
-        assertEquals(null, agreedPick(folders) { it.first() })
-        assertEquals("Work", agreedPick(folders) { matchFolder("Work (programming)", it) })
+        assertEquals("2", pickDeepest(categories) { it.first { path -> "Fun" !in path } }?.id)
+        assertEquals("1", pickDeepest(categories) { folders -> folders.firstOrNull { it == "Work" } }?.id)
+        assertEquals(null, pickDeepest(categories) { null })
     }
 }

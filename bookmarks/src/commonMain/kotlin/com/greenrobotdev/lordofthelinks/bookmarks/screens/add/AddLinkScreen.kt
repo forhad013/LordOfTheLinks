@@ -206,7 +206,7 @@ fun AddLinkView(
                 selectedPath = selectedCategory?.path(state.availableCategories),
                 onClick = onPickCategory,
             )
-            AiCategoryPick(state) { onEvent(AddLinkEvent.SetCategory(it)) }
+            AiCategoryPick(state, onEvent)
             if (state.recentCategories.isNotEmpty()) {
                 ChipRow(state.recentCategories, key = { it.id }, label = "Recent") { category ->
                     val selected = category.id in state.selectedCategoryIds

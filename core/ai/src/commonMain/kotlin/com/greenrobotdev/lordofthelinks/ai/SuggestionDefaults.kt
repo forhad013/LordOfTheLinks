@@ -28,11 +28,25 @@ object SuggestionDefaults {
     )
 
     /** The category pick's prompt, shared with AI Lab so what is tested is what the app sends. */
-    fun pickPrompt(link: String, folders: List<String>): String {
-        val list = folders.joinToString("\n") { folder ->
-            val hint = FOLDER_HINTS[folder.substringBefore(" › ")]
-            if (hint == null) "- $folder" else "- $folder ($hint)"
-        }
-        return PICK_PROMPT.replace("{folders}", list).replace("{link}", link)
+    fun pickPrompt(link: String, folders: List<String>): String =
+        PICK_PROMPT.replace("{folders}", folderList(folders)).replace("{link}", link)
+
+    fun folderList(folders: List<String>): String = folders.joinToString("\n") { folder ->
+        val hint = FOLDER_HINTS[folder.substringBefore(" › ")]
+        if (hint == null) "- $folder" else "- $folder ($hint)"
     }
+
+    // Asking about one folder at a time is what works: from a list, the model just takes the first
+    const val FITS_SYSTEM = "Answer yes or no."
+    const val SUBFOLDER_SYSTEM = "You name the subject of a link in 1 or 2 words. No other words."
+
+    fun fitsPrompt(link: String, folder: String): String {
+        val about = FOLDER_HINTS[folder] ?: folder.substringAfterLast(" › ")
+        // A subfolder is narrower: "about" says no to a Room article under Android, "related to" says yes
+        val relation = if (" › " in folder) "related to" else "about"
+        return "Link: $link\nIs this link $relation $about?"
+    }
+
+    // Naming the parent folder here makes the model answer with the parent's own name
+    fun subfolderPrompt(link: String): String = "Link: $link\nSubject:"
 }

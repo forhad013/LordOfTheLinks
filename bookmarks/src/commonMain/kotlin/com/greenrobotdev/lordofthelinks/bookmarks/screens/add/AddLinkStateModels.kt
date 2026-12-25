@@ -65,6 +65,8 @@ sealed interface AddLinkEvent {
     data class ToggleTag(val tagId: String) : AddLinkEvent
     data class ToggleCategory(val categoryId: String) : AddLinkEvent
     data class SetCategory(val categoryId: String?) : AddLinkEvent
+    /** Create [name] inside [parentId] and file the link there. */
+    data class AddSubcategory(val parentId: String, val name: String) : AddLinkEvent
     data class SetTags(val tagIds: Set<String>) : AddLinkEvent
     /** Tag input: select the tag with this name, creating it if needed. */
     data class AddTagByName(val name: String) : AddLinkEvent

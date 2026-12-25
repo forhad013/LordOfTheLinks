@@ -1,5 +1,6 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.add
 
+import com.greenrobotdev.lordofthelinks.model.Category
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.provider.LinkMetadataProvider
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.WebLinkHandler
 import com.greenrobotdev.lordofthelinks.design.debug.DebugLog
@@ -270,6 +271,13 @@ fun AddLinkPresenter(
                     state = state.copy(selectedCategoryIds = newSelectedCategories)
                 }
                 is AddLinkEvent.SetTags -> state = state.copy(selectedTags = event.tagIds)
+                is AddLinkEvent.AddSubcategory -> {
+                    val category = Category(id = "", name = event.name, parentId = event.parentId)
+                    categoryRepository.addCategory(category).first().fold(
+                        onSuccess = { state = state.copy(selectedCategoryIds = setOf(it.id)) },
+                        onFailure = { state = state.copy(error = it.message ?: "Could not create category") },
+                    )
+                }
                 is AddLinkEvent.AddTagByName -> {
                     val name = event.name.trim().removePrefix("#").trim()
                     if (name.isNotEmpty()) {
