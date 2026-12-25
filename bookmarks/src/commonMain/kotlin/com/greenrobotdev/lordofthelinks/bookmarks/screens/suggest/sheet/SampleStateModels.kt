@@ -12,6 +12,8 @@ data class SampleState(
     val samples: Int = 0,
     /** Ticked names; they stay when another sample is asked for. */
     val picked: List<String> = emptyList(),
+    /** What was ticked when the latest sample arrived: shown on its own, above it. */
+    val kept: List<String> = emptyList(),
     val error: String? = null,
     val done: Boolean = false,
 ) {
