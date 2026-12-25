@@ -1,6 +1,7 @@
 package com.greenrobotdev.lordofthelinks.model
 
 import kotlin.test.Test
+import kotlinx.coroutines.test.runTest
 import kotlin.test.assertEquals
 
 class SuggestionParserTest {
@@ -47,5 +48,22 @@ class SuggestionParserTest {
     @Test
     fun keepsTopicWordsWhenTheTopicIsASentence() {
         assertEquals(listOf("Books to read"), parseSuggestions("1. Books to read", "books I want to read"))
+    }
+
+    @Test
+    fun matchesAPickedFolderByPathOrLastPart() {
+        val folders = listOf("Books & Media", "Books & Media › Fiction", "Fun")
+
+        assertEquals("Books & Media › Fiction", matchFolder("**Fiction**.", folders))
+        assertEquals("Fun", matchFolder("\n- fun\nbecause it is social", folders))
+        assertEquals(null, matchFolder("NONE", folders))
+    }
+
+    @Test
+    fun dropsAPickThatOnlyFollowsTheListOrder() = runTest {
+        val folders = listOf("Bills", "Work")
+
+        assertEquals(null, agreedPick(folders) { it.first() })
+        assertEquals("Work", agreedPick(folders) { matchFolder("Work (programming)", it) })
     }
 }

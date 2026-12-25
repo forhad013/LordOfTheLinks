@@ -8,4 +8,22 @@ object SuggestionDefaults {
     const val TEMPERATURE = 0.4
     const val TOP_K = 40
     const val TOP_P = 0.95
+
+    const val PICK_SYSTEM = "You file saved links into folders. Reply with one folder from the list, " +
+        "exactly as written, or NONE. No other words."
+    const val PICK_PROMPT = "Folders:\n{folders}\n\nLink: {link}\nFolder:"
+    const val PICK_TEMPERATURE = 0.1
+
+    /** What the basic categories hold; a name alone tells the small model too little. */
+    val FOLDER_HINTS = mapOf(
+        "Work & Study" to "programming, technology, tutorials, courses, career",
+        "Bills & Documents" to "invoices, receipts, contracts, official papers",
+        "Shopping" to "products, prices, deals",
+        "Books & Media" to "books, films, music, videos",
+        "Travel & Places" to "trips, hotels, maps",
+        "Home & Food" to "recipes, cooking, furniture, repairs",
+        "Health & Fitness" to "exercise, diet, medicine, sleep",
+        "Fun" to "jokes, games, memes",
+        "Personal" to "family, journal, private notes",
+    )
 }
