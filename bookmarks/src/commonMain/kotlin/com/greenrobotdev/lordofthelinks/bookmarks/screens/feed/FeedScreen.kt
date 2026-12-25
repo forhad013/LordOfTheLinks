@@ -117,8 +117,13 @@ fun FeedScreen(
         )
     }
 
-    val firstLaunch = !state.isLoading && state.links.isEmpty()
-    if (firstLaunch) {
+    // Nothing until the links arrive, or an empty list reads as "no matches" for a moment
+    if (state.isLoading) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        return
+    }
+
+    if (state.links.isEmpty()) {
         FirstLaunchEmptyState(
             onAddLink = onAddLink,
             modifier = Modifier.background(MaterialTheme.colorScheme.background)
