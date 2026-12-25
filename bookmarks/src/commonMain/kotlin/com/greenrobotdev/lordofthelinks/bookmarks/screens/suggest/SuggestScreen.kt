@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -71,9 +72,7 @@ fun SuggestScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text(if (reviewing) "Suggestions" else "Your interests", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(
-                        onClick = { if (reviewing) viewModel.take(SuggestEvent.BackToInterests) else onBack() }
-                    ) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -88,13 +87,9 @@ fun SuggestScreen(onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 contentPadding = PaddingValues(vertical = 4.dp), // room for the card shadows
             ) {
-                val groups = state.groups
-                if (groups == null) {
-                    item { Interests(state, viewModel::take) }
-                } else {
-                    groups.forEach { group ->
-                        item(key = group.topic) { GroupCard(group, viewModel::take) }
-                    }
+                item { Interests(state, viewModel::take) }
+                state.groups.orEmpty().forEach { group ->
+                    item(key = group.topic) { GroupCard(group, viewModel::take) }
                 }
             }
             state.error?.let {
@@ -177,7 +172,7 @@ private fun Interests(state: SuggestState, onEvent: (SuggestEvent) -> Unit) {
 private fun GroupCard(group: SuggestGroup, onEvent: (SuggestEvent) -> Unit) {
     SectionContentCard {
         Column {
-            CheckRow(group.topic, group.checked, bold = true) { onEvent(SuggestEvent.ToggleGroup(group.topic)) }
+            GroupTitle(group, onEvent)
             when {
                 group.loading -> Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -198,10 +193,42 @@ private fun GroupCard(group: SuggestGroup, onEvent: (SuggestEvent) -> Unit) {
                 }
             }
             if (!group.loading) {
-                TextButton(onClick = { onEvent(SuggestEvent.Retry(group.topic)) }) { Text("Try again") }
+                TextButton(onClick = { onEvent(SuggestEvent.Regenerate(group.topic)) }) { Text("Try again") }
             }
         }
     }
+}
+
+/** The topic with its tick; the pencil turns it into a field, to ask about something narrower. */
+@Composable
+private fun GroupTitle(group: SuggestGroup, onEvent: (SuggestEvent) -> Unit) {
+    var editing by rememberSaveable { mutableStateOf(false) }
+    var draft by rememberSaveable { mutableStateOf(group.topic) }
+    if (!editing) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CheckRow(group.topic, group.checked, Modifier.weight(1f), bold = true) {
+                onEvent(SuggestEvent.ToggleGroup(group.topic))
+            }
+            if (!group.loading) {
+                IconButton(onClick = { editing = true }) {
+                    Icon(Icons.Filled.Edit, contentDescription = "Edit ${group.topic}")
+                }
+            }
+        }
+        return
+    }
+    val suggest = {
+        editing = false
+        onEvent(SuggestEvent.Regenerate(group.topic, draft))
+    }
+    AppTextFieldEnhanced(
+        value = draft,
+        onValueChange = { draft = it.take(MAX_INTEREST_LENGTH) },
+        label = "Topic",
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { suggest() }),
+    )
+    TextButton(onClick = suggest, enabled = draft.isNotBlank()) { Text("Suggest again") }
 }
 
 @Composable

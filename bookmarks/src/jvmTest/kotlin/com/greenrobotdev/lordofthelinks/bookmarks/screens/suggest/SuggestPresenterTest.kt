@@ -45,6 +45,42 @@ class SuggestPresenterTest {
     }
 
     @Test
+    fun editedTitleIsAskedAboutAndAdded() = runTest {
+        val asked = mutableListOf<String>()
+        val recording = object : CategorySuggester {
+            override suspend fun suggest(topic: String) = Result.success(listOf("Bands")).also { asked += topic }
+        }
+        val run = present { SuggestPresenter(it, recording, FakeCategoryRepository()) }
+
+        run.send(
+            SuggestEvent.ToggleInterest("Music"),
+            SuggestEvent.ToggleInterest("Tech"),
+            SuggestEvent.Suggest,
+            SuggestEvent.Regenerate("Music", " Rock music "),
+            SuggestEvent.Regenerate("Rock music", "tech"), // another group's title: kept as it was
+        )
+
+        assertEquals(listOf("Music", "Tech", "Rock music", "Rock music"), asked)
+        assertEquals(listOf("Rock music", "Tech"), run.state.selected)
+        assertEquals("Rock music", run.state.additions.first().name)
+    }
+
+    @Test
+    fun chipsAddAndRemoveGroupsWhileReviewing() = runTest {
+        val run = present { SuggestPresenter(it, suggester, FakeCategoryRepository()) }
+
+        run.send(SuggestEvent.ToggleInterest("Tech"), SuggestEvent.Suggest, SuggestEvent.ToggleInterest("Music"))
+        assertEquals(listOf("Tech", "Music"), run.state.groups?.map { it.topic })
+        assertEquals(3, run.state.groups?.last()?.names?.size)
+
+        run.send(SuggestEvent.ToggleInterest("Tech"))
+        assertEquals(listOf("Music"), run.state.groups?.map { it.topic })
+
+        run.send(SuggestEvent.ToggleInterest("Music"))
+        assertEquals(null, run.state.groups)
+    }
+
+    @Test
     fun untickedGroupAddsNothing() = runTest {
         val repository = FakeCategoryRepository()
         val run = present { SuggestPresenter(it, suggester, repository) }
