@@ -156,6 +156,14 @@ internal fun CategoryActionBar(
         else -> AppActionBar {
             // Without the confirm pill (e.g. Manage's embedded tab), spread actions evenly
             val spread = if (showUseThis) Modifier else Modifier.weight(1f)
+            // Manage: the bar is only there for the selection, so this puts both away
+            if (onTags != null) AppBarAction(
+                Icons.Filled.Close,
+                "Close",
+                { onEvent(CategoryPickerEvent.Select(null)) },
+                enabled = selected != null,
+                modifier = spread
+            )
             AppBarAction(
                 Icons.Filled.CreateNewFolder, "Add sub",
                 { onEvent(CategoryPickerEvent.AddSub) },

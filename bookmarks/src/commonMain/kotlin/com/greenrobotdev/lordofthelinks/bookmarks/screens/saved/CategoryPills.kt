@@ -1,5 +1,8 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.saved
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -65,6 +68,7 @@ internal fun CategoryPillRows(
     picked: List<String>,
     state: SavedListState,
     showAll: Boolean,
+    onOverflow: (Boolean) -> Unit,
     onPick: (List<String>) -> Unit,
 ) {
     val all = state.categories
@@ -97,7 +101,7 @@ internal fun CategoryPillRows(
         }
     }
     val chosen = children.indexOfFirst { it.id == second } + 1
-    PillLine(pills, chosen, showAll, Modifier.padding(top = 12.dp, start = 12.dp))
+    PillLine(pills, chosen, showAll, onOverflow, Modifier.padding(top = 12.dp, start = 12.dp))
 }
 
 private class PillItem(val key: String, val content: @Composable () -> Unit)
@@ -161,14 +165,9 @@ private fun ParentPill(
     }
 }
 
-/** More pills than this and the header offers to open the line up. */
-private const val ONE_LINE_PILLS = 3
-
-/** The arrow at the end of the title that lays all the pills out, when one line can't show them. */
+/** The arrow at the end of the title: all the pills laid out, or back to one line. */
 @Composable
-internal fun ShowAllToggle(rootId: String, categories: List<Category>, showAll: Boolean, onToggle: () -> Unit) {
-    // "All" is a pill too
-    if (categories.count { it.parentId == rootId } + 1 <= ONE_LINE_PILLS) return
+internal fun ShowAllToggle(showAll: Boolean, onToggle: () -> Unit) {
     val label = if (showAll) "Show one line" else "Show all"
     Box(
         Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onToggle),
@@ -184,9 +183,18 @@ internal fun ShowAllToggle(rootId: String, categories: List<Category>, showAll: 
 
 /** One line of pills that scrolls sideways, or all of them when [showAll]. */
 @Composable
-private fun PillLine(pills: List<PillItem>, chosen: Int, showAll: Boolean, modifier: Modifier = Modifier) {
+private fun PillLine(
+    pills: List<PillItem>,
+    chosen: Int,
+    showAll: Boolean,
+    onOverflow: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     // Open where the chosen pill is visible
     val state = rememberLazyListState(chosen)
+    // Measured, not counted: long names or an opened group can fill the line with only a few pills
+    val overflows by remember { derivedStateOf { state.canScrollForward || state.canScrollBackward } }
+    if (!showAll) LaunchedEffect(overflows) { onOverflow(overflows) }
     if (showAll) {
         AllPills(pills, modifier.fillMaxWidth())
     } else {

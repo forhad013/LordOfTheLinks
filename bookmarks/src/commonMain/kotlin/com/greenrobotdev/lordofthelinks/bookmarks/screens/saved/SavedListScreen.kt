@@ -1,5 +1,7 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.saved
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,6 +108,7 @@ fun SavedListScreen(
     scope: SavedScope,
     onBack: () -> Unit,
     onOpenDetails: (String) -> Unit,
+    onReview: () -> Unit = {},
 ) {
     val viewModel: SavedListViewModel = viewModel(key = "saved-${scope.key}") { SavedListViewModel() }
     val state by viewModel.models.collectAsState()
@@ -155,16 +158,27 @@ fun SavedListScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "header") {
-                ScopeHeader(scope, state, links.size, onBack) { showAll ->
+                ScopeHeader(scope, state, links.size, onBack) { showAll, onOverflow ->
                     if (scope is SavedScope.InCategory) {
                         CategoryPillRows(
                             rootId = scope.categoryId,
                             picked = path,
                             state = state,
                             showAll = showAll,
+                            onOverflow = onOverflow,
                             onPick = { picked = it },
                         )
                     }
+                }
+            }
+
+            if (scope == SavedScope.Uncategorized && links.isNotEmpty()) {
+                item(key = "review") {
+                    Button(
+                        onClick = onReview,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 52.dp),
+                        shape = RoundedCornerShape(16.dp),
+                    ) { Text("Review ${links.size}") }
                 }
             }
 
@@ -206,7 +220,7 @@ private fun ScopeHeader(
     state: SavedListState,
     count: Int,
     onBack: () -> Unit,
-    pills: @Composable (showAll: Boolean) -> Unit,
+    pills: @Composable (showAll: Boolean, onOverflow: (Boolean) -> Unit) -> Unit,
 ) {
     val look = scope.look()
     val category =
@@ -215,6 +229,7 @@ private fun ScopeHeader(
         category?.parentId?.let { id -> state.categories.firstOrNull { it.id == id } }?.path(state.categories)
     val ownCount = category?.let { c -> state.links.count { state.linkCategoryIds[it.id] == c.id } }
     var showAll by rememberSaveable(scope.key) { mutableStateOf(false) }
+    var overflows by remember(scope.key) { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -265,9 +280,10 @@ private fun ScopeHeader(
                     color = look.content.copy(alpha = 0.85f),
                 )
             }
-            category?.let { ShowAllToggle(it.id, state.categories, showAll) { showAll = !showAll } }
+            // Kept while expanded, so there is always a way back to one line
+            if (category != null && (overflows || showAll)) ShowAllToggle(showAll) { showAll = !showAll }
         }
-        pills(showAll)
+        pills(showAll) { overflows = it }
     }
 }
 

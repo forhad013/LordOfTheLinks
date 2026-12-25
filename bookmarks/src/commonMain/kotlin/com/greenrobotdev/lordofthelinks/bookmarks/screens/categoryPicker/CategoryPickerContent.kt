@@ -33,6 +33,7 @@ internal fun CategoryPickerContent(
     selectOnly: Boolean = false,
     /** Manage: rows show their tags, and a Tags action opens the tag sheet for the selection. */
     editTags: Boolean = false,
+    onSuggest: ((categoryId: String) -> Unit)? = null,
 ) {
     val edit = rememberCategoryEditState(state, onEvent)
     // Manage: the category whose Tags sheet is open
@@ -40,7 +41,7 @@ internal fun CategoryPickerContent(
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         CategorySearchHeader(state, onEvent, edit.isEditing, selectOnly)
-        CategoryList(state, onEvent, edit, selectOnly, Modifier.weight(1f), editTags)
+        CategoryList(state, onEvent, edit, selectOnly, Modifier.weight(1f), editTags, onSuggest)
         // Manage has nothing to act on until a card is selected, unless adding or deleting
         val idle = editTags && state.selectedCategoryId == null &&
             !edit.isEditing && state.deletePhase == DeletePhase.NONE

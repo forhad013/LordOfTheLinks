@@ -10,6 +10,7 @@ import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneSt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.details.LinkDetailScreen
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.review.ReviewScreen
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.saved.SavedListScreen
 import com.greenrobotdev.lordofthelinks.design.motion.LocalSharedTransitionScope
 import androidx.compose.ui.Modifier
@@ -58,6 +59,7 @@ fun LibraryTabNavigation(
                         }
                     )
                     is LibraryNavRoutes.SavedList -> ListDetailSceneStrategy.detailPane()
+                    is LibraryNavRoutes.Review -> ListDetailSceneStrategy.detailPane()
                     is LibraryNavRoutes.LinkDetail -> ListDetailSceneStrategy.extraPane()
                     else -> emptyMap()
                 }
@@ -101,12 +103,18 @@ private fun LibraryTabEntry(route: NavKey, tabNavigator: TabNavigator) {
             scope = route.scope,
             onBack = { tabNavigator.goBack() },
             onOpenDetails = { tabNavigator.navigate(LibraryNavRoutes.LinkDetail(it)) },
+            onReview = { tabNavigator.navigate(LibraryNavRoutes.Review) },
         )
 
         is LibraryNavRoutes.LinkDetail -> LinkDetailScreen(
             routeKey = route,
             linkId = route.linkId,
             onBack = { tabNavigator.goBack() },
+        )
+
+        is LibraryNavRoutes.Review -> ReviewScreen(
+            onBack = { tabNavigator.goBack() },
+            onOpenDetails = { tabNavigator.navigate(LibraryNavRoutes.LinkDetail(it)) },
         )
 
         // Manage categories and tags

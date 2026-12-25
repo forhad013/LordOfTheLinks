@@ -1,5 +1,6 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components
 
+import com.greenrobotdev.lordofthelinks.design.motion.AiThinking
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.AddLinkEvent
 import com.greenrobotdev.lordofthelinks.model.pickDeepest
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.WebLinkHandler
@@ -33,6 +34,8 @@ private data class Pick(
     val thinking: Boolean = false,
     val category: Category? = null,
     val newName: String? = null,
+    /** Still thinking up [newName]. */
+    val naming: Boolean = false,
 )
 
 /**
@@ -52,7 +55,7 @@ internal fun AiCategoryPick(state: AddLinkState, onEvent: (AddLinkEvent) -> Unit
         delay(TYPING_PAUSE_MS)
         value = Pick(thinking = true)
         val category = pickDeepest(categories) { suggester.pickFolder(link, it).getOrNull() }
-        value = Pick(category = category)
+        value = Pick(category = category, naming = category != null && category.parentId == null)
         // shortcut: new subcategories only one level down, matching what the other suggestions make
         if (category != null && category.parentId == null) {
             val name = suggester.nameSubfolder(link, category.name).getOrNull()
@@ -69,13 +72,15 @@ internal fun AiCategoryPick(state: AddLinkState, onEvent: (AddLinkEvent) -> Unit
     }
 }
 
-/**
- * Title and site; blank until the page's title has arrived. The description is left out: an off-topic
- * one ("No Internet Connection" error?) made the small model reject every category.
- */
 private fun linkText(state: AddLinkState): String =
-    if (state.isFetching || state.title.isBlank()) "" else
-        listOfNotNull(state.title, WebLinkHandler.hostOf(state.url)).joinToString(" | ")
+    if (state.isFetching || state.title.isBlank()) "" else linkText(state.title, state.url)
+
+/**
+ * What the model is told about a link: title and site. The description is left out: an off-topic one
+ * ("No Internet Connection" error?) made the small model reject every category.
+ */
+internal fun linkText(title: String, url: String): String =
+    listOf(title, WebLinkHandler.hostOf(url)).filter { it.isNotBlank() }.joinToString(" | ")
 
 /** The pick's category is null while the model is still choosing. */
 @Composable
@@ -91,15 +96,15 @@ private fun PickRow(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(
-            Icons.Filled.AutoAwesome,
-            contentDescription = null,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp),
-        )
         if (category == null) {
-            Text("Choosing a category…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            AiThinking("AI is choosing a category…")
         } else {
+            AppIcon(
+                Icons.Filled.AutoAwesome,
+                contentDescription = null,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
             val selected = category.id in selectedIds
             Text("Suggested", color = MaterialTheme.colorScheme.onSurfaceVariant)
             ChoiceChip(
@@ -107,6 +112,7 @@ private fun PickRow(
                 selected = selected,
                 onClick = { onEvent(AddLinkEvent.SetCategory(if (selected) null else category.id)) },
             )
+            if (pick.naming) AiThinking("Looking for a subcategory…")
             pick.newName?.let { name ->
                 ChoiceChip(
                     text = "+ New: $name",
