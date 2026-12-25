@@ -1,8 +1,13 @@
 package com.greenrobotdev.lordofthelinks.screens.welcome
 
-import androidx.compose.animation.core.animateDpAsState
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.suggest.SuggestViewModel
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.suggest.SuggestEvent
+import com.greenrobotdev.lordofthelinks.model.ai.AiModelManager
+import org.koin.compose.koinInject
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -20,8 +25,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Bookmark
@@ -46,15 +49,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.greenrobotdev.lordofthelinks.design.components.button.StandardButton
 import com.greenrobotdev.lordofthelinks.design.foundation.icon.AppIcon
-import com.greenrobotdev.lordofthelinks.design.motion.AppMotion
 import com.greenrobotdev.lordofthelinks.design.theme.LordsExtraColors
 import kotlinx.coroutines.launch
 
@@ -93,11 +93,28 @@ private val PAGES = listOf(
  */
 @Composable
 fun WelcomeTourScreen(onDone: () -> Unit) {
-    val pager = rememberPagerState { PAGES.size }
+    val aiManager = koinInject<AiModelManager>()
+    val ai by aiManager.state.collectAsState()
+    val steps = tourSteps(ai)
+    val count = PAGES.size + steps.size
+    val pager = rememberPagerState { count }
     val scope = rememberCoroutineScope()
     val page = pager.currentPage
-    val last = page == PAGES.lastIndex
-    fun goTo(target: Int) = scope.launch { pager.animateScrollToPage(target) }
+    val step = steps.getOrNull(page - PAGES.size)
+    val last = page == count - 1
+    val suggestViewModel = viewModel { SuggestViewModel() }
+    val suggest by suggestViewModel.models.collectAsState()
+    // Reaching the review asks the model about what was picked
+    LaunchedEffect(step) { if (step == TourStep.Review) suggestViewModel.take(SuggestEvent.Suggest) }
+    LaunchedEffect(suggest.done) {
+        if (suggest.done) {
+            suggestViewModel.take(SuggestEvent.Reset)
+            onDone()
+        }
+    }
+    fun goTo(target: Int) {
+        scope.launch { pager.animateScrollToPage(target) }
+    }
 
     // Back steps through the pages before leaving the tour
     NavigationBackHandler(
@@ -107,52 +124,29 @@ fun WelcomeTourScreen(onDone: () -> Unit) {
     )
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(48.dp)) {
-                if (page > 0) {
-                    Box(
-                        Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .clickable(onClickLabel = "Previous page") { goTo(page - 1) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AppIcon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
-            }
-            Text(
-                "${page + 1} of ${PAGES.size}",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center,
+        val buttons = step?.let {
+            stepButtons(
+                it, ai, suggest,
+                next = { goTo(page + 1) },
+                download = aiManager::download,
+                onSuggest = suggestViewModel::take,
+                onDone = onDone,
             )
-            Box(Modifier.width(72.dp), contentAlignment = Alignment.CenterEnd) {
-                if (!last) {
-                    Text(
-                        "Skip",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clip(RoundedCornerShape(22.dp))
-                            .clickable(onClickLabel = "Skip to the last page") { goTo(PAGES.lastIndex) }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                    )
-                }
-            }
         }
+        // Skip leaves the intro; a step has its own quiet button
+        val introSkip = TourButton("Skip") { goTo(if (steps.isEmpty()) count - 1 else PAGES.size) }
+        TourTopBar(
+            page,
+            count,
+            onBack = { goTo(page - 1) },
+            skip = if (buttons != null) buttons.first else introSkip.takeUnless { last },
+        )
 
         HorizontalPager(state = pager, modifier = Modifier.weight(1f), overscrollEffect = null) { index ->
-            Column {
+            val extra = steps.getOrNull(index - PAGES.size)
+            if (extra != null) {
+                TourStepPage(extra, ai, suggest, suggestViewModel::take, aiManager::cancel)
+            } else Column {
                 Box(
                     modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp).fillMaxWidth().height(320.dp)
                         .clip(RoundedCornerShape(36.dp)).background(heroColor(index)),
@@ -192,42 +186,7 @@ fun WelcomeTourScreen(onDone: () -> Unit) {
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                modifier = Modifier.weight(1f).semantics { contentDescription = "Page ${page + 1} of ${PAGES.size}" },
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PAGES.indices.forEach { i ->
-                    val width by animateDpAsState(
-                        if (i == page) 24.dp else 8.dp,
-                        AppMotion.spatialFast(),
-                        label = "tour dot",
-                    )
-                    Box(
-                        Modifier
-                            .height(8.dp)
-                            .width(width)
-                            .clip(CircleShape)
-                            .background(
-                                if (i == page) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
-                                }
-                            ),
-                    )
-                }
-            }
-            StandardButton(
-                text = if (last) "Start saving" else "Next",
-                icon = Icons.AutoMirrored.Filled.ArrowForward,
-                onClick = { if (last) onDone() else goTo(page + 1) },
-            )
-        }
+        TourBottomBar(page, count, buttons?.second) { if (last) onDone() else goTo(page + 1) }
     }
 }
 
