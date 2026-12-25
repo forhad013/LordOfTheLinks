@@ -18,7 +18,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.library.LibraryScreen
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.manage.ManageScreen
-import com.greenrobotdev.lordofthelinks.bookmarks.screens.suggest.SuggestScreen
 import com.greenrobotdev.lordofthelinks.screens.root.TabNavigator
 import com.greenrobotdev.lordofthelinks.screens.root.DetailPanePlaceholder
 
@@ -113,10 +112,6 @@ private fun LibraryTabEntry(route: NavKey, tabNavigator: TabNavigator) {
         // Manage categories and tags
         is LibraryNavRoutes.Manage -> ManageScreen(
             onBack = { tabNavigator.goBack() },
-        )
-
-        is LibraryNavRoutes.Suggest -> SuggestScreen(
-            onBack = { tabNavigator.goBack() }
         )
 
         else -> error("Unknown organize route: $route")
