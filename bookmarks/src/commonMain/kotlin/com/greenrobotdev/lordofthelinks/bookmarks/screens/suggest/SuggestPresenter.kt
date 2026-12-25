@@ -10,12 +10,11 @@ import androidx.compose.runtime.setValue
 import com.greenrobotdev.lordofthelinks.model.Category
 import com.greenrobotdev.lordofthelinks.model.ai.CategorySuggester
 import com.greenrobotdev.lordofthelinks.model.repository.CategoryRepository
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** Interests → review → add. Nothing is written before Add. */
+/** Pick interests, review, add; the chips stay usable during review. Nothing is written before Add. */
 @Composable
 fun SuggestPresenter(
     events: Flow<SuggestEvent>,
@@ -30,6 +29,7 @@ fun SuggestPresenter(
     }
 
     suspend fun generate(topic: String) {
+        if (state.groups?.none { it.topic == topic } != false) return // unticked while waiting its turn
         updateGroup(topic) { it.copy(loading = true, failed = false, names = emptyList()) }
         val names = suggester.suggest(topic).getOrNull().orEmpty()
         updateGroup(topic) { group ->
@@ -54,22 +54,21 @@ fun SuggestPresenter(
     }
 
     LaunchedEffect(Unit) {
-        var generating: Job? = null
         events.collect { event ->
             when (event) {
-                SuggestEvent.Suggest -> if (state.selected.isNotEmpty()) {
-                    val topics = state.selected
-                    state = state.copy(groups = topics.map { SuggestGroup(it) })
-                    // Off the collector, so ticking and Back keep working while the model runs
-                    generating = scope.launch { topics.forEach { generate(it) } }
+                is SuggestEvent.Regenerate -> {
+                    val title = state.titleFor(event.topic, event.title)
+                    state = state.retitled(event.topic, title)
+                    scope.launch { generate(title) }
                 }
-                SuggestEvent.BackToInterests -> {
-                    generating?.cancel()
-                    state = state.copy(groups = null, error = null)
-                }
-                is SuggestEvent.Retry -> scope.launch { generate(event.topic) }
                 SuggestEvent.Add -> if (!state.isSaving && !state.done) save()
-                else -> state = state.ticked(event)
+                else -> {
+                    val before = state.groups.orEmpty().map { it.topic }
+                    state = state.ticked(event).withGroupPerInterest()
+                    val added = state.groups.orEmpty().map { it.topic } - before.toSet()
+                    // Off the collector, so ticking keeps working while the model runs
+                    scope.launch { added.forEach { generate(it) } }
+                }
             }
         }
     }
@@ -99,8 +98,29 @@ private fun SuggestState.ticked(event: SuggestEvent): SuggestState = when (event
     is SuggestEvent.ToggleName -> withGroup(event.topic) { group ->
         group.copy(names = group.names.map { if (it.name == event.name) it.copy(checked = !it.checked) else it })
     }
+    SuggestEvent.Suggest -> copy(groups = groups.orEmpty())
     SuggestEvent.Reset -> SuggestState(categories = categories)
     else -> this
+}
+
+/** [typed] as the group's new title, or the old one if it is blank or another group's. */
+private fun SuggestState.titleFor(topic: String, typed: String): String = typed.trim()
+    .takeIf { title ->
+        title.isNotEmpty() && groups.orEmpty().none { it.topic != topic && it.topic.equals(title, ignoreCase = true) }
+    } ?: topic
+
+private fun SuggestState.retitled(topic: String, title: String): SuggestState = withGroup(topic) {
+    it.copy(topic = title)
+}.copy(
+    interests = if (title in interests) interests else interests + title,
+    selected = selected.map { if (it == topic) title else it },
+)
+
+/** Once reviewing, a group appears or goes with its chip; with none left it's a fresh start. */
+private fun SuggestState.withGroupPerInterest(): SuggestState {
+    val current = groups ?: return this
+    val synced = selected.map { topic -> current.firstOrNull { it.topic == topic } ?: SuggestGroup(topic) }
+    return copy(groups = synced.ifEmpty { null })
 }
 
 private fun SuggestState.withGroup(topic: String, change: (SuggestGroup) -> SuggestGroup) =

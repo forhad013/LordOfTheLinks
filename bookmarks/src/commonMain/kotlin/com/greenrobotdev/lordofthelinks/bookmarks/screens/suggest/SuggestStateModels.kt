@@ -20,7 +20,7 @@ data class SuggestGroup(
 data class SuggestState(
     val interests: List<String> = PRESET_INTERESTS,
     val selected: List<String> = emptyList(),
-    /** Null on the interests step, the review list afterwards. */
+    /** Null until Suggest is pressed; then one per selected interest. */
     val groups: List<SuggestGroup>? = null,
     val categories: List<Category> = emptyList(),
     val isSaving: Boolean = false,
@@ -35,10 +35,10 @@ sealed interface SuggestEvent {
     data class ToggleInterest(val name: String) : SuggestEvent
     data class AddInterest(val name: String) : SuggestEvent
     data object Suggest : SuggestEvent
-    data object BackToInterests : SuggestEvent
     data class ToggleGroup(val topic: String) : SuggestEvent
     data class ToggleName(val topic: String, val name: String) : SuggestEvent
-    data class Retry(val topic: String) : SuggestEvent
+    /** New suggestions for a group, under [title] if the user changed it. */
+    data class Regenerate(val topic: String, val title: String = topic) : SuggestEvent
     data object Add : SuggestEvent
     /** Back to a blank interests step, once the categories are added. */
     data object Reset : SuggestEvent
