@@ -7,6 +7,10 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.border
@@ -201,10 +205,26 @@ private fun ExpandArrow(name: String, expanded: Boolean, enabled: Boolean, onTog
 internal fun CategoryTreeConnector(depth: Int) {
     Box(
         Modifier
-            .padding(start = (32 + (depth - 1) * 24).dp)
+            .padding(start = treeLineStart(depth))
             .size(width = 2.dp, height = 10.dp)
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
     )
+}
+
+private fun treeLineStart(level: Int) = (32 + (level - 1) * 24).dp
+
+/** Full-height tree lines beside a nested card, so a parent's line doesn't break around it. */
+@Composable
+internal fun Modifier.categoryTreeLines(levels: List<Int>): Modifier {
+    val color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+    return drawBehind {
+        val width = 2.dp.toPx()
+        levels.forEach { level ->
+            val start = treeLineStart(level).toPx()
+            val x = if (layoutDirection == LayoutDirection.Rtl) size.width - start - width else start
+            drawRect(color, topLeft = Offset(x, 0f), size = Size(width, size.height))
+        }
+    }
 }
 
 /** The design tints each category's badge differently; theme containers, picked stably by id. */
