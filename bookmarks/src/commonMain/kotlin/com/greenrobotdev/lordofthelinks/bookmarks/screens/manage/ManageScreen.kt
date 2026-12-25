@@ -37,7 +37,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.canAddChildUnder
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.CategoryPickerContent
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.CategoryPickerEvent
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.suggest.sheet.SuggestSheet
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.CategoryPickerViewModel
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.tagPicker.TagPickerContent
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.tagPicker.TagPickerViewModel
@@ -51,7 +54,7 @@ import org.koin.compose.koinInject
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ManageScreen(onBack: () -> Unit, onSuggest: () -> Unit) {
+fun ManageScreen(onBack: () -> Unit) {
     // Shown only once a model is on the device; the download prompt for the rest comes later
     val aiState by koinInject<AiModelManager>().state.collectAsState()
     var showCategories by rememberSaveable { mutableStateOf(true) }
@@ -59,6 +62,22 @@ fun ManageScreen(onBack: () -> Unit, onSuggest: () -> Unit) {
     val pickerState by pickerViewModel.models.collectAsState()
     val tagViewModel = remember { TagPickerViewModel(multiSelect = false) }
     val tagState by tagViewModel.models.collectAsState()
+    var suggesting by rememberSaveable { mutableStateOf(false) }
+
+    if (suggesting) {
+        val selected = pickerState.selectedCategoryId
+        SuggestSheet(
+            initialParentId = selected?.takeIf { canAddChildUnder(it, pickerState.allCategories) },
+            onAdded = { parentId ->
+                suggesting = false
+                // Open the parent, so what was added is on screen
+                if (parentId != null && parentId !in pickerState.expandedIds) {
+                    pickerViewModel.take(CategoryPickerEvent.ToggleExpand(parentId))
+                }
+            },
+            onDismiss = { suggesting = false },
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -71,7 +90,7 @@ fun ManageScreen(onBack: () -> Unit, onSuggest: () -> Unit) {
                 },
                 actions = {
                     if (aiState == AiModelState.Ready) {
-                        TextButton(onClick = onSuggest) { Text("Suggest with AI") }
+                        TextButton(onClick = { suggesting = true }) { Text("Suggest with AI") }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
