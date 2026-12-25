@@ -87,6 +87,19 @@ Screenshots (file name = time taken): `work-diary-screenshots/2026-12-24/`. 1123
 - **Result:** Planning, Destinations, Gear, Budget, Adventures (all five worth keeping), then Adventure, Passport, Plane, Road, Destination (screenshots 2324).
 - **Learned:** the model can name Travel folders well. One more run gave Departure, Adventure, Sightseeing, Planning, Destination (screenshot 2325). Across entries 15 to 17, 5 of 9 runs gave names and 4 gave nothing usable.
 
+### 18. Picking one of the user's categories for a link (2026-12-25)
+- **Step:** compared four ways of asking on five links with known answers, 9 categories, both list orders (AI Lab, "Compare prompts").
+- **Result:** choosing from a list: 0 of 5 (with category descriptions), 1 of 5 (link first, plus an example), 0 of 5 (topic first). One yes/no question per category: 3 of 5 right, none wrong; recipe and running plan got no answer. About 6 s a link.
+- **Learned:** given a list, Gemma 3 1B usually answers with the first item. Ask about one category at a time. For a subcategory name, do not mention the parent: the model repeats it. "Subject:" alone gave "Offline-First Pattern".
+
+### 19. Subcategory question wording (2026-12-25)
+- **Result:** "Is this link about Android Development?" said no to a Room and Kotlin Flow article. "Is this link related to Android Development?" said yes to it and to a Compose article, no to a recipe and a Django guide.
+- **Learned:** use "related to" for narrow folders. Main categories were only measured with "about".
+
+### 20. The page description can spoil the pick (2026-12-25)
+- **Result:** on the add screen the article sent its description, `"No Internet Connection" error?`, and all 9 categories got "No". Title and site alone gave the right category.
+- **Learned:** send title and site only. A teaser description misleads a small model.
+
 ### Open
 - Broad topics such as Travel are weak. Revisit with fine-tuning.
 - Build the suggestion screens (GRE-110).
