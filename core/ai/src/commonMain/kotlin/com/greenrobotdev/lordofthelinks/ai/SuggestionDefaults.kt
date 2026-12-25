@@ -26,4 +26,13 @@ object SuggestionDefaults {
         "Fun" to "jokes, games, memes",
         "Personal" to "family, journal, private notes",
     )
+
+    /** The category pick's prompt, shared with AI Lab so what is tested is what the app sends. */
+    fun pickPrompt(link: String, folders: List<String>): String {
+        val list = folders.joinToString("\n") { folder ->
+            val hint = FOLDER_HINTS[folder.substringBefore(" › ")]
+            if (hint == null) "- $folder" else "- $folder ($hint)"
+        }
+        return PICK_PROMPT.replace("{folders}", list).replace("{link}", link)
+    }
 }

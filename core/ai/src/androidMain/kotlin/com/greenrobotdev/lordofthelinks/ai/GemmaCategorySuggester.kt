@@ -40,11 +40,7 @@ class GemmaCategorySuggester(private val modelFile: File, private val cacheDir: 
     }
 
     private suspend fun askFolder(link: String, folders: List<String>): String? {
-        val list = folders.joinToString("\n") { folder ->
-            val hint = SuggestionDefaults.FOLDER_HINTS[folder.substringBefore(" › ")]
-            if (hint == null) "- $folder" else "- $folder ($hint)"
-        }
-        val prompt = SuggestionDefaults.PICK_PROMPT.replace("{folders}", list).replace("{link}", link)
+        val prompt = SuggestionDefaults.pickPrompt(link, folders)
         val answer = answer(SuggestionDefaults.PICK_SYSTEM, prompt, SuggestionDefaults.PICK_TEMPERATURE)
         return matchFolder(answer, folders)
     }
