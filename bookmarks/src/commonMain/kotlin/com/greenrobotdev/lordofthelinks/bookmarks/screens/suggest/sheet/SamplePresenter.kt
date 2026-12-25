@@ -32,7 +32,10 @@ fun SamplePresenter(
         val topic = listOfNotNull(state.parent?.name, prompt.trim().ifEmpty { null }).joinToString(": ")
         if (topic.isEmpty()) return
         state = state.copy(loading = true, error = null) // the last sample stays up meanwhile
+        val parentName = state.parent?.name
         val names = suggester.suggest(topic).getOrNull().orEmpty()
+            // "Shopping" inside Shopping is the model echoing where it was asked for
+            .filterNot { it.equals(parentName, ignoreCase = true) }
             .filter { validateCategoryName(it, parentId, state.categories) == null }
         if (state.parentId != parentId) return // asked for somewhere else
         state = state.sampled(names)
@@ -75,10 +78,14 @@ fun SamplePresenter(
     return state
 }
 
-/** An empty answer keeps the previous sample. */
-private fun SampleState.sampled(latest: List<String>) = copy(
-    loading = false,
-    names = latest.ifEmpty { names },
-    samples = if (latest.isEmpty()) samples else samples + 1,
-    error = "No new names this time. Try again or change the words.".takeIf { latest.isEmpty() },
-)
+/** An empty answer keeps the previous sample. What is ticked moves out of the list, into [SampleState.kept]. */
+private fun SampleState.sampled(answer: List<String>): SampleState {
+    val latest = answer - picked.toSet()
+    return copy(
+        loading = false,
+        names = latest.ifEmpty { names },
+        kept = if (latest.isEmpty()) kept else picked.toList(),
+        samples = if (latest.isEmpty()) samples else samples + 1,
+        error = "No new names this time. Try again or change the words.".takeIf { latest.isEmpty() },
+    )
+}

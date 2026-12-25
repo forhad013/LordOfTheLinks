@@ -1,5 +1,16 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.suggest.sheet
 
+import androidx.compose.material3.ModalBottomSheetProperties
+import com.greenrobotdev.lordofthelinks.design.foundation.icon.AppIcon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.Icons
+import com.greenrobotdev.lordofthelinks.design.motion.AiThinking
+import com.greenrobotdev.lordofthelinks.design.components.cards.SectionContentCard
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,16 +27,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -44,13 +50,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.greenrobotdev.lordofthelinks.bookmarks.components.category.SheetBadge
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.canAddChildUnder
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.category.flattenTree
 import com.greenrobotdev.lordofthelinks.design.components.layout.appVerticalScroll
 import com.greenrobotdev.lordofthelinks.design.components.textfield.AppTextFieldEnhanced
 
-private val ButtonShape = RoundedCornerShape(16.dp)
 // Ways to split a category need that category as their subject; at the top level, offer subjects
 private val INSIDE_EXAMPLES = listOf("By genre", "By what I plan to do", "By type of content")
 private val TOP_EXAMPLES = listOf("My hobbies", "Work and study", "Things to buy", "Places to visit")
@@ -71,54 +75,60 @@ internal fun SuggestSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.background,
+        // Ticked names are lost on close, so only the ✕ and Back close it: no outside tap, no drag
+        sheetGesturesEnabled = false,
+        properties = ModalBottomSheetProperties(shouldDismissOnClickOutside = false),
+        dragHandle = null,
     ) {
         Column(
-            Modifier.fillMaxWidth().imePadding().appVerticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            Modifier.weight(1f, fill = false).fillMaxWidth().imePadding().appVerticalScroll(rememberScrollState())
+                .padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Header(state.parent?.name)
+            SheetTitle(if (state.samples == 0) "Suggest with AI" else "Suggestions", onDismiss)
             TargetPicker(state) { viewModel.take(SampleEvent.SetTarget(it)) }
             AppTextFieldEnhanced(
                 value = prompt,
                 onValueChange = { prompt = it },
                 label = "What should they be about?",
-                placeholder = "e.g. ${if (state.parentId == null) "my hobbies" else "storybooks to finish"}",
+                placeholder = "e.g. ${if (state.parentId == null) "my hobbies" else "storybooks I want to finish"}",
+                singleLine = false,
                 showClear = true,
                 openStyle = true,
             )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                val examples = if (state.parentId == null) TOP_EXAMPLES else INSIDE_EXAMPLES
-                examples.forEach { example -> Chip(example) { prompt = example } }
-            }
+            // Starting points only: once there is a sample, the space belongs to it
+            if (state.samples == 0 && !state.loading) Examples(state.parentId == null) { prompt = it }
             Sample(state) { viewModel.take(SampleEvent.Toggle(it)) }
-            Actions(
-                state = state,
-                canAsk = prompt.isNotBlank() || state.parentId != null,
-                onAsk = { viewModel.take(SampleEvent.Generate(prompt)) },
-                onAdd = { viewModel.take(SampleEvent.Add) },
-            )
         }
+        Actions(
+            state = state,
+            canAsk = prompt.isNotBlank() || state.parentId != null,
+            onCancel = onDismiss,
+            onAsk = { viewModel.take(SampleEvent.Generate(prompt)) },
+            onAdd = { viewModel.take(SampleEvent.Add) },
+        )
     }
 }
 
 @Composable
-private fun Header(parentName: String?) {
-    val colors = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        SheetBadge(Icons.Filled.AutoAwesome, colors.primaryContainer, colors.primary, 56)
-        Column {
-            Text("Suggest with AI", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            Text(
-                parentName?.let { "New categories inside $it" } ?: "New top-level categories",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-        }
+private fun SheetTitle(title: String, onClose: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        IconButton(onClick = onClose) { AppIcon(Icons.Filled.Close, contentDescription = "Close") }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Examples(topLevel: Boolean, onPick: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        (if (topLevel) TOP_EXAMPLES else INSIDE_EXAMPLES).forEach { example -> Chip(example) { onPick(example) } }
     }
 }
 
@@ -126,9 +136,9 @@ private fun Header(parentName: String?) {
 private fun TargetPicker(state: SampleState, onPick: (String?) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Add to", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(if (state.parent == null) "Add to" else "Add inside", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box {
-            Chip("${state.parent?.name ?: "Top level"} ▾") { open = true }
+            Chip("${state.parent?.name ?: "Top level"} ▾", picked = true) { open = true }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 DropdownMenuItem(text = { Text("Top level") }, onClick = { onPick(null); open = false })
                 flattenTree(state.categories, state.categories.map { it.id }.toSet())
@@ -144,68 +154,72 @@ private fun TargetPicker(state: SampleState, onPick: (String?) -> Unit) {
     }
 }
 
-/** The ticked names from earlier samples, then the latest sample. */
-@OptIn(ExperimentalLayoutApi::class)
+/** The names kept from earlier samples in their own card, then the latest sample. */
 @Composable
 private fun Sample(state: SampleState, onToggle: (String) -> Unit) {
-    val earlier = state.picked - state.names.toSet()
-    // Sets the results apart from the prompt and its examples above
-    if (earlier.isNotEmpty() || state.names.isNotEmpty()) HorizontalDivider()
-    if (earlier.isNotEmpty()) {
-        Text("Picked earlier", fontWeight = FontWeight.Bold)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            earlier.forEach { name -> Chip("$name  ✕", picked = true) { onToggle(name) } }
+    // Unticked ones stay listed until the next sample, so a mistake is one tap to undo
+    if (state.kept.isNotEmpty()) NamesCard("Picked", state.kept, state.picked, onToggle)
+    state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    if (state.loading || state.names.isNotEmpty()) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 96.dp), contentAlignment = Alignment.Center) {
+            if (state.names.isNotEmpty()) {
+                val dim = Modifier.alpha(if (state.loading) 0.38f else 1f)
+                NamesCard("Sample ${state.samples}", state.names, state.picked, onToggle, dim)
+            }
+            if (state.loading) AiThinking("AI is thinking of names…")
         }
     }
-    state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    if (state.loading || state.names.isNotEmpty()) Results(state, onToggle)
 }
 
-/** The latest sample, dimmed under a spinner while the next one is being made. */
 @Composable
-private fun Results(state: SampleState, onToggle: (String) -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 96.dp), contentAlignment = Alignment.Center) {
-        if (state.names.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().alpha(if (state.loading) 0.38f else 1f)) {
-                Text("Sample ${state.samples}", fontWeight = FontWeight.Bold)
-                state.names.forEach { name ->
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .toggleable(name in state.picked, role = Role.Checkbox) { onToggle(name) }
-                            .heightIn(min = 48.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Checkbox(checked = name in state.picked, onCheckedChange = null)
-                        Text(name)
-                    }
+private fun NamesCard(
+    title: String,
+    names: List<String>,
+    picked: Collection<String>,
+    onToggle: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SectionContentCard(modifier = modifier, title = title) {
+        Column {
+            names.forEach { name ->
+                Row(
+                    Modifier.fillMaxWidth()
+                        .toggleable(name in picked, role = Role.Checkbox) { onToggle(name) }
+                        .heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Checkbox(checked = name in picked, onCheckedChange = null)
+                    Text(name, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
-        if (state.loading) CircularProgressIndicator()
     }
 }
 
+/** A quiet action on the left, the main one as a pill on the right. */
 @Composable
-private fun Actions(state: SampleState, canAsk: Boolean, onAsk: () -> Unit, onAdd: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val colors = MaterialTheme.colorScheme
-        // The main action until something is ticked; then Add takes over
-        Button(
-            onClick = onAsk,
-            enabled = canAsk && !state.loading,
-            colors = if (state.picked.isEmpty()) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(
-                containerColor = colors.primaryContainer,
-                contentColor = colors.onPrimaryContainer,
-            ),
-            shape = ButtonShape,
-            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+private fun Actions(state: SampleState, canAsk: Boolean, onCancel: () -> Unit, onAsk: () -> Unit, onAdd: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val sampled = state.samples > 0
+        TextButton(
+            onClick = if (sampled) onAsk else onCancel,
+            enabled = !sampled || (canAsk && !state.loading),
+            modifier = Modifier.heightIn(min = 48.dp),
         ) {
-            Text(if (state.samples == 0) "Suggest" else "Another sample", fontWeight = FontWeight.Bold)
+            Text(if (sampled) "Another sample" else "Cancel", fontWeight = FontWeight.ExtraBold)
         }
-        if (state.picked.isNotEmpty()) {
-            Button(onClick = onAdd, shape = ButtonShape, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
-                Text("Add ${state.picked.size}", fontWeight = FontWeight.Bold)
+        if (!sampled || state.picked.isNotEmpty()) {
+            Button(
+                onClick = if (sampled) onAdd else onAsk,
+                enabled = sampled || (canAsk && !state.loading),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(if (sampled) "Add ${state.picked.size}" else "Suggest", fontWeight = FontWeight.ExtraBold)
             }
         }
     }
@@ -217,7 +231,8 @@ private fun Chip(label: String, picked: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
         Modifier.clip(shape)
-            .background(if (picked) colors.primaryContainer else colors.primary.copy(alpha = 0.08f))
+            .background(if (picked) colors.primary else colors.surface)
+            .border(1.dp, if (picked) colors.primary else colors.outlineVariant, shape)
             .clickable(onClick = onClick).heightIn(min = 40.dp).padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -225,7 +240,7 @@ private fun Chip(label: String, picked: Boolean = false, onClick: () -> Unit) {
             label,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = if (picked) colors.onPrimaryContainer else colors.primary,
+            color = if (picked) colors.onPrimary else colors.onSurface,
         )
     }
 }

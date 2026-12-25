@@ -13,7 +13,7 @@ class SamplePresenterTest {
     @Test
     fun picksSurviveAnotherSampleAndAreAddedInside() = runTest {
         val asked = mutableListOf<String>()
-        val answers = ArrayDeque(listOf(listOf("To read", "Finished"), listOf("Fiction")))
+        val answers = ArrayDeque(listOf(listOf("To read", "books", "Finished"), listOf("To read", "Fiction")))
         val suggester = object : CategorySuggester {
             override suspend fun suggest(topic: String) = Result.success(answers.removeFirst()).also { asked += topic }
         }
@@ -28,6 +28,8 @@ class SamplePresenterTest {
         run.send(SampleEvent.Toggle("To read"), SampleEvent.Generate(""), SampleEvent.Toggle("Fiction"))
         assertEquals(listOf("Books: by plan", "Books"), asked)
         assertEquals(listOf("To read", "Fiction"), run.state.picked)
+        assertEquals(listOf("To read"), run.state.kept)
+        assertEquals(listOf("Fiction"), run.state.names) // the kept one isn't listed twice
         run.send(SampleEvent.Add)
 
         val inside = repository.categories.value.filter { it.parentId == "b" }.map { it.name }

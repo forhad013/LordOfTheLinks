@@ -92,8 +92,8 @@ internal fun ManageCategoryCard(
             Modifier
                 .fillMaxWidth()
                 .background(if (selected) colors.primary.copy(alpha = 0.03f) else Color.Transparent)
-                .padding(horizontal = if (sub) 14.dp else 16.dp, vertical = if (sub) 12.dp else 14.dp),
-            verticalAlignment = if (selected) Alignment.CenterVertically else Alignment.Top,
+                .padding(horizontal = if (sub) 14.dp else 16.dp, vertical = if (sub) 8.dp else 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (sub) 10.dp else 12.dp),
         ) {
             Box(
