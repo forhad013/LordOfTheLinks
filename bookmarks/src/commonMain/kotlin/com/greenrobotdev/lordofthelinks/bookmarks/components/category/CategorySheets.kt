@@ -61,7 +61,8 @@ internal fun CategoryNameSheet(
 
     Sheet(onDismiss) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Badge(categoryIcon(name), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, 56)
+            val colors = MaterialTheme.colorScheme
+            SheetBadge(categoryIcon(name), colors.primaryContainer, colors.primary, 56)
             Column {
                 Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                 Text(
@@ -107,7 +108,7 @@ private fun Sheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> 
 }
 
 @Composable
-private fun Badge(icon: ImageVector, container: Color, content: Color, size: Int) {
+internal fun SheetBadge(icon: ImageVector, container: Color, content: Color, size: Int) {
     Box(
         Modifier.size(size.dp).clip(RoundedCornerShape((size / 3).dp)).background(container),
         contentAlignment = Alignment.Center,

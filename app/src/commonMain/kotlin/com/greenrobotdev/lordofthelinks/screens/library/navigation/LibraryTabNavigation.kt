@@ -113,7 +113,6 @@ private fun LibraryTabEntry(route: NavKey, tabNavigator: TabNavigator) {
         // Manage categories and tags
         is LibraryNavRoutes.Manage -> ManageScreen(
             onBack = { tabNavigator.goBack() },
-            onSuggest = { tabNavigator.navigate(LibraryNavRoutes.Suggest) },
         )
 
         is LibraryNavRoutes.Suggest -> SuggestScreen(

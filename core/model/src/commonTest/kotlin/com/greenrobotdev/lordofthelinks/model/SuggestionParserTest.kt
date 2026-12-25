@@ -43,4 +43,9 @@ class SuggestionParserTest {
     fun readsUnderscoresAsSpaces() {
         assertEquals(listOf("UI Design"), parseSuggestions("1. **Android_UI_Design**", "Android development"))
     }
+
+    @Test
+    fun keepsTopicWordsWhenTheTopicIsASentence() {
+        assertEquals(listOf("Books to read"), parseSuggestions("1. Books to read", "books I want to read"))
+    }
 }
