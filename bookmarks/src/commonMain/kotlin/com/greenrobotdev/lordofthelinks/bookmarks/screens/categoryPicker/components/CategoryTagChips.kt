@@ -24,6 +24,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +57,9 @@ internal fun ManageCategoryCard(
     modifier: Modifier = Modifier,
     deleting: Boolean = false,
     enabled: Boolean = true,
+    subcategories: Int = 0,
+    expanded: Boolean = false,
+    onToggle: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(16.dp)
@@ -115,8 +120,9 @@ internal fun ManageCategoryCard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
+                        if (subcategories > 0) SubcategoryCount(subcategories)
                         ownTags.forEach { CategoryTagChip(it, small = true) }
-                        if (ownTags.isEmpty()) {
+                        if (ownTags.isEmpty() && subcategories == 0) {
                             Text(
                                 "No tags",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
@@ -130,6 +136,7 @@ internal fun ManageCategoryCard(
                 Icons.Filled.Check, contentDescription = null, color = colors.primary,
                 modifier = Modifier.size(18.dp),
             )
+            if (subcategories > 0) ExpandArrow(category.name, expanded, enabled, onToggle)
         }
         if (selected) {
             HorizontalDivider(color = colors.primary.copy(alpha = 0.1f))
@@ -160,6 +167,32 @@ internal fun ManageCategoryCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SubcategoryCount(count: Int) {
+    Text(
+        if (count == 1) "1 subcategory" else "$count subcategories",
+        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.primary,
+    )
+}
+
+/** Opens or closes the subcategories; tapping the rest of the card still selects it. */
+@Composable
+private fun ExpandArrow(name: String, expanded: Boolean, enabled: Boolean, onToggle: () -> Unit) {
+    val label = if (expanded) "Hide subcategories of $name" else "Show subcategories of $name"
+    Box(
+        Modifier.size(40.dp).clip(CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onToggle),
+        contentAlignment = Alignment.Center,
+    ) {
+        AppIcon(
+            if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription = label,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
