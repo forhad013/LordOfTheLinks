@@ -84,6 +84,7 @@ private fun AiLabScreen(viewModel: AiLabViewModel) {
         ) {
             Text(if (viewModel.busy) "Running…" else "Run")
         }
+        CategoryPickTest(viewModel)
         SelectionContainer {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(viewModel.output)
@@ -93,5 +94,23 @@ private fun AiLabScreen(viewModel: AiLabViewModel) {
                 Text(viewModel.stats, style = MaterialTheme.typography.bodySmall)
             }
         }
+    }
+}
+
+/** The add screen's category suggestion, with the model's raw answers. */
+@Composable
+private fun CategoryPickTest(viewModel: AiLabViewModel) {
+    var link by rememberSaveable {
+        mutableStateOf("The Offline-First Pattern with Room and Kotlin Flow | m.benigumo.com")
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Category pick", style = MaterialTheme.typography.titleLarge)
+        AppTextFieldEnhanced(link, { link = it }, label = "Title | site | description", singleLine = false)
+        Button(
+            onClick = { viewModel.testPick(link) },
+            enabled = !viewModel.busy && link.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Test category pick") }
+        SelectionContainer { Text(viewModel.pickResult) }
     }
 }

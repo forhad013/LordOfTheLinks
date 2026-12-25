@@ -1,6 +1,12 @@
 package com.greenrobotdev.lordofthelinks.android
 
 import android.app.Application
+import org.koin.core.component.inject
+import org.koin.core.component.KoinComponent
+import kotlinx.coroutines.flow.first
+import com.greenrobotdev.lordofthelinks.model.repository.CategoryRepository
+import com.greenrobotdev.lordofthelinks.model.matchFolder
+import com.greenrobotdev.lordofthelinks.model.agreedPick
 import android.os.Build
 import android.os.Debug
 import android.os.SystemClock
@@ -38,8 +44,13 @@ data class AiLabInput(
     val topK: String,
 )
 
-class AiLabViewModel(app: Application) : AndroidViewModel(app) {
+class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     private val modelFile = modelFile(app)
+    private val categories: CategoryRepository by inject()
+
+    /** What the category pick test found: both rounds' raw answers and the verdict. */
+    var pickResult by mutableStateOf("")
+        private set
 
     var output by mutableStateOf("")
         private set
@@ -84,6 +95,54 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app) {
                 busy = false
             }
         }
+    }
+
+    /** Runs the add screen's category pick for [link] against the app's own categories. */
+    @Suppress("TooGenericExceptionCaught") // native load failures are Errors, show those too
+    fun testPick(link: String) {
+        if (busy || !modelFile.exists()) return
+        busy = true
+        pickResult = "Running…"
+        viewModelScope.launch {
+            try {
+                lock.withLock { withContext(Dispatchers.IO) { pick(link) } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                pickResult = "Failed: $e"
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    private suspend fun pick(link: String) {
+        val all = categories.getCategories().first().getOrThrow()
+        val folders = all.map { it.path(all) }.sorted()
+        val rounds = mutableListOf<String>()
+        val verdict = agreedPick(folders) { ordered ->
+            val config = ConversationConfig(
+                systemInstruction = Contents.of(SuggestionDefaults.PICK_SYSTEM),
+                samplerConfig = SamplerConfig(
+                    topK = SuggestionDefaults.TOP_K,
+                    topP = SuggestionDefaults.TOP_P,
+                    temperature = SuggestionDefaults.PICK_TEMPERATURE,
+                    seed = Random.nextInt(Int.MAX_VALUE),
+                ),
+            )
+            val answer = StringBuilder()
+            load(useGpu = false).createConversation(config).use { conversation ->
+                conversation.sendMessageStream(SuggestionDefaults.pickPrompt(link, ordered))
+                    .collect { answer.append(it.toString()) }
+            }
+            val match = matchFolder(answer.toString(), ordered)
+            rounds += "Round ${rounds.size + 1} (starts ${ordered.firstOrNull()})\n" +
+                "  said: ${answer.toString().trim()}\n  matched: ${match ?: "nothing"}"
+            match
+        }
+        // A first round that matches nothing ends it, so there may be only one
+        pickResult = "${folders.size} categories\n\n${rounds.joinToString("\n\n")}\n\n" +
+            "App would show: ${verdict ?: "no suggestion"}"
     }
 
     @OptIn(ExperimentalApi::class)
