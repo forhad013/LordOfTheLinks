@@ -49,6 +49,15 @@ internal sealed interface PickerItem {
     }
 }
 
+/**
+ * The levels above row [index] whose tree line runs past it, because a later sibling at that level
+ * still has to be joined.
+ */
+internal fun passingLevels(depths: List<Int>, index: Int): List<Int> =
+    (1 until depths[index]).filter { level ->
+        depths.drop(index + 1).firstOrNull { it <= level } == level
+    }
+
 /** Interleave inline edit fields at the right tree position. */
 internal fun buildPickerItems(
     rows: List<TreeRow>,
@@ -127,7 +136,12 @@ internal fun CategoryList(
                         if (editTags) {
                             val category = item.row.category
                             val own = state.categoryTagNames[catId].orEmpty()
-                            Column(Modifier.padding(top = if (item.row.depth > 0) 0.dp else 10.dp)) {
+                            val passing = passingLevels(rows.map { it.depth }, rows.indexOf(item.row))
+                            Column(
+                                Modifier
+                                    .padding(top = if (item.row.depth > 0) 0.dp else 10.dp)
+                                    .categoryTreeLines(passing),
+                            ) {
                                 if (item.row.depth > 0) CategoryTreeConnector(item.row.depth)
                                 ManageCategoryCard(
                                     category = category,
