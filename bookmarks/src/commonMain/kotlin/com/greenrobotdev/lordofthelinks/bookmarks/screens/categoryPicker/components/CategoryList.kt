@@ -135,7 +135,11 @@ internal fun CategoryList(
                                     depth = item.row.depth,
                                     selected = !edit.isEditing && catId == state.selectedCategoryId,
                                     ownTags = own,
-                                    onClick = { if (!edit.isEditing) onEvent(CategoryPickerEvent.Select(catId)) },
+                                    // Tapping the selected card again clears the selection
+                                    onClick = {
+                                        val next = catId.takeUnless { it == state.selectedCategoryId }
+                                        if (!edit.isEditing) onEvent(CategoryPickerEvent.Select(next))
+                                    },
                                     onRemoveTag = { name ->
                                         val keep = state.allTags
                                             .filter { it.name in own && it.name != name }

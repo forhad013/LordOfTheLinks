@@ -1,5 +1,6 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker
 
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.DeletePhase
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.components.CategoryActionBar
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.components.CategoryDeletePanel
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.categoryPicker.components.CategoryList
@@ -40,12 +41,17 @@ internal fun CategoryPickerContent(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         CategorySearchHeader(state, onEvent, edit.isEditing, selectOnly)
         CategoryList(state, onEvent, edit, selectOnly, Modifier.weight(1f), editTags)
-        CategorySelectionFooter(state, edit, selectOnly)
-        CategoryDeletePanel(state, onEvent)
-        CategoryActionBar(
-            state, onEvent, edit, showUseThis, selectOnly,
-            onTags = if (editTags) ({ taggingId = state.selectedCategoryId }) else null,
-        )
+        // Manage has nothing to act on until a card is selected, unless adding or deleting
+        val idle = editTags && state.selectedCategoryId == null &&
+            !edit.isEditing && state.deletePhase == DeletePhase.NONE
+        if (!idle) {
+            CategorySelectionFooter(state, edit, selectOnly)
+            CategoryDeletePanel(state, onEvent)
+            CategoryActionBar(
+                state, onEvent, edit, showUseThis, selectOnly,
+                onTags = if (editTags) ({ taggingId = state.selectedCategoryId }) else null,
+            )
+        }
     }
 
     taggingId?.let { categoryId ->
