@@ -41,10 +41,15 @@ fun matchFolder(answer: String, folders: List<String>): String? {
 }
 
 /**
- * [ask]s twice, with the folders in both orders, and keeps the answer only if it is the same. A small
- * model often takes whatever is listed first; that guess doesn't survive the second round.
+ * Walks down the tree from the top level, [ask]ing which child fits, and returns the deepest category
+ * picked. Null when no top-level category fits.
  */
-suspend fun agreedPick(folders: List<String>, ask: suspend (List<String>) -> String?): String? {
-    val first = ask(folders) ?: return null
-    return first.takeIf { it == ask(folders.reversed()) }
+suspend fun pickDeepest(categories: List<Category>, ask: suspend (folders: List<String>) -> String?): Category? {
+    var picked: Category? = null
+    do {
+        val children = categories.filter { it.parentId == picked?.id }.associateBy { it.path(categories) }
+        val next = if (children.isEmpty()) null else ask(children.keys.sorted())?.let(children::get)
+        picked = next ?: picked
+    } while (next != null)
+    return picked
 }

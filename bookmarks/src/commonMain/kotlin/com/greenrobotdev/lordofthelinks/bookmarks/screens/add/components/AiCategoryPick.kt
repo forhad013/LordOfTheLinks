@@ -1,9 +1,11 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components
 
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.AddLinkEvent
+import com.greenrobotdev.lordofthelinks.model.pickDeepest
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.WebLinkHandler
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.AddLinkState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -26,55 +28,69 @@ import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 
 private const val TYPING_PAUSE_MS = 800L
-private const val DESCRIPTION_CHARS = 200
 
-private data class Pick(val thinking: Boolean = false, val category: Category? = null)
+private data class Pick(
+    val thinking: Boolean = false,
+    val category: Category? = null,
+    val newName: String? = null,
+)
 
 /**
- * The model's pick among the user's categories for this link. A chip to tap: nothing is filed on its
- * own. Shows nothing without a model, a category or a fit.
+ * The model's pick among the user's categories and subcategories for this link, and under a top-level
+ * one a new subcategory to create. Chips to tap: nothing is filed or created on its own.
  */
 @Composable
-internal fun AiCategoryPick(state: AddLinkState, onPick: (categoryId: String?) -> Unit) {
+internal fun AiCategoryPick(state: AddLinkState, onEvent: (AddLinkEvent) -> Unit) {
     val ai by koinInject<AiModelManager>().state.collectAsState()
     val categories = state.availableCategories
     val link = linkText(state)
     if (ai != AiModelState.Ready || link.isBlank() || categories.isEmpty()) return
     val suggester = koinInject<CategorySuggester>()
-    val pick by produceState(Pick(), link, categories.map { it.id }) {
+    // Keyed on the link only: creating the suggested subcategory must not start the model again
+    val pick by produceState(Pick(), link) {
         value = Pick()
         delay(TYPING_PAUSE_MS)
         value = Pick(thinking = true)
-        val byPath = categories.associateBy { it.path(categories) }
-        val path = suggester.pickFolder(link, byPath.keys.sorted()).getOrNull()
-        value = Pick(category = path?.let(byPath::get))
+        val category = pickDeepest(categories) { suggester.pickFolder(link, it).getOrNull() }
+        value = Pick(category = category)
+        // shortcut: new subcategories only one level down, matching what the other suggestions make
+        if (category != null && category.parentId == null) {
+            val name = suggester.nameSubfolder(link, category.name).getOrNull()
+            val taken = categories.any { it.parentId == category.id && it.name.equals(name, ignoreCase = true) }
+            value = Pick(category = category, newName = name?.takeUnless { taken })
+        }
     }
 
     val category = pick.category
     // Once the user has chosen something else, the suggestion is out of the way
     val outranked = state.selectedCategoryIds.isNotEmpty() && category?.id !in state.selectedCategoryIds
     if (!outranked && (category != null || pick.thinking)) {
-        PickRow(category, categories, state.selectedCategoryIds, onPick)
+        PickRow(pick, categories, state.selectedCategoryIds, onEvent)
     }
 }
 
-/** Title, site and the start of the description; blank until the page's title has arrived. */
+/**
+ * Title and site; blank until the page's title has arrived. The description is left out: an off-topic
+ * one ("No Internet Connection" error?) made the small model reject every category.
+ */
 private fun linkText(state: AddLinkState): String =
-    if (state.isFetching || state.title.isBlank()) "" else listOfNotNull(
-        state.title,
-        WebLinkHandler.hostOf(state.url),
-        state.fetchedMetadata?.description?.take(DESCRIPTION_CHARS),
-    ).joinToString(" | ")
+    if (state.isFetching || state.title.isBlank()) "" else
+        listOfNotNull(state.title, WebLinkHandler.hostOf(state.url)).joinToString(" | ")
 
-/** [category] is null while the model is still choosing. */
+/** The pick's category is null while the model is still choosing. */
 @Composable
 private fun PickRow(
-    category: Category?,
+    pick: Pick,
     categories: List<Category>,
     selectedIds: Set<String>,
-    onPick: (categoryId: String?) -> Unit,
+    onEvent: (AddLinkEvent) -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val category = pick.category
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         AppIcon(
             Icons.Filled.AutoAwesome,
             contentDescription = null,
@@ -89,8 +105,15 @@ private fun PickRow(
             ChoiceChip(
                 text = category.path(categories),
                 selected = selected,
-                onClick = { onPick(if (selected) null else category.id) },
+                onClick = { onEvent(AddLinkEvent.SetCategory(if (selected) null else category.id)) },
             )
+            pick.newName?.let { name ->
+                ChoiceChip(
+                    text = "+ New: $name",
+                    selected = false,
+                    onClick = { onEvent(AddLinkEvent.AddSubcategory(category.id, name)) },
+                )
+            }
         }
     }
 }

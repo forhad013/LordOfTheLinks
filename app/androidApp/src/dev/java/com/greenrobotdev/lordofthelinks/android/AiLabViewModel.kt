@@ -5,11 +5,12 @@ import org.koin.core.component.inject
 import org.koin.core.component.KoinComponent
 import kotlinx.coroutines.flow.first
 import com.greenrobotdev.lordofthelinks.model.repository.CategoryRepository
-import com.greenrobotdev.lordofthelinks.model.matchFolder
-import com.greenrobotdev.lordofthelinks.model.agreedPick
+import com.greenrobotdev.lordofthelinks.model.pickDeepest
+import com.greenrobotdev.lordofthelinks.model.ai.CategorySuggester
 import android.os.Build
 import android.os.Debug
 import android.os.SystemClock
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -47,6 +48,7 @@ data class AiLabInput(
 class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     private val modelFile = modelFile(app)
     private val categories: CategoryRepository by inject()
+    private val suggester: CategorySuggester by inject()
 
     /** What the category pick test found: both rounds' raw answers and the verdict. */
     var pickResult by mutableStateOf("")
@@ -98,51 +100,71 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     }
 
     /** Runs the add screen's category pick for [link] against the app's own categories. */
+    fun testPick(link: String) = onModel { pick(link) }
+
+    /** Scores several ways of asking for the category on a fixed set of links. */
+    fun compare() = onModel {
+        val lines = mutableListOf<String>()
+        comparePrompts(::askPick, folders()) { line ->
+            Log.i("AiLab", line)
+            lines += line
+            pickResult = lines.joinToString("\n")
+        }
+        Log.i("AiLab", "done")
+    }
+
     @Suppress("TooGenericExceptionCaught") // native load failures are Errors, show those too
-    fun testPick(link: String) {
+    private fun onModel(block: suspend () -> Unit) {
         if (busy || !modelFile.exists()) return
         busy = true
         pickResult = "Running…"
         viewModelScope.launch {
             try {
-                lock.withLock { withContext(Dispatchers.IO) { pick(link) } }
+                lock.withLock { withContext(Dispatchers.IO) { block() } }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 pickResult = "Failed: $e"
+                Log.e("AiLab", pickResult)
             } finally {
                 busy = false
             }
         }
     }
 
+    private suspend fun folders(): List<String> {
+        val all = categories.getCategories().first().getOrThrow()
+        return all.map { it.path(all) }.sorted()
+    }
+
+    private suspend fun askPick(system: String, prompt: String): String {
+        val config = ConversationConfig(
+            systemInstruction = Contents.of(system),
+            samplerConfig = SamplerConfig(
+                topK = SuggestionDefaults.TOP_K,
+                topP = SuggestionDefaults.TOP_P,
+                temperature = SuggestionDefaults.PICK_TEMPERATURE,
+                seed = Random.nextInt(Int.MAX_VALUE),
+            ),
+        )
+        val answer = StringBuilder()
+        load(useGpu = false).createConversation(config).use { conversation ->
+            conversation.sendMessageStream(prompt).collect { answer.append(it.toString()) }
+        }
+        return answer.toString()
+    }
+
+    /** The same calls the add screen makes. */
     private suspend fun pick(link: String) {
         val all = categories.getCategories().first().getOrThrow()
-        val folders = all.map { it.path(all) }.sorted()
-        val rounds = mutableListOf<String>()
-        val verdict = agreedPick(folders) { ordered ->
-            val config = ConversationConfig(
-                systemInstruction = Contents.of(SuggestionDefaults.PICK_SYSTEM),
-                samplerConfig = SamplerConfig(
-                    topK = SuggestionDefaults.TOP_K,
-                    topP = SuggestionDefaults.TOP_P,
-                    temperature = SuggestionDefaults.PICK_TEMPERATURE,
-                    seed = Random.nextInt(Int.MAX_VALUE),
-                ),
-            )
-            val answer = StringBuilder()
-            load(useGpu = false).createConversation(config).use { conversation ->
-                conversation.sendMessageStream(SuggestionDefaults.pickPrompt(link, ordered))
-                    .collect { answer.append(it.toString()) }
-            }
-            val match = matchFolder(answer.toString(), ordered)
-            rounds += "Round ${rounds.size + 1} (starts ${ordered.firstOrNull()})\n" +
-                "  said: ${answer.toString().trim()}\n  matched: ${match ?: "nothing"}"
-            match
-        }
-        // A first round that matches nothing ends it, so there may be only one
-        pickResult = "${folders.size} categories\n\n${rounds.joinToString("\n\n")}\n\n" +
-            "App would show: ${verdict ?: "no suggestion"}"
+        val start = SystemClock.elapsedRealtime()
+        val category = pickDeepest(all) { suggester.pickFolder(link, it).getOrThrow() }
+        val newName = category?.takeIf { it.parentId == null }
+            ?.let { suggester.nameSubfolder(link, it.name).getOrThrow() }
+        pickResult = "Category: ${category?.path(all) ?: "no suggestion"}\n" +
+            "New subcategory: ${newName ?: "none"}\n" +
+            "%.1f s".format((SystemClock.elapsedRealtime() - start) / MILLIS)
+        Log.i("AiLab", pickResult)
     }
 
     @OptIn(ExperimentalApi::class)

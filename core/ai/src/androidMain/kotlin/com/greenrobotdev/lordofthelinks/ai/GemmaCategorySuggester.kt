@@ -7,8 +7,6 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.greenrobotdev.lordofthelinks.model.ai.CategorySuggester
-import com.greenrobotdev.lordofthelinks.model.agreedPick
-import com.greenrobotdev.lordofthelinks.model.matchFolder
 import com.greenrobotdev.lordofthelinks.model.parseSuggestions
 import java.io.File
 import kotlin.random.Random
@@ -36,13 +34,17 @@ class GemmaCategorySuggester(private val modelFile: File, private val cacheDir: 
     }
 
     override suspend fun pickFolder(link: String, folders: List<String>): Result<String?> = run {
-        agreedPick(folders) { ordered -> askFolder(link, ordered) }
+        folders.filter { folder ->
+            val prompt = SuggestionDefaults.fitsPrompt(link, folder)
+            val answer = answer(SuggestionDefaults.FITS_SYSTEM, prompt, SuggestionDefaults.PICK_TEMPERATURE)
+            answer.trim().startsWith("yes", ignoreCase = true)
+        }.singleOrNull()
     }
 
-    private suspend fun askFolder(link: String, folders: List<String>): String? {
-        val prompt = SuggestionDefaults.pickPrompt(link, folders)
-        val answer = answer(SuggestionDefaults.PICK_SYSTEM, prompt, SuggestionDefaults.PICK_TEMPERATURE)
-        return matchFolder(answer, folders)
+    override suspend fun nameSubfolder(link: String, folder: String): Result<String?> = run {
+        val prompt = SuggestionDefaults.subfolderPrompt(link)
+        val answer = answer(SuggestionDefaults.SUBFOLDER_SYSTEM, prompt, SuggestionDefaults.TEMPERATURE)
+        parseSuggestions(answer, folder).firstOrNull()
     }
 
     /** One model call at a time, off the main thread. */
