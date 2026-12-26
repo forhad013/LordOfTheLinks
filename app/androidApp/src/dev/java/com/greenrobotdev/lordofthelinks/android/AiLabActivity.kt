@@ -42,6 +42,7 @@ class AiLabActivity : ComponentActivity() {
         enableEdgeToEdge()
         // adb can start the comparison without any taps: am start ... --ez compare true
         if (savedInstanceState == null && intent.getBooleanExtra("compare", false)) viewModel.compare()
+        if (savedInstanceState == null && intent.getBooleanExtra("score", false)) viewModel.score()
         setContent {
             LinkLibraryTheme(darkTheme = isSystemInDarkTheme()) {
                 Surface(Modifier.fillMaxSize()) { AiLabScreen(viewModel) }
@@ -113,6 +114,9 @@ private fun CategoryPickTest(viewModel: AiLabViewModel) {
             enabled = !viewModel.busy && link.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Test category pick") }
+        Button(onClick = viewModel::score, enabled = !viewModel.busy, modifier = Modifier.fillMaxWidth()) {
+            Text("Score test set (about 10 minutes)")
+        }
         Button(onClick = viewModel::compare, enabled = !viewModel.busy, modifier = Modifier.fillMaxWidth()) {
             Text("Compare prompts on 5 links")
         }
