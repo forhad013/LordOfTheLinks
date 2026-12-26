@@ -62,7 +62,8 @@ actual fun PlatformAsyncImage(
             // Fixed size: don't wait for layout, which is still animating during shared transitions.
             // shortcut: decodes full size even for small thumbnails; pass a size per call site if long lists get heavy
             .size(Size.ORIGINAL)
-            .crossfade(true)
+            // Local thumbnails load at once, so they need no fade-in
+            .crossfade(model?.startsWith("file:") != true)
             .addHeader("User-Agent", BROWSER_USER_AGENT)
             // A new parameter makes Coil treat a retry as a new request
             .setParameter("attempt", attempt, memoryCacheKey = null)

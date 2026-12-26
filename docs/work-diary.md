@@ -100,6 +100,10 @@ Screenshots (file name = time taken): `work-diary-screenshots/2026-12-24/`. 1123
 - **Result:** on the add screen the article sent its description, `"No Internet Connection" error?`, and all 9 categories got "No". Title and site alone gave the right category.
 - **Learned:** send title and site only. A teaser description misleads a small model.
 
+### 21. Text read from a photo: how much to send (2026-12-26)
+- **Result:** a German postal notice, text read on the phone, asked about 9 categories. First 200 characters: no to all, in every wording. First 600: "link" wording picked only Bills & Documents (right); "text" wording also said yes to Personal, so no pick. Wider category descriptions changed nothing. About 2 to 3 s per category at 600 characters.
+- **Learned:** send 600 characters for images and keep the "Is this link about" wording. Forms start with field labels. One photo only, so check more.
+
 ### Open
 - Broad topics such as Travel are weak. Revisit with fine-tuning.
 - Build the suggestion screens (GRE-110).
