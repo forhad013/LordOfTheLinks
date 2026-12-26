@@ -1,5 +1,9 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.feed.components
 
+import com.greenrobotdev.lordofthelinks.design.components.layout.appHorizontalScroll
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.feed.ContentFilter
+import com.greenrobotdev.lordofthelinks.bookmarks.components.field.ChoiceChip
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,11 +37,13 @@ import com.greenrobotdev.lordofthelinks.design.foundation.icon.AppIcon
 // Feed pieces (design: Feed)
 
 /**
- * "All saves" row right above the list: Filters sits next to what it changes.
+ * The row right above the list: All / Links / Images, with Filters next to what it changes.
  * [picked] is the row of chosen category/tag chips, shown under it.
  */
 @Composable
-internal fun AllSavesHeader(
+internal fun FeedFilterRow(
+    show: ContentFilter,
+    onShow: (ContentFilter) -> Unit,
     activeFilters: Int,
     onFilters: () -> Unit,
     modifier: Modifier = Modifier,
@@ -46,19 +51,25 @@ internal fun AllSavesHeader(
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                "All saves",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
-            )
+            Row(
+                Modifier.weight(1f).appHorizontalScroll(rememberScrollState()), // large font sizes
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                ContentFilter.entries.forEach { filter ->
+                    ChoiceChip(
+                        text = if (filter == show) "✓ ${filter.label}" else filter.label,
+                        selected = filter == show,
+                        onClick = { onShow(filter) },
+                    )
+                }
+            }
             FiltersButton(activeCount = activeFilters, onClick = onFilters)
         }
         picked()
     }
 }
 
-/** "Filters" button in the All saves row; filled with a count badge when any filter is active. */
+/** "Filters" button in the chip row; filled with a count badge when any filter is active. */
 @Composable
 internal fun FiltersButton(activeCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val active = activeCount > 0

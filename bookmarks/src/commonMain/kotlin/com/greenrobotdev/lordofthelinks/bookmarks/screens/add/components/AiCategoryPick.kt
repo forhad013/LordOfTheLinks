@@ -31,8 +31,9 @@ import org.koin.compose.koinInject
 
 private const val TYPING_PAUSE_MS = 800L
 
-// shortcut: the start of the text only, to stay inside the small model's prompt
-private const val IMAGE_TEXT_FOR_MODEL = 200
+// shortcut: the start of the text only, to stay inside the small model's prompt. Measured on a form:
+// 200 characters were all labels (no to every category), 600 reached the words that placed it
+private const val IMAGE_TEXT_FOR_MODEL = 600
 
 private data class Pick(
     val thinking: Boolean = false,

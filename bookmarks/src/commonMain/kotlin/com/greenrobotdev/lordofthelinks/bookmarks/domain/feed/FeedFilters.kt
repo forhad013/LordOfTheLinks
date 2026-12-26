@@ -19,7 +19,7 @@ enum class OpenedFilter(val label: String) { ALL("All"), UNOPENED("Unopened"), O
 /** Link kinds the Type section offers; NO_PREVIEW = no title fetched yet. */
 @Serializable
 enum class LinkKind(val label: String) {
-    ARTICLE("Articles"), VIDEO("Videos"), SOCIAL("Social"), NO_PREVIEW("No preview")
+    ARTICLE("Articles"), VIDEO("Videos"), SOCIAL("Social"), IMAGE("Images"), NO_PREVIEW("No preview")
 }
 
 @Serializable
@@ -27,7 +27,11 @@ enum class SavedRange(val label: String) {
     ANY("Any time"), TODAY("Today"), THIS_WEEK("This week"), THIS_MONTH("This month")
 }
 
-/** Everything the Filters sheet sets. Default = no filtering (archived hidden). */
+/** The chips above the Feed list. */
+@Serializable
+enum class ContentFilter(val label: String) { ALL("All"), LINKS("Links"), IMAGES("Images") }
+
+/** Everything the Filters sheet and the chips set. Default = no filtering (archived hidden). */
 @Serializable
 data class FeedFilters(
     val opened: OpenedFilter = OpenedFilter.ALL,
@@ -42,6 +46,8 @@ data class FeedFilters(
     val includeArchived: Boolean = false,
     /** Sort order. Not a filter, so it doesn't count toward [activeCount] or hide the Feed's discovery rows. */
     val newestFirst: Boolean = true,
+    /** Picked with the chips, which show it, so it doesn't count toward [activeCount] either. */
+    val show: ContentFilter = ContentFilter.ALL,
 ) {
     /** For the Filters button badge: one per section that is set. */
     val activeCount: Int
@@ -52,6 +58,7 @@ data class FeedFilters(
 }
 
 fun Link.kind(): LinkKind = when {
+    isImage -> LinkKind.IMAGE
     title.isBlank() || title == url -> LinkKind.NO_PREVIEW
     type == "video" -> LinkKind.VIDEO
     type == "social" -> LinkKind.SOCIAL

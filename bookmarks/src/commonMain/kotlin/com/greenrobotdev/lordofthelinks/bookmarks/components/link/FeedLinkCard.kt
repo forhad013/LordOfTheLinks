@@ -1,5 +1,7 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.components.link
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.savedAtLabel
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.saved.title
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.WebLinkHandler
@@ -159,18 +161,22 @@ internal fun FeedLinkCard(
             }
         }
 
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onOpen),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppIcon(
-                Icons.AutoMirrored.Filled.OpenInNew,
-                contentDescription = "Open link",
-                color = MaterialTheme.colorScheme.primary
-            )
+        if (link.isImage) {
+            Spacer(Modifier.width(10.dp))
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onOpen),
+                contentAlignment = Alignment.Center,
+            ) {
+                AppIcon(
+                    Icons.AutoMirrored.Filled.OpenInNew,
+                    contentDescription = "Open link",
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.feed
 
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.feed.ContentFilter
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.feed.FeedFilters
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.feed.OpenedFilter
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.feed.kind
@@ -36,6 +37,7 @@ fun filterFeed(
             OpenedFilter.ARCHIVED -> link.isArchived
         } &&
                 (!filters.favoritesOnly || link.isFavorite) &&
+                (filters.show == ContentFilter.ALL || link.isImage == (filters.show == ContentFilter.IMAGES)) &&
                 (filters.kinds.isEmpty() || link.kind() in filters.kinds) &&
                 (inCategories == null || state.linkCategoryIds[link.id] in inCategories) &&
                 (tagNames.isEmpty() || if (filters.tagMatchAll) linkTags.containsAll(tagNames)
