@@ -1,7 +1,8 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.feed
 
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.feed.ContentFilter
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.feed.components.AllCaughtUpCard
-import com.greenrobotdev.lordofthelinks.bookmarks.screens.feed.components.AllSavesHeader
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.feed.components.FeedFilterRow
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.feed.components.FeedFilterSheet
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.feed.components.FeedHeader
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.feed.components.FirstLaunchEmptyState
@@ -247,7 +248,9 @@ fun FeedScreen(
 
             // Filters sits right above the list it changes, with the picked chips under them
             val allSavesHeader: @Composable (Modifier) -> Unit = { modifier ->
-                AllSavesHeader(
+                FeedFilterRow(
+                    show = state.filters.show,
+                    onShow = { viewModel.take(FeedEvent.ApplyFilters(state.filters.copy(show = it))) },
                     activeFilters = state.filters.activeCount,
                     onFilters = { showFilters = true },
                     modifier = modifier,
@@ -312,7 +315,8 @@ fun FeedScreen(
                 ) {
                     // Discovery steps aside while searching or filtering, so it never mixes with narrowed results
                     val unopened = state.unopenedLinks
-                    val discover = state.searchQuery.isBlank() && state.filters.activeCount == 0
+                    val discover = state.searchQuery.isBlank() && state.filters.activeCount == 0 &&
+                        state.filters.show == ContentFilter.ALL
                     // One slot that morphs between the pick-up row, the celebration and the calm card,
                     // so clearing the last unopened save is a transition, not a cut
                     if (discover && state.inboxTotal > 0) {
@@ -350,7 +354,7 @@ fun FeedScreen(
                                         links = unopened.take(PICK_UP_COUNT),
                                         unopenedCount = unopened.size,
                                         onOpen = { link ->
-                                            runCatching { uriHandler.openUri(link.url) }
+                                            if (link.isImage) onNavigateToDetail(link.id) else runCatching { uriHandler.openUri(link.url) }
                                             viewModel.take(FeedEvent.Opened(link.id))
                                         },
                                         onMarkOpened = { link ->
@@ -391,7 +395,7 @@ fun FeedScreen(
                                 label = resurfaceLabel(link.createdAt, nowMs),
                                 categoryPath = state.categoryOf(link)?.path(state.categories),
                                 onOpen = {
-                                    runCatching { uriHandler.openUri(link.url) }
+                                    if (link.isImage) onNavigateToDetail(link.id) else runCatching { uriHandler.openUri(link.url) }
                                     viewModel.take(FeedEvent.Opened(link.id))
                                 },
                                 onArchive = {
@@ -438,7 +442,7 @@ fun FeedScreen(
                                     link = link,
                                     categoryPath = state.categoryOf(link)?.path(state.categories),
                                     onOpen = {
-                                        runCatching { uriHandler.openUri(link.url) }
+                                        if (link.isImage) onNavigateToDetail(link.id) else runCatching { uriHandler.openUri(link.url) }
                                         viewModel.take(FeedEvent.Opened(link.id))
                                     },
                                     onDetails = { onNavigateToDetail(link.id) },

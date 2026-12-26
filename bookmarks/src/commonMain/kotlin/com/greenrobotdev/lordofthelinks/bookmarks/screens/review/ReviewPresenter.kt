@@ -90,8 +90,8 @@ fun ReviewPresenter(
     val next = if (categories.isEmpty()) null else waiting?.firstOrNull { it.id !in picks }
     LaunchedEffect(next?.id) {
         if (next != null) {
-            val text = linkText(next.title, next.url)
-            val category = pickDeepest(categories) { suggester.pickFolder(text, it).getOrNull() }
+            val text = linkText(next.title, next.url, next.fetchedDescription)
+            val category = if (text.isBlank()) null else pickDeepest(categories) { suggester.pickFolder(text, it).getOrNull() }
             if (next.id !in picks) picks = picks + (next.id to category?.id) // the user may have chosen meanwhile
         }
     }

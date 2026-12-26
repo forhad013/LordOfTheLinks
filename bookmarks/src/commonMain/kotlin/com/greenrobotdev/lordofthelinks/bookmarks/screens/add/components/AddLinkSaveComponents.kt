@@ -1,5 +1,10 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components
 
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.AddLinkState
+import com.greenrobotdev.lordofthelinks.design.motion.AiThinking
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.height
 import com.greenrobotdev.lordofthelinks.bookmarks.components.link.LinkPreviewImage
 import com.greenrobotdev.lordofthelinks.design.components.layout.AppLazyRow
 import androidx.compose.foundation.background
@@ -74,7 +79,7 @@ internal fun SaveHeader(onClose: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun LinkKeptLine(modifier: Modifier = Modifier) {
+internal fun LinkKeptLine(noun: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -87,11 +92,51 @@ internal fun LinkKeptLine(modifier: Modifier = Modifier) {
             modifier = Modifier.size(18.dp)
         )
         Text(
-            "Link kept. Details are optional.",
+            "$noun kept. Details are optional.",
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             color = LordsExtraColors.success,
         )
+    }
+}
+
+/** The shared image and the start of the text read from it. */
+@Composable
+internal fun SharedImageCard(state: AddLinkState, modifier: Modifier = Modifier) {
+    val text = state.fetchedMetadata?.description.orEmpty()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        LinkPreviewImage(
+            imageUrl = state.fetchedMetadata?.imageUrl,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(LordsExtraColors.mediaPlaceholder),
+            contentScale = ContentScale.Fit,
+            fallback = { AppIcon(Icons.Outlined.Image, contentDescription = null) },
+        )
+        if (state.isFetching) {
+            AiThinking("Reading the image\u2026")
+        } else {
+            Text(
+                when {
+                    state.fetchError != null -> "The image couldn't be read."
+                    text.isBlank() -> "No text in this image, so there is no suggestion."
+                    else -> "Text in image: $text"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

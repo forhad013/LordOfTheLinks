@@ -1,5 +1,8 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.add
 
+import com.greenrobotdev.lordofthelinks.model.isImageUrl
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.UNTITLED_IMAGE
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.ImageImporter
 import com.greenrobotdev.lordofthelinks.model.Category
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.provider.LinkMetadataProvider
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.WebLinkHandler
@@ -32,7 +35,8 @@ fun AddLinkPresenter(
     tagRepository: TagRepository = koinInject(),
     categoryRepository: CategoryRepository = koinInject(),
     metadataProvider: LinkMetadataProvider = koinInject(),
-    initialUrl: String?
+    initialUrl: String?,
+    imageImporter: ImageImporter? = null,
 ): AddLinkState {
     var state by remember { mutableStateOf(initialState) }
 
@@ -74,7 +78,7 @@ fun AddLinkPresenter(
     // Builds the stored row from the form; notes go in description, the page text in fetchedDescription
     fun linkFromState(id: String) = Link(
         id = id,
-        title = state.title.ifBlank { extractTitleFromUrl(state.url) },
+        title = state.title.ifBlank { if (isImageUrl(state.url)) UNTITLED_IMAGE else extractTitleFromUrl(state.url) },
         url = state.url.trim(),
         description = state.notes.orEmpty(),
         isFavorite = state.isFavorite,
@@ -98,9 +102,10 @@ fun AddLinkPresenter(
     LaunchedEffect(Unit) {
         // "Link kept": store the link before handling any event, so Save/Discard always see savedLinkId
         val url = initialUrl?.trim().orEmpty()
-        val duplicate = if (WebLinkHandler.isValid(url)) existingSave(url) else null
+        val savable = WebLinkHandler.isValid(url) || isImageUrl(url)
+        val duplicate = if (savable) existingSave(url) else null
         if (duplicate != null) state = state.copy(duplicate = duplicate)
-        if (duplicate == null && state.savedLinkId == null && WebLinkHandler.isValid(url)) {
+        if (duplicate == null && state.savedLinkId == null && savable) {
             stampCreatedAt()
             linkRepository.addLink(linkFromState(Uuid.random().toString())).first()
                 .onSuccess { state = state.copy(savedLinkId = it.id) }
@@ -192,7 +197,11 @@ fun AddLinkPresenter(
                         state = state.copy(isFetching = true, fetchError = null)
 
                         try {
-                            val result = metadataProvider.fetchMetadata(state.url).first()
+                            val result = if (isImageUrl(state.url)) {
+                                runCatching { checkNotNull(imageImporter).import(state.url) }
+                            } else {
+                                metadataProvider.fetchMetadata(state.url).first()
+                            }
                             result.fold(
                                 onSuccess = { metadata ->
                                     // Auto-fill title from metadata (description removed)
@@ -211,7 +220,7 @@ fun AddLinkPresenter(
                                 },
                                 onFailure = { error ->
                                     // Provide fallback title even on failure
-                                    val fallbackTitle = extractTitleFromUrl(state.url)
+                                    val fallbackTitle = if (isImageUrl(state.url)) UNTITLED_IMAGE else extractTitleFromUrl(state.url)
                                     state = state.copy(
                                         isFetching = false,
                                         fetchError = error.message ?: "Failed to fetch metadata. Using fallback title.",
@@ -222,7 +231,7 @@ fun AddLinkPresenter(
                             )
                         } catch (e: Exception) {
                             // Provide fallback title even on exception
-                            val fallbackTitle = extractTitleFromUrl(state.url)
+                            val fallbackTitle = if (isImageUrl(state.url)) UNTITLED_IMAGE else extractTitleFromUrl(state.url)
                             state = state.copy(
                                 isFetching = false,
                                 fetchError = e.message ?: "Failed to fetch metadata. Using fallback title.",

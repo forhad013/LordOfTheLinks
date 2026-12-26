@@ -20,6 +20,11 @@ data class Link(
     val categoryName: String? = null,
     val reminderAt: Long? = null
 ) {
+    /** A shared image: [url] is the address Android gave for it, [imageUrl] our thumbnail. */
+    val isImage: Boolean get() = isImageUrl(url)
+
     /** The preview image to show, if any ("" means the page has none). */
     val previewImage: String? get() = imageUrl?.takeIf { it.isNotBlank() }
 }
+
+fun isImageUrl(url: String): Boolean = url.startsWith("content://")

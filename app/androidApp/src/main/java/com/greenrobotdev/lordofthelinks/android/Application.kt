@@ -22,6 +22,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.ImageImporter
+import com.greenrobotdev.lordofthelinks.bookmarks.platform.AndroidImageImporter
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
@@ -58,6 +60,7 @@ private val reminderModule = module {
     single<NotificationManager> { AndroidNotificationManager(androidContext()) }
     single<ReminderManager> { WorkManagerReminderManager(androidContext()) }
     single { ReminderSync(get(), get()) }
+    single<ImageImporter> { AndroidImageImporter(androidContext()) }
 }
 
 private val aiModule = module {

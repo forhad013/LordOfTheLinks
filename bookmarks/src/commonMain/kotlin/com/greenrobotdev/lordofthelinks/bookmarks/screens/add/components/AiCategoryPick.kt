@@ -1,5 +1,6 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components
 
+import com.greenrobotdev.lordofthelinks.model.isImageUrl
 import com.greenrobotdev.lordofthelinks.design.motion.AiThinking
 import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.AddLinkEvent
 import com.greenrobotdev.lordofthelinks.model.pickDeepest
@@ -29,6 +30,10 @@ import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 
 private const val TYPING_PAUSE_MS = 800L
+
+// shortcut: the start of the text only, to stay inside the small model's prompt. Measured on a form:
+// 200 characters were all labels (no to every category), 600 reached the words that placed it
+private const val IMAGE_TEXT_FOR_MODEL = 600
 
 private data class Pick(
     val thinking: Boolean = false,
@@ -73,14 +78,16 @@ internal fun AiCategoryPick(state: AddLinkState, onEvent: (AddLinkEvent) -> Unit
 }
 
 private fun linkText(state: AddLinkState): String =
-    if (state.isFetching || state.title.isBlank()) "" else linkText(state.title, state.url)
+    if (state.isFetching || state.title.isBlank()) "" else linkText(state.title, state.url, state.fetchedMetadata?.description)
 
 /**
  * What the model is told about a link: title and site. The description is left out: an off-topic one
  * ("No Internet Connection" error?) made the small model reject every category.
  */
-internal fun linkText(title: String, url: String): String =
-    listOf(title, WebLinkHandler.hostOf(url)).filter { it.isNotBlank() }.joinToString(" | ")
+internal fun linkText(title: String, url: String, imageText: String? = null): String =
+    // An image has no site; without any text in it there is nothing to go on
+    if (isImageUrl(url)) imageText.orEmpty().take(IMAGE_TEXT_FOR_MODEL)
+    else listOf(title, WebLinkHandler.hostOf(url)).filter { it.isNotBlank() }.joinToString(" | ")
 
 /** The pick's category is null while the model is still choosing. */
 @Composable

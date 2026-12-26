@@ -7,5 +7,6 @@ package com.greenrobotdev.lordofthelinks.model
 data class SharedContent(
     val url: String? = null,
     val text: String? = null,
-    val title: String? = null
+    val title: String? = null,
+    val isImage: Boolean = false,
 )
