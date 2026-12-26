@@ -201,7 +201,7 @@ fun SavedListScreen(
                             link = link,
                             categoryPath = state.categoryOf(link)?.path(state.categories),
                             onOpen = {
-                                runCatching { uriHandler.openUri(link.url) }
+                                if (link.isImage) onOpenDetails(link.id) else runCatching { uriHandler.openUri(link.url) }
                                 viewModel.take(SavedListEvent.Opened(link.id))
                             },
                             onDetails = { onOpenDetails(link.id) },

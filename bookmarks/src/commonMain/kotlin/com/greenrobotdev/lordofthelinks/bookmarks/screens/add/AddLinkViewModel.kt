@@ -1,5 +1,6 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.add
 
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.ImageImporter
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.provider.LinkMetadataProvider
 import androidx.compose.runtime.Composable
 import com.greenrobotdev.lordofthelinks.model.repository.CategoryRepository
@@ -19,7 +20,9 @@ class AddLinkViewModel(
     private val categoryRepository: CategoryRepository by inject()
     private val metadataProvider: LinkMetadataProvider by inject()
 
-    
+    // Only Android registers one; images can't be shared in elsewhere
+    private val imageImporter: ImageImporter? = getKoin().getOrNull()
+
     @Composable
     override fun models(events: Flow<AddLinkEvent>): AddLinkState {
         return AddLinkPresenter(
@@ -29,7 +32,8 @@ class AddLinkViewModel(
             tagRepository = tagRepository,
             categoryRepository = categoryRepository,
             metadataProvider = metadataProvider,
-            initialUrl = initialUrl
+            initialUrl = initialUrl,
+            imageImporter = imageImporter,
         )
     }
 

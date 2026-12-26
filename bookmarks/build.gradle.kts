@@ -94,6 +94,7 @@ kotlin {
                 implementation(libs.androidx.work.runtime)
                 implementation(project(":core:notification"))
                 implementation(libs.androidx.activity.compose)
+                implementation(libs.mlkit.text.recognition) // text in shared images, on the phone
             }
         }
 

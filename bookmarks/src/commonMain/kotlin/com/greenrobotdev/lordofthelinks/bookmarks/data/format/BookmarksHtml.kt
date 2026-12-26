@@ -31,6 +31,7 @@ fun bookmarksHtml(links: List<Link>, categories: List<Category>, linkCategoryIds
     }
 
 private fun StringBuilder.appendLink(link: Link, indent: String) {
+    if (link.isImage) return // a browser can't open an image's address
     val attributes = buildList {
         add("""HREF="${escape(link.url)}"""")
         link.createdAt?.let { add("""ADD_DATE="${it / 1000}"""") }
