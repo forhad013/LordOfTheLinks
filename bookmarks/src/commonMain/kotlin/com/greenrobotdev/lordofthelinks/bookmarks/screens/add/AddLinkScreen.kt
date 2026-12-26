@@ -1,5 +1,7 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.add
 
+import com.greenrobotdev.lordofthelinks.bookmarks.screens.add.components.SharedImageCard
+import com.greenrobotdev.lordofthelinks.model.isImageUrl
 import com.greenrobotdev.lordofthelinks.bookmarks.domain.WebLinkHandler
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
@@ -175,7 +177,7 @@ fun AddLinkView(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SaveHeader(onClose = onClose)
-                if (state.savedLinkId != null) LinkKeptLine()
+                if (state.savedLinkId != null) LinkKeptLine(if (isImageUrl(state.url)) "Image" else "Link")
             }
 
             if (state.askForUrl) {
@@ -191,6 +193,8 @@ fun AddLinkView(
                     ),
                     openStyle = true,
                 )
+            } else if (isImageUrl(state.url)) {
+                SharedImageCard(state)
             } else {
                 LinkPreviewCard(
                     type = WebLinkHandler.typeOf(state.url),
@@ -298,7 +302,7 @@ fun AddLinkView(
 }
 
 private fun shouldAutoFetch(state: AddLinkState): Boolean =
-    state.url.isNotBlank() && state.url.startsWith("http") && !state.isFetching && state.title.isBlank()
+    state.url.isNotBlank() && (state.url.startsWith("http") || isImageUrl(state.url)) && !state.isFetching && state.title.isBlank()
 
 /** The URL is already saved: no copy is made; offer the existing save instead. */
 @Composable

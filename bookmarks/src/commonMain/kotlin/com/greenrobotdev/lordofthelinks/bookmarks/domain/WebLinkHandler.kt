@@ -1,5 +1,7 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.domain
 
+import com.greenrobotdev.lordofthelinks.model.isImageUrl
+
 /** Pure URL rules: validate, parse and compare web links. No data access. */
 object WebLinkHandler {
     /**
@@ -11,7 +13,7 @@ object WebLinkHandler {
 
     /** Host without scheme, "www." or path, e.g. "youtube.com". Empty if the URL has none. */
     fun hostOf(url: String): String =
-        url.trim().substringAfter("://").substringBefore('/').substringBefore('?')
+        if (isImageUrl(url)) "Image" else url.trim().substringAfter("://").substringBefore('/').substringBefore('?')
             .removePrefix("www.").lowercase()
 
     private val videoHosts =
@@ -31,6 +33,7 @@ object WebLinkHandler {
 
     /** Link type stored on LinkEntity.type: video | social | article. Guessed from the host only. */
     fun typeOf(url: String): String {
+        if (isImageUrl(url)) return "image"
         val host = hostOf(url)
         fun matches(list: List<String>) = list.any { host == it || host.endsWith(".$it") }
         return when {

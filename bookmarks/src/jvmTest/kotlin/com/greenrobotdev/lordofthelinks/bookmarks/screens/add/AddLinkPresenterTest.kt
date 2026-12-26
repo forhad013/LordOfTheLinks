@@ -1,6 +1,9 @@
 package com.greenrobotdev.lordofthelinks.bookmarks.screens.add
 
 import com.greenrobotdev.lordofthelinks.bookmarks.data.provider.HtmlLinkMetadataProvider
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.ImageImporter
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.UNTITLED_IMAGE
+import com.greenrobotdev.lordofthelinks.bookmarks.domain.imageMetadata
 import com.greenrobotdev.lordofthelinks.testing.FAILURE
 import com.greenrobotdev.lordofthelinks.testing.FakeCategoryRepository
 import com.greenrobotdev.lordofthelinks.testing.FakeLinkRepository
@@ -36,6 +39,12 @@ class AddLinkPresenterTest {
         HttpClient(MockEngine { if (page.isEmpty()) respondError(HttpStatusCode.NotFound) else respond(page) }),
     )
 
+    private val image = "content://media/external/images/media/7"
+    private var imageText = "City Power\nInvoice, March"
+    private val importer = object : ImageImporter {
+        override suspend fun import(url: String) = imageMetadata(url, "file:///thumb.jpg", imageText)
+    }
+
     private suspend fun TestScope.open(initialUrl: String? = url) = present { events ->
         AddLinkPresenter(
             initialState = AddLinkState(url = initialUrl.orEmpty(), askForUrl = initialUrl.isNullOrBlank()),
@@ -45,7 +54,34 @@ class AddLinkPresenterTest {
             categoryRepository = categories,
             metadataProvider = metadata,
             initialUrl = initialUrl,
+            imageImporter = importer,
         )
+    }
+
+    @Test
+    fun sharedImageIsStoredWithItsThumbnailAndText() = runTest {
+        val screen = open(image)
+
+        screen.send(AddLinkEvent.FetchMetadata)
+        screen.awaitState { links.link(it.savedLinkId!!).imageUrl != null }
+
+        val stored = links.links.value.single()
+        assertEquals(image, stored.url)
+        assertEquals("image", stored.type)
+        assertEquals("City Power", stored.title)
+        assertEquals("City Power Invoice, March", stored.fetchedDescription)
+        assertEquals("file:///thumb.jpg", stored.imageUrl)
+    }
+
+    @Test
+    fun imageWithoutTextGetsAPlainTitle() = runTest {
+        imageText = ""
+        val screen = open(image)
+
+        screen.send(AddLinkEvent.FetchMetadata)
+        screen.awaitState { it.fetchedMetadata != null }
+
+        assertEquals(UNTITLED_IMAGE, screen.state.title)
     }
 
     @Test

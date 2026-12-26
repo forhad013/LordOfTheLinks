@@ -227,7 +227,7 @@ fun LinkDetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    TypeChip(type = link.type, onPick = { viewModel.take(LinkDetailEvent.SetType(it)) })
+                    if (!link.isImage) TypeChip(type = link.type, onPick = { viewModel.take(LinkDetailEvent.SetType(it)) })
                     Text(
                         WebLinkHandler.hostOf(link.url),
                         style = MaterialTheme.typography.labelLarge,
@@ -341,7 +341,7 @@ fun LinkDetailScreen(
         val pastHero by remember {
             derivedStateOf { scroll.value > with(density) { (HERO_HEIGHT - TOP_BAR_HEIGHT).toPx() } }
         }
-        DetailTopBar(overHero = !pastHero, onBack = onBack, onShare = { share(link.title, link.url) })
+        DetailTopBar(overHero = !pastHero, onBack = onBack, onShare = if (link.isImage) null else ({ share(link.title, link.url) }))
 
         // Bottom action bar
         Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 16.dp)) {
@@ -376,15 +376,17 @@ fun LinkDetailScreen(
                     onCopy = { clipboard.setText(AnnotatedString(link.url)) },
                     onDelete = { confirmDelete = true },
                 )
-                AppBarPill(
-                    text = "Open link",
-                    icon = Icons.AutoMirrored.Filled.OpenInNew,
-                    onClick = {
-                        runCatching { uriHandler.openUri(link.url) }
-                        viewModel.take(LinkDetailEvent.MarkOpened)
-                    },
-                    modifier = Modifier.weight(1f),
-                )
+                if (!link.isImage) {
+                    AppBarPill(
+                        text = "Open link",
+                        icon = Icons.AutoMirrored.Filled.OpenInNew,
+                        onClick = {
+                            runCatching { uriHandler.openUri(link.url) }
+                            viewModel.take(LinkDetailEvent.MarkOpened)
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }
@@ -473,7 +475,7 @@ private val TOP_BAR_HEIGHT = 56.dp
 
 /** Back and Share, pinned at the top: white icons over the hero image, normal bar once scrolled past it. */
 @Composable
-private fun DetailTopBar(overHero: Boolean, onBack: () -> Unit, onShare: () -> Unit) {
+private fun DetailTopBar(overHero: Boolean, onBack: () -> Unit, onShare: (() -> Unit)?) {
     val background by animateColorAsState(
         if (overHero) Color.Transparent else MaterialTheme.colorScheme.surface,
         AppMotion.effects(),
@@ -491,7 +493,7 @@ private fun DetailTopBar(overHero: Boolean, onBack: () -> Unit, onShare: () -> U
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BarIcon(Icons.AutoMirrored.Filled.ArrowBack, "Back", content, onBack)
-        BarIcon(Icons.Outlined.Share, "Share", content, onShare)
+        if (onShare != null) BarIcon(Icons.Outlined.Share, "Share", content, onShare)
     }
 }
 

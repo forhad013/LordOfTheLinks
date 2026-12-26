@@ -41,7 +41,7 @@ fun FeedPresenter(
     // A network failure (offline, timeout) stays null and is retried next time.
     LaunchedEffect(Unit) {
         val missing =
-            linkRepository.getLinks().first().getOrNull().orEmpty().filter { it.imageUrl == null }
+            linkRepository.getLinks().first().getOrNull().orEmpty().filter { it.imageUrl == null && !it.isImage }
         for (link in missing) {
             metadataProvider.fetchMetadata(link.url).first()
                 .onSuccess { metadata ->

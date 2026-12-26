@@ -104,10 +104,13 @@ class MainActivity : ComponentActivity() {
                 val title = intent.getStringExtra(Intent.EXTRA_SUBJECT)
                 val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
 
+                // A shared image is saved as itself, even when a caption with a link comes along
+                val isImage = intent.type?.startsWith("image/") == true && uri != null
                 // Extract URL from text if present
-                val url = extractUrlFromText(text) ?: uri?.toString()
+                val url = if (isImage) uri.toString() else extractUrlFromText(text) ?: uri?.toString()
 
                 sharedContent = SharedContent(
+                    isImage = isImage,
                     url = url,
                     text = text,
                     title = title

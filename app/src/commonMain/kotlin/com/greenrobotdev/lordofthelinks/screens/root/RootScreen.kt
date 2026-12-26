@@ -161,7 +161,13 @@ fun RootScreen(
     LaunchedEffect(sharedContent) {
         if (sharedContent?.url != null) {
             rootNavigator.switchTab(RootScreens.FeedTab)
-            openAddLinkSheet(sharedContent.url)
+            // An image has no address to check, so it skips the link sheet
+            val url = sharedContent.url
+            if (sharedContent.isImage && url != null) {
+                feedTabNavigator.navigateToNew(FeedNavRoutes.AddLink(url))
+            } else {
+                openAddLinkSheet(url)
+            }
             onSharedContentHandled()
         }
     }

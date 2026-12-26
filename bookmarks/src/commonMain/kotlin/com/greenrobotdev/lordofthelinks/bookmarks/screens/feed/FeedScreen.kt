@@ -350,7 +350,7 @@ fun FeedScreen(
                                         links = unopened.take(PICK_UP_COUNT),
                                         unopenedCount = unopened.size,
                                         onOpen = { link ->
-                                            runCatching { uriHandler.openUri(link.url) }
+                                            if (link.isImage) onNavigateToDetail(link.id) else runCatching { uriHandler.openUri(link.url) }
                                             viewModel.take(FeedEvent.Opened(link.id))
                                         },
                                         onMarkOpened = { link ->
@@ -391,7 +391,7 @@ fun FeedScreen(
                                 label = resurfaceLabel(link.createdAt, nowMs),
                                 categoryPath = state.categoryOf(link)?.path(state.categories),
                                 onOpen = {
-                                    runCatching { uriHandler.openUri(link.url) }
+                                    if (link.isImage) onNavigateToDetail(link.id) else runCatching { uriHandler.openUri(link.url) }
                                     viewModel.take(FeedEvent.Opened(link.id))
                                 },
                                 onArchive = {
@@ -438,7 +438,7 @@ fun FeedScreen(
                                     link = link,
                                     categoryPath = state.categoryOf(link)?.path(state.categories),
                                     onOpen = {
-                                        runCatching { uriHandler.openUri(link.url) }
+                                        if (link.isImage) onNavigateToDetail(link.id) else runCatching { uriHandler.openUri(link.url) }
                                         viewModel.take(FeedEvent.Opened(link.id))
                                     },
                                     onDetails = { onNavigateToDetail(link.id) },
