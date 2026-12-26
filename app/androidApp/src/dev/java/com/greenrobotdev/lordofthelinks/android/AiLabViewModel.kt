@@ -113,6 +113,17 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
         Log.i("AiLab", "done")
     }
 
+    /** How many of the test set's items the app's pick gets right. */
+    fun score() = onModel {
+        val tsv = getApplication<Application>().assets.open("category-test-set.tsv").bufferedReader().use { it.readText() }
+        val lines = mutableListOf<String>()
+        scoreTestSet(tsv, { text, folders -> suggester.pickFolder(text, folders).getOrThrow() }) { line ->
+            Log.i("AiLab", line)
+            lines += line
+            pickResult = lines.asReversed().joinToString("\n") // newest first, so the totals end on top
+        }
+    }
+
     @Suppress("TooGenericExceptionCaught") // native load failures are Errors, show those too
     private fun onModel(block: suspend () -> Unit) {
         if (busy || !modelFile.exists()) return
