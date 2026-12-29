@@ -16,7 +16,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-class GemmaCategorySuggester(private val modelFile: File, private val cacheDir: File) : CategorySuggester {
+class GemmaCategorySuggester(
+    private val modelFile: File,
+    private val cacheDir: File,
+    private val useGpu: Boolean = true, // falls back to CPU when the GPU engine does not load
+) : CategorySuggester {
     private val lock = Mutex()
 
     // shortcut: stays loaded (about 1 GB) until the process ends; free it when the suggest screens close
@@ -78,10 +82,13 @@ class GemmaCategorySuggester(private val modelFile: File, private val cacheDir: 
         return answer.toString()
     }
 
-    private fun load(): Engine = engine ?: Engine(
-        EngineConfig(modelPath = modelFile.path, backend = Backend.CPU(), cacheDir = cacheDir.path),
-    ).also { loaded ->
+    private fun load(): Engine = engine ?: (
+        (if (useGpu) runCatching { start(Backend.GPU()) }.getOrNull() else null) ?: start(Backend.CPU())
+        ).also { engine = it }
+
+    private fun start(backend: Backend): Engine {
+        val loaded = Engine(EngineConfig(modelPath = modelFile.path, backend = backend, cacheDir = cacheDir.path))
         runCatching { loaded.initialize() }.onFailure { loaded.close() }.getOrThrow()
-        engine = loaded
+        return loaded
     }
 }
