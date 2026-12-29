@@ -104,6 +104,41 @@ Screenshots (file name = time taken): `work-diary-screenshots/2026-12-24/`. 1123
 - **Result:** a German postal notice, text read on the phone, asked about 9 categories. First 200 characters: no to all, in every wording. First 600: "link" wording picked only Bills & Documents (right); "text" wording also said yes to Personal, so no pick. Wider category descriptions changed nothing. About 2 to 3 s per category at 600 characters.
 - **Learned:** send 600 characters for images and keep the "Is this link about" wording. Forms start with field labels. One photo only, so check more.
 
+### 22. Starting score on the test set (2026-12-27)
+- **Step:** AI Lab "Score test set": 40 invented items (`app/androidApp/src/dev/assets/category-test-set.tsv`), 9 basic categories, the app's own pick.
+- **Result:** all 16 right, 4 wrong, 20 no pick. Links (24): 9 right, 2 wrong, 13 no pick. Images (16): 7 right, 2 wrong, 7 no pick. 364 s, about 9 s an item. The labels have not been reviewed by the owner.
+- **Learned:** the main problem is no answer, not a wrong one. Health & Fitness links and Shopping links got nothing. This is the number to beat.
+
+### 23. Two prompt variants on the test set (2026-12-27)
+- **Step:** A asks again, more loosely, when every category says no; B puts one yes and one no example before the question. AI Lab only.
+- **Result:** A: 17 right, 7 wrong, 16 no pick (app's pick: 16, 4, 20), 295 s. B: stopped after 18 of 40, with 2 right and 16 no pick.
+- **Learned:** neither is worth using. Wording changes move the errors around.
+
+### 24. Small LoRA trial, first attempt (2026-12-27)
+- **Step:** `docs/training/gemma-lora-trial.ipynb`: Gemma 3 1B IT, 20 invented items, merge, export with `litert-torch export_hf`.
+- **Result:** training and merge worked on a free Colab T4 (merged model 3.8 GB). Export failed: first a protobuf version clash (fixed with `protobuf>=7.36.1`), then out of memory twice. A new Kaggle account gets no GPU.
+- **Next:** run the updated notebook on Kaggle without a GPU. No `.litertlm` yet, so phone conversion is still unproven.
+
+### 25. Small LoRA trial, conversion worked (2026-12-27)
+- **Step:** ran the updated notebook on Kaggle without a GPU.
+- **Result:** the tuned model converted to `.litertlm` and loads on the Pixel 8. It is the dev app's `files/model.litertlm`; the earlier one is beside it as `model-original.litertlm`.
+- **Learned:** a tuned Gemma 3 1B can be converted for the phone. Its test-set score has not been reviewed yet. 20 training items are too few to judge quality.
+
+### 26. Tuned model on the test set (2026-12-27)
+- **Step:** AI Lab "Score test set" on the Pixel 8 with the tuned `model.litertlm`. Same 40 items and the app's own pick.
+- **Result:** all 23 right, 1 wrong, 16 no pick (original: 16, 4, 20). Links (24): 16 right, 0 wrong, 8 no pick (was 9, 2, 13). Images (16): 7 right, 1 wrong, 8 no pick (was 7, 2, 7). 423 s.
+- **Learned:** even 20 training items helped, mostly on links. Images did not improve. One run each, labels not reviewed by the owner.
+
+### 27. Original and tuned model on a second test set (2026-12-27)
+- **Step:** 79 new invented items (`category-test-set-2.tsv`), not used in training, both models on the Pixel 8 CPU.
+- **Result:** tuned: 45 right, 3 wrong, 31 no pick (links 25/2/21, images 20/1/10), 985 s. Original: 35, 13, 31 (links 22/9/17, images 13/4/14), 503 s.
+- **Learned:** tuning mostly removed wrong answers (13 to 3). The number of no picks did not change. The tuned run was about twice as slow; cause not checked. Labels not reviewed by the owner.
+
+### 28. Tuned model on the GPU (2026-12-27)
+- **Step:** same model and second test set, `Backend.GPU()` in AI Lab.
+- **Result:** 46 right, 4 wrong, 29 no pick. 295 s, about 3.7 s an item, against 985 s on the CPU.
+- **Learned:** about 3 times faster with a score as good as the CPU's (one run each). Only tried on the Pixel 8.
+
 ### Open
 - Broad topics such as Travel are weak. Revisit with fine-tuning.
 - Build the suggestion screens (GRE-110).
