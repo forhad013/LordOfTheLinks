@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.ai.edge.litertlm.Backend
+import com.greenrobotdev.lordofthelinks.ai.GemmaCategorySuggester
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
@@ -114,14 +115,32 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     }
 
     /** How many of the test set's items the app's pick gets right. */
-    fun score() = onModel {
-        val tsv = getApplication<Application>().assets.open("category-test-set.tsv").bufferedReader().use { it.readText() }
+    fun score(testSet: String = TEST_SET, useGpu: Boolean = true) = onModel {
         val lines = mutableListOf<String>()
-        scoreTestSet(tsv, { text, folders -> suggester.pickFolder(text, folders).getOrThrow() }) { line ->
-            Log.i("AiLab", line)
-            lines += line
-            pickResult = lines.asReversed().joinToString("\n") // newest first, so the totals end on top
-        }
+        val picker = if (useGpu) suggester else GemmaCategorySuggester(modelFile, getApplication<Application>().cacheDir, false)
+        show(lines, "Backend: ${if (useGpu) "GPU" else "CPU"}, $testSet")
+        scoreWith(lines, testSet) { text, folders -> picker.pickFolder(text, folders).getOrThrow() }
+    }
+
+    /** The same score for the two variants, one after the other. */
+    fun scoreVariants() = onModel {
+        val lines = mutableListOf<String>()
+        show(lines, "Variant A: ask again when all say no")
+        scoreWith(lines) { text, folders -> pickWithRetry(::askPick, text, folders) }
+        show(lines, "Variant B: examples in the question")
+        scoreWith(lines) { text, folders -> pickWithExamples(::askPick, text, folders) }
+        show(lines, "Variants done")
+    }
+
+    private suspend fun scoreWith(lines: MutableList<String>, testSet: String = TEST_SET, pick: suspend (String, List<String>) -> String?) {
+        val tsv = getApplication<Application>().assets.open(testSet).bufferedReader().use { it.readText() }
+        scoreTestSet(tsv, pick) { show(lines, it) }
+    }
+
+    private fun show(lines: MutableList<String>, line: String) {
+        Log.i("AiLab", line)
+        lines += line
+        pickResult = lines.asReversed().joinToString("\n") // newest first, so the totals end on top
     }
 
     @Suppress("TooGenericExceptionCaught") // native load failures are Errors, show those too
@@ -234,6 +253,7 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     }
 
     private companion object {
+        const val TEST_SET = "category-test-set.tsv"
         const val MILLIS = 1000.0
         const val KB_PER_MB = 1024
     }
