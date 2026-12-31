@@ -139,6 +139,11 @@ Screenshots (file name = time taken): `work-diary-screenshots/2026-12-24/`. 1123
 - **Result:** 46 right, 4 wrong, 29 no pick. 295 s, about 3.7 s an item, against 985 s on the CPU.
 - **Learned:** about 3 times faster with a score as good as the CPU's (one run each). Only tried on the Pixel 8.
 
+### 29. Model tuned on 498 items (2026-12-31)
+- **Step:** same notebook with 282 of the owner's labelled links added (498 items), 3 passes on Kaggle without a GPU. Saved as `gemma3-1b-2026-12-31.litertlm`.
+- **Result:** training loss 0.173, 0.132, 0.052. Second test set on the Pixel 8: 67 right, 4 wrong, 8 no pick of 79 (links 40/3/5, images 27/1/3). The 20-item model on the GPU had 46, 4, 29. First test set on the CPU: 35 right, 2 wrong, 3 no pick of 40 (links 23/0/1, images 12/2/2), 1709 s; the 20-item model had 23, 1, 16 in 423 s.
+- **Learned:** more training data mostly removed no picks (29 to 8) without adding wrong answers. The second set took 2544 s against 295 s before. Both sets were much slower in those runs, but a repeat of the first set the same day took 533 s with the same score, and each yes/no answer took about 1 s (2 or 3 characters). So the new model is not slow in itself; why those runs were slow is not known. On the GPU the second set took 287 s with 66 right, 3 wrong, 10 no pick, about as fast as the 20-item model (295 s). One run, labels not reviewed by the owner.
+
 ### Open
 - Broad topics such as Travel are weak. Revisit with fine-tuning.
 - Build the suggestion screens (GRE-110).
