@@ -220,7 +220,11 @@ fun AddLinkPresenter(
                                 },
                                 onFailure = { error ->
                                     // Provide fallback title even on failure
-                                    val fallbackTitle = if (isImageUrl(state.url)) UNTITLED_IMAGE else extractTitleFromUrl(state.url)
+                                    val fallbackTitle = if (isImageUrl(state.url)) {
+                                        UNTITLED_IMAGE
+                                    } else {
+                                        extractTitleFromUrl(state.url)
+                                    }
                                     state = state.copy(
                                         isFetching = false,
                                         fetchError = error.message ?: "Failed to fetch metadata. Using fallback title.",
@@ -231,7 +235,11 @@ fun AddLinkPresenter(
                             )
                         } catch (e: Exception) {
                             // Provide fallback title even on exception
-                            val fallbackTitle = if (isImageUrl(state.url)) UNTITLED_IMAGE else extractTitleFromUrl(state.url)
+                            val fallbackTitle = if (isImageUrl(state.url)) {
+                                UNTITLED_IMAGE
+                            } else {
+                                extractTitleFromUrl(state.url)
+                            }
                             state = state.copy(
                                 isFetching = false,
                                 fetchError = e.message ?: "Failed to fetch metadata. Using fallback title.",

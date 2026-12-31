@@ -78,7 +78,11 @@ internal fun AiCategoryPick(state: AddLinkState, onEvent: (AddLinkEvent) -> Unit
 }
 
 private fun linkText(state: AddLinkState): String =
-    if (state.isFetching || state.title.isBlank()) "" else linkText(state.title, state.url, state.fetchedMetadata?.description)
+    if (state.isFetching || state.title.isBlank()) {
+        ""
+    } else {
+        linkText(state.title, state.url, state.fetchedMetadata?.description)
+    }
 
 /**
  * What the model is told about a link: title and site. The description is left out: an off-topic one

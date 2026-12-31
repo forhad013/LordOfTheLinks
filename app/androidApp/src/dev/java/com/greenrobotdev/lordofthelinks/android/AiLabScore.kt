@@ -20,7 +20,11 @@ private fun parseTestSet(tsv: String, folders: List<String>): List<Case> =
  * Scores the app's own pick on the test set, against the basic categories only, so a run is
  * repeatable whatever categories the phone has. Run it before and after each change.
  */
-internal suspend fun scoreTestSet(tsv: String, pick: suspend (text: String, folders: List<String>) -> String?, report: (String) -> Unit) {
+internal suspend fun scoreTestSet(
+    tsv: String,
+    pick: suspend (text: String, folders: List<String>) -> String?,
+    report: (String) -> Unit,
+) {
     val folders = SuggestionDefaults.FOLDER_HINTS.keys.sorted()
     val cases = parseTestSet(tsv, folders)
     val start = SystemClock.elapsedRealtime()
@@ -46,7 +50,11 @@ internal suspend fun scoreTestSet(tsv: String, pick: suspend (text: String, fold
 private fun about(folder: String) = SuggestionDefaults.FOLDER_HINTS.getValue(folder)
 
 /** The one folder [fits] says yes to, or null when none or several do; a second, [retry] round only when none did. */
-private suspend fun only(folders: List<String>, fits: suspend (String) -> Boolean, retry: (suspend (String) -> Boolean)? = null): String? {
+private suspend fun only(
+    folders: List<String>,
+    fits: suspend (String) -> Boolean,
+    retry: (suspend (String) -> Boolean)? = null,
+): String? {
     val yes = folders.filter { fits(it) }
     return if (yes.isEmpty() && retry != null) only(folders, retry) else yes.singleOrNull()
 }
@@ -54,10 +62,17 @@ private suspend fun only(folders: List<String>, fits: suspend (String) -> Boolea
 private fun String.isYes() = trim().startsWith("yes", ignoreCase = true)
 
 /** A: ask again, more loosely, when every category says no. */
-internal suspend fun pickWithRetry(ask: suspend (String, String) -> String, text: String, folders: List<String>): String? = only(
+internal suspend fun pickWithRetry(
+    ask: suspend (String, String) -> String,
+    text: String,
+    folders: List<String>,
+): String? = only(
     folders,
     fits = { ask(SuggestionDefaults.FITS_SYSTEM, SuggestionDefaults.fitsPrompt(text, it)).isYes() },
-    retry = { ask(SuggestionDefaults.FITS_SYSTEM, "Link: $text\nCould this link belong to a folder for ${about(it)}?").isYes() },
+    retry = {
+        val question = "Link: $text\nCould this link belong to a folder for ${about(it)}?"
+        ask(SuggestionDefaults.FITS_SYSTEM, question).isYes()
+    },
 )
 
 // Not taken from the test set, so the score stays honest
@@ -68,5 +83,9 @@ private val EXAMPLES = """
 """.trimIndent()
 
 /** B: one yes and one no example before the question. */
-internal suspend fun pickWithExamples(ask: suspend (String, String) -> String, text: String, folders: List<String>): String? =
+internal suspend fun pickWithExamples(
+    ask: suspend (String, String) -> String,
+    text: String,
+    folders: List<String>,
+): String? =
     only(folders, fits = { ask(EXAMPLES, SuggestionDefaults.fitsPrompt(text, it)).isYes() })
