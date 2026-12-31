@@ -46,6 +46,7 @@ data class AiLabInput(
     val topK: String,
 )
 
+@Suppress("TooManyFunctions") // dev-only test screen: one function per experiment
 class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     private val modelFile = modelFile(app)
     private val categories: CategoryRepository by inject()
@@ -117,7 +118,11 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     /** How many of the test set's items the app's pick gets right. */
     fun score(testSet: String = TEST_SET, useGpu: Boolean = true) = onModel {
         val lines = mutableListOf<String>()
-        val picker = if (useGpu) suggester else GemmaCategorySuggester(modelFile, getApplication<Application>().cacheDir, false)
+        val picker = if (useGpu) {
+            suggester
+        } else {
+            GemmaCategorySuggester(modelFile, getApplication<Application>().cacheDir, false)
+        }
         show(lines, "Backend: ${if (useGpu) "GPU" else "CPU"}, $testSet")
         scoreWith(lines, testSet) { text, folders -> picker.pickFolder(text, folders).getOrThrow() }
     }
@@ -132,7 +137,11 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
         show(lines, "Variants done")
     }
 
-    private suspend fun scoreWith(lines: MutableList<String>, testSet: String = TEST_SET, pick: suspend (String, List<String>) -> String?) {
+    private suspend fun scoreWith(
+        lines: MutableList<String>,
+        testSet: String = TEST_SET,
+        pick: suspend (String, List<String>) -> String?,
+    ) {
         val tsv = getApplication<Application>().assets.open(testSet).bufferedReader().use { it.readText() }
         scoreTestSet(tsv, pick) { show(lines, it) }
     }

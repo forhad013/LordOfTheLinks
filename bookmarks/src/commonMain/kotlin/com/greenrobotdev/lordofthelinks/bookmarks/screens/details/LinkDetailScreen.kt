@@ -227,7 +227,9 @@ fun LinkDetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (!link.isImage) TypeChip(type = link.type, onPick = { viewModel.take(LinkDetailEvent.SetType(it)) })
+                    if (!link.isImage) {
+                        TypeChip(type = link.type, onPick = { viewModel.take(LinkDetailEvent.SetType(it)) })
+                    }
                     Text(
                         WebLinkHandler.hostOf(link.url),
                         style = MaterialTheme.typography.labelLarge,
@@ -341,7 +343,11 @@ fun LinkDetailScreen(
         val pastHero by remember {
             derivedStateOf { scroll.value > with(density) { (HERO_HEIGHT - TOP_BAR_HEIGHT).toPx() } }
         }
-        DetailTopBar(overHero = !pastHero, onBack = onBack, onShare = if (link.isImage) null else ({ share(link.title, link.url) }))
+        DetailTopBar(
+            overHero = !pastHero,
+            onBack = onBack,
+            onShare = if (link.isImage) null else ({ share(link.title, link.url) }),
+        )
 
         // Bottom action bar
         Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 16.dp)) {

@@ -257,32 +257,7 @@ fun AddLinkView(
                 value = state.notes.orEmpty(),
                 onValueChange = { onEvent(AddLinkEvent.NotesChanged(it)) })
 
-            // Reminder
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .clickable(onClick = onPickReminder)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AppIcon(
-                    imageVector = if (state.reminderAt != null) Icons.Filled.Notifications
-                    else Icons.Outlined.Notifications,
-                    contentDescription = "Set reminder",
-                    color = if (state.reminderAt != null) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.width(12.dp))
-                val label = state.reminderAt?.let { reminderLabel(it) }
-                Text(
-                    text = label ?: "Add reminder",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (label != null) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            ReminderRow(state.reminderAt, onClick = onPickReminder)
 
             state.error?.let {
                 ErrorMessageCard(
@@ -301,8 +276,38 @@ fun AddLinkView(
     }
 }
 
+@Composable
+private fun ReminderRow(reminderAt: Long?, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(
+            imageVector = if (reminderAt != null) Icons.Filled.Notifications
+            else Icons.Outlined.Notifications,
+            contentDescription = "Set reminder",
+            color = if (reminderAt != null) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(12.dp))
+        val label = reminderAt?.let { reminderLabel(it) }
+        Text(
+            text = label ?: "Add reminder",
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (label != null) MaterialTheme.colorScheme.onSurface
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 private fun shouldAutoFetch(state: AddLinkState): Boolean =
-    state.url.isNotBlank() && (state.url.startsWith("http") || isImageUrl(state.url)) && !state.isFetching && state.title.isBlank()
+    state.url.isNotBlank() && (state.url.startsWith("http") || isImageUrl(state.url)) &&
+    !state.isFetching && state.title.isBlank()
 
 /** The URL is already saved: no copy is made; offer the existing save instead. */
 @Composable
