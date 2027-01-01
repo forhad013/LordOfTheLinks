@@ -55,7 +55,7 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
         private set
     var selected by mutableStateOf(modelFile(app).name)
         private set
-    private val modelFile get() = File(modelDir, selected)
+    private val modelFile: File get() = File(modelDir, selected)
     private val categories: CategoryRepository by inject()
     private var picker: GemmaCategorySuggester? = null
     private var pickerKey: Pair<String, Boolean>? = null
