@@ -105,7 +105,7 @@ Screenshots (file name = time taken): `work-diary-screenshots/2026-12-24/`. 1123
 - **Learned:** send 600 characters for images and keep the "Is this link about" wording. Forms start with field labels. One photo only, so check more.
 
 ### 22. Starting score on the test set (2026-12-27)
-- **Step:** AI Lab "Score test set": 40 invented items (`app/androidApp/src/dev/assets/category-test-set.tsv`), 9 basic categories, the app's own pick.
+- **Step:** AI Lab "Score test set": 40 invented items (`data/ai/test/category-test-set.tsv`), 9 basic categories, the app's own pick.
 - **Result:** all 16 right, 4 wrong, 20 no pick. Links (24): 9 right, 2 wrong, 13 no pick. Images (16): 7 right, 2 wrong, 7 no pick. 364 s, about 9 s an item. The labels have not been reviewed by the owner.
 - **Learned:** the main problem is no answer, not a wrong one. Health & Fitness links and Shopping links got nothing. This is the number to beat.
 

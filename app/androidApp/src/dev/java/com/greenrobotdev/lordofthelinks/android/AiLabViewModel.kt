@@ -6,7 +6,6 @@ import org.koin.core.component.KoinComponent
 import kotlinx.coroutines.flow.first
 import com.greenrobotdev.lordofthelinks.model.repository.CategoryRepository
 import com.greenrobotdev.lordofthelinks.model.pickDeepest
-import com.greenrobotdev.lordofthelinks.model.ai.CategorySuggester
 import android.os.Build
 import android.os.Debug
 import android.os.SystemClock
@@ -25,6 +24,7 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.SamplerConfig
+import java.io.File
 import com.greenrobotdev.lordofthelinks.ai.SuggestionDefaults
 import com.greenrobotdev.lordofthelinks.ai.modelFile
 import com.greenrobotdev.lordofthelinks.model.parseSuggestions
@@ -48,9 +48,17 @@ data class AiLabInput(
 
 @Suppress("TooManyFunctions") // dev-only test screen: one function per experiment
 class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
-    private val modelFile = modelFile(app)
+    private val modelDir = modelFile(app).parentFile
+
+    /** Every model copied to the phone; the app itself only reads model.litertlm. */
+    var models by mutableStateOf(listModels())
+        private set
+    var selected by mutableStateOf(modelFile(app).name)
+        private set
+    private val modelFile: File get() = File(modelDir, selected)
     private val categories: CategoryRepository by inject()
-    private val suggester: CategorySuggester by inject()
+    private var picker: GemmaCategorySuggester? = null
+    private var pickerKey: Pair<String, Boolean>? = null
 
     /** What the category pick test found: both rounds' raw answers and the verdict. */
     var pickResult by mutableStateOf("")
@@ -67,7 +75,7 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
 
     private val lock = Mutex()
     private var engine: Engine? = null
-    private var engineUsesGpu = false
+    private var engineKey: Pair<String, Boolean>? = null
     private var loadMillis = 0L
 
     @Suppress("TooGenericExceptionCaught") // native load failures are Errors, show those too
@@ -76,7 +84,7 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
         val problem = when {
             // The runtime only ships 64-bit libraries
             Build.SUPPORTED_64_BIT_ABIS.isEmpty() -> "This phone is 32-bit, the model runtime needs 64-bit."
-            !modelFile.exists() -> "No model file. Copy one with:\nadb push <model>.litertlm ${modelFile.path}"
+            !modelFile.exists() -> "No model file $selected. Copy one with:\nadb push <model>.litertlm $modelDir/"
             else -> null
         }
         if (problem != null) {
@@ -101,6 +109,65 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
         }
     }
 
+    private fun listModels() =
+        modelDir?.list()?.filter { it.endsWith(".litertlm") }?.sorted().orEmpty()
+
+    /** Built into the app from data/ai/test, plus any .tsv copied beside the models. */
+    var testSets by mutableStateOf(listTestSets())
+        private set
+    var testSet by mutableStateOf(TEST_SET)
+        private set
+
+    private fun listTestSets(): List<String> {
+        val builtIn = getApplication<Application>().assets.list("").orEmpty().toList()
+        val copied = modelDir?.list().orEmpty().toList()
+        return (builtIn + copied).filter { it.endsWith(".tsv") }.distinct().sorted()
+    }
+
+    fun selectTestSet(name: String) {
+        if (!busy) testSet = name
+    }
+
+    /** A copied file wins over a built-in one of the same name, so a set can be edited without a rebuild. */
+    private fun readTestSet(name: String): String {
+        val copied = File(modelDir, name)
+        val input = if (copied.exists()) copied.inputStream() else getApplication<Application>().assets.open(name)
+        return input.bufferedReader().use { it.readText() }
+    }
+
+    fun refreshFiles() {
+        models = listModels()
+        testSets = listTestSets()
+    }
+
+    /** Only switches the name: the next run frees the old model before loading this one. */
+    fun select(name: String) {
+        if (busy || name == selected) return
+        selected = name
+        output = ""
+        stats = ""
+        pickResult = ""
+        parsed = emptyList()
+    }
+
+    private suspend fun release() {
+        engine?.close()
+        engine = null
+        picker?.close()
+        picker = null
+    }
+
+    /** The app's own pick code, on the selected model. Only one engine stays loaded. */
+    private suspend fun suggester(useGpu: Boolean = true): GemmaCategorySuggester {
+        engine?.close()
+        engine = null
+        picker?.let { if (pickerKey == selected to useGpu) return it }
+        picker?.close()
+        pickerKey = selected to useGpu
+        return GemmaCategorySuggester(modelFile, getApplication<Application>().cacheDir, useGpu)
+            .also { picker = it }
+    }
+
     /** Runs the add screen's category pick for [link] against the app's own categories. */
     fun testPick(link: String) = onModel { pick(link) }
 
@@ -116,33 +183,30 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     }
 
     /** How many of the test set's items the app's pick gets right. */
-    fun score(testSet: String = TEST_SET, useGpu: Boolean = true) = onModel {
+    fun score(testSet: String = this.testSet, useGpu: Boolean = true) = onModel {
         val lines = mutableListOf<String>()
-        val picker = if (useGpu) {
-            suggester
-        } else {
-            GemmaCategorySuggester(modelFile, getApplication<Application>().cacheDir, false)
-        }
-        show(lines, "Backend: ${if (useGpu) "GPU" else "CPU"}, $testSet")
+        val picker = suggester(useGpu)
+        show(lines, "$selected, ${if (useGpu) "GPU" else "CPU"}, $testSet")
         scoreWith(lines, testSet) { text, folders -> picker.pickFolder(text, folders).getOrThrow() }
     }
 
     /** The same score for the two variants, one after the other. */
     fun scoreVariants() = onModel {
         val lines = mutableListOf<String>()
-        show(lines, "Variant A: ask again when all say no")
-        scoreWith(lines) { text, folders -> pickWithRetry(::askPick, text, folders) }
+        val testSet = testSet
+        show(lines, "$selected, $testSet, variant A: ask again when all say no")
+        scoreWith(lines, testSet) { text, folders -> pickWithRetry(::askPick, text, folders) }
         show(lines, "Variant B: examples in the question")
-        scoreWith(lines) { text, folders -> pickWithExamples(::askPick, text, folders) }
+        scoreWith(lines, testSet) { text, folders -> pickWithExamples(::askPick, text, folders) }
         show(lines, "Variants done")
     }
 
     private suspend fun scoreWith(
         lines: MutableList<String>,
-        testSet: String = TEST_SET,
+        testSet: String,
         pick: suspend (String, List<String>) -> String?,
     ) {
-        val tsv = getApplication<Application>().assets.open(testSet).bufferedReader().use { it.readText() }
+        val tsv = readTestSet(testSet)
         scoreTestSet(tsv, pick) { show(lines, it) }
     }
 
@@ -154,7 +218,11 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
 
     @Suppress("TooGenericExceptionCaught") // native load failures are Errors, show those too
     private fun onModel(block: suspend () -> Unit) {
-        if (busy || !modelFile.exists()) return
+        if (busy) return
+        if (!modelFile.exists()) {
+            pickResult = "No model file $selected in $modelDir"
+            return
+        }
         busy = true
         pickResult = "Running…"
         viewModelScope.launch {
@@ -196,6 +264,7 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     /** The same calls the add screen makes. */
     private suspend fun pick(link: String) {
         val all = categories.getCategories().first().getOrThrow()
+        val suggester = suggester()
         val start = SystemClock.elapsedRealtime()
         val category = pickDeepest(all) { suggester.pickFolder(link, it).getOrThrow() }
         val newName = category?.takeIf { it.parentId == null }
@@ -227,6 +296,7 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
             val info = conversation.getBenchmarkInfo()
             parsed = parseSuggestions(output, input.topic)
             stats = buildString {
+                appendLine("Model: $selected")
                 appendLine("Backend: ${if (input.useGpu) "GPU" else "CPU"}")
                 appendLine("Model load: $loadMillis ms")
                 appendLine("First token: %.2f s".format(info.timeToFirstTokenInSecond))
@@ -237,8 +307,10 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
         }
     }
 
-    private fun load(useGpu: Boolean): Engine {
-        engine?.let { if (engineUsesGpu == useGpu) return it }
+    private suspend fun load(useGpu: Boolean): Engine {
+        picker?.close()
+        picker = null
+        engine?.let { if (engineKey == selected to useGpu) return it }
         engine?.close()
         engine = null
         val start = SystemClock.elapsedRealtime()
@@ -251,14 +323,14 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
         )
         runCatching { loaded.initialize() }.onFailure { loaded.close() }.getOrThrow()
         loadMillis = SystemClock.elapsedRealtime() - start
-        engineUsesGpu = useGpu
+        engineKey = selected to useGpu
         engine = loaded
         return loaded
     }
 
     override fun onCleared() {
         // Waits for a running generation to let go of the engine before freeing it
-        CoroutineScope(Dispatchers.IO).launch { lock.withLock { engine?.close() } }
+        CoroutineScope(Dispatchers.IO).launch { lock.withLock { release() } }
     }
 
     private companion object {
