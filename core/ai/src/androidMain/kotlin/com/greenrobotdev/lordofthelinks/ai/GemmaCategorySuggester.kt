@@ -51,6 +51,12 @@ class GemmaCategorySuggester(
         parseSuggestions(answer, folder).firstOrNull()
     }
 
+    /** Frees the loaded model, after any call in progress. */
+    suspend fun close() = lock.withLock {
+        engine?.close()
+        engine = null
+    }
+
     /** One model call at a time, off the main thread. */
     @Suppress("TooGenericExceptionCaught") // native load failures are Errors
     private suspend fun <T> run(call: suspend () -> T): Result<T> = withContext(Dispatchers.IO) {
@@ -79,7 +85,8 @@ class GemmaCategorySuggester(
         load().createConversation(config).use { conversation ->
             conversation.sendMessageStream(prompt).collect { answer.append(it.toString()) }
         }
-        return answer.toString()
+        // Reasoning models such as Qwen may think first; only what follows is the answer
+        return answer.toString().substringAfter("</think>")
     }
 
     private fun load(): Engine = engine ?: (

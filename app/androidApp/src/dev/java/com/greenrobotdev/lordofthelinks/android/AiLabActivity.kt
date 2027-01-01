@@ -40,6 +40,8 @@ class AiLabActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // --es model qwen.litertlm runs on another model file than model.litertlm
+        if (savedInstanceState == null) intent.getStringExtra("model")?.let(viewModel::select)
         // adb can start the comparison without any taps: am start ... --ez compare true
         if (savedInstanceState == null && intent.getBooleanExtra("compare", false)) viewModel.compare()
         if (savedInstanceState == null && intent.getBooleanExtra("score", false)) {
@@ -76,6 +78,7 @@ private fun AiLabScreen(viewModel: AiLabViewModel) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text("AI Lab", style = MaterialTheme.typography.headlineMedium)
+        ModelPicker(viewModel)
         AppTextFieldEnhanced(system, { system = it }, label = "System instruction", singleLine = false)
         AppTextFieldEnhanced(topic, { topic = it }, label = "Topic")
         AppTextFieldEnhanced(prompt, { prompt = it }, label = "Prompt", singleLine = false)
@@ -104,6 +107,23 @@ private fun AiLabScreen(viewModel: AiLabViewModel) {
                 Text(viewModel.stats, style = MaterialTheme.typography.bodySmall)
             }
         }
+    }
+}
+
+/** Which model file everything below runs on. */
+@Composable
+private fun ModelPicker(viewModel: AiLabViewModel) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Model: ${viewModel.selected}", style = MaterialTheme.typography.titleMedium)
+        viewModel.models.forEach { name ->
+            FilterChip(
+                selected = name == viewModel.selected,
+                onClick = { viewModel.select(name) },
+                enabled = !viewModel.busy,
+                label = { Text(name) },
+            )
+        }
+        Button(onClick = viewModel::refreshModels) { Text("Look for new model files") }
     }
 }
 
