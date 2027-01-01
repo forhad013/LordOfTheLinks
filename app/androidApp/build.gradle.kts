@@ -47,6 +47,8 @@ android {
             dimension = "env"
         }
     }
+    // AI Lab's built-in test sets; after productFlavors, which creates "dev"
+    sourceSets.getByName("dev").assets.srcDirs(rootProject.file("data/ai/test"))
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true

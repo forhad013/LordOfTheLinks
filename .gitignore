@@ -22,3 +22,6 @@ keys/
 app/androidApp/release/
 *.jks
 *.keystore
+
+# Personal training data (real saved links): this repo is public
+data/ai/training/private/

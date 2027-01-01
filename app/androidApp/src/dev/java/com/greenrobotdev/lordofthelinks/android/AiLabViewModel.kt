@@ -112,8 +112,32 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     private fun listModels() =
         modelDir?.list()?.filter { it.endsWith(".litertlm") }?.sorted().orEmpty()
 
-    fun refreshModels() {
+    /** Built into the app from data/ai/test, plus any .tsv copied beside the models. */
+    var testSets by mutableStateOf(listTestSets())
+        private set
+    var testSet by mutableStateOf(TEST_SET)
+        private set
+
+    private fun listTestSets(): List<String> {
+        val builtIn = getApplication<Application>().assets.list("").orEmpty().toList()
+        val copied = modelDir?.list().orEmpty().toList()
+        return (builtIn + copied).filter { it.endsWith(".tsv") }.distinct().sorted()
+    }
+
+    fun selectTestSet(name: String) {
+        if (!busy) testSet = name
+    }
+
+    /** A copied file wins over a built-in one of the same name, so a set can be edited without a rebuild. */
+    private fun readTestSet(name: String): String {
+        val copied = File(modelDir, name)
+        val input = if (copied.exists()) copied.inputStream() else getApplication<Application>().assets.open(name)
+        return input.bufferedReader().use { it.readText() }
+    }
+
+    fun refreshFiles() {
         models = listModels()
+        testSets = listTestSets()
     }
 
     /** Only switches the name: the next run frees the old model before loading this one. */
@@ -159,7 +183,7 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     }
 
     /** How many of the test set's items the app's pick gets right. */
-    fun score(testSet: String = TEST_SET, useGpu: Boolean = true) = onModel {
+    fun score(testSet: String = this.testSet, useGpu: Boolean = true) = onModel {
         val lines = mutableListOf<String>()
         val picker = suggester(useGpu)
         show(lines, "$selected, ${if (useGpu) "GPU" else "CPU"}, $testSet")
@@ -169,19 +193,20 @@ class AiLabViewModel(app: Application) : AndroidViewModel(app), KoinComponent {
     /** The same score for the two variants, one after the other. */
     fun scoreVariants() = onModel {
         val lines = mutableListOf<String>()
-        show(lines, "$selected, variant A: ask again when all say no")
-        scoreWith(lines) { text, folders -> pickWithRetry(::askPick, text, folders) }
+        val testSet = testSet
+        show(lines, "$selected, $testSet, variant A: ask again when all say no")
+        scoreWith(lines, testSet) { text, folders -> pickWithRetry(::askPick, text, folders) }
         show(lines, "Variant B: examples in the question")
-        scoreWith(lines) { text, folders -> pickWithExamples(::askPick, text, folders) }
+        scoreWith(lines, testSet) { text, folders -> pickWithExamples(::askPick, text, folders) }
         show(lines, "Variants done")
     }
 
     private suspend fun scoreWith(
         lines: MutableList<String>,
-        testSet: String = TEST_SET,
+        testSet: String,
         pick: suspend (String, List<String>) -> String?,
     ) {
-        val tsv = getApplication<Application>().assets.open(testSet).bufferedReader().use { it.readText() }
+        val tsv = readTestSet(testSet)
         scoreTestSet(tsv, pick) { show(lines, it) }
     }
 
